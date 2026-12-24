@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="bn-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gach</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dde5e3;--paper:#fbfdfc;--card:#fff;--ink:#1b2a33;--mut:#586a73;--grid:#e3ece9;--line:#cbd7d4;--pri:#1f6f45;--bark:#7a4b2a;--leaf:#2f7d46;--new:#86c440;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#07131f;--paper:#0d2740;--card:#11263c;--ink:#e6f0fa;--mut:#9db3c8;--grid:#173653;--line:#2b4a68;--pri:#2b8657;--bark:#bd8c61;--leaf:#3f9a5a;--new:#bdf06c}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+input,textarea{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px;margin-top:8px}
+button.go{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;padding:14px;height:100vh}
+.sheet{display:flex;flex-direction:column;min-height:0;background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.row:first-child{margin-top:0}
+#tree{flex:1;min-height:0;width:100%}
+aside{overflow-y:auto;min-height:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+[aria-pressed=true]{outline:2px solid var(--pri);font-weight:600}
+.big{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.mut{color:var(--mut);font-size:13px}
+ul{list-style:none;margin:4px 0 12px;padding:0}
+li{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+li>span{flex:1;min-width:0}
+li button{border:0;background:none;padding:0 4px;color:var(--mut)}
+a{color:inherit}
+[data-i]{cursor:pointer}
+.new{animation:pop .8s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{transform:scale(0)}}
+dialog{width:min(560px,92vw);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:18px;overflow-wrap:anywhere}
+dialog::backdrop{background:#0009}
+@media(max-width:860px){.app{grid-template-columns:1fr;height:auto}#tree{flex:none}aside{overflow:visible}}
+@media(prefers-reduced-motion:reduce){.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="sheet">
+<div class="row">
+<select id="proj" aria-label="Project"></select>
+<button id="ren">Naam bodlao</button><button id="add">+ Project</button>
+<span style="flex:1"></span>
+<button id="replay">▶ Replay</button><button id="low">Low lagtese</button>
+</div>
+<svg id="tree" viewBox="0 0 900 640" role="img" aria-label="Project er gach, protita boro dal ekta mash"></svg>
+<div class="mut" id="info" aria-live="polite"></div>
+</section>
+<aside>
+<form class="box" id="form">
+<div class="row" id="types"><button type="button" data-t="w" aria-pressed="true">🔨 Kaaj</button><button type="button" data-t="r" aria-pressed="false">🔍 Research</button><button type="button" data-t="f" aria-pressed="false">🥭 Proof</button></div>
+<input id="note" required placeholder="Ki korli? Likhe Enter de" aria-label="Ki korli">
+<input id="next" placeholder="Porer step (optional)" aria-label="Porer step">
+<div class="row"><input id="date" type="date" required aria-label="Tarikh" style="flex:1;width:auto;margin:0"><button class="go">Log koro</button></div>
+<div class="mut">Je kono jaygay "/" chaple likhar box e chole ashbi.</div>
+</form>
+<form class="box" id="stepForm"><div class="mut">Porer step</div><div class="big" id="stepText"></div><input id="stepInput" placeholder="10-20 minute er ekta kaj" aria-label="Porer step set koro">
+<div class="row"><button class="go" id="stepBtn">Set</button><button type="button" id="tbtn">10:00 shuru</button></div></form>
+<div class="box"><div class="row"><strong style="flex:1">Itihash</strong><button id="bulk">Purono kaj add</button></div><div id="list"></div></div>
+<div class="row"><button id="exp">Backup download</button><button id="imp">Restore (replace)</button><input id="file" type="file" accept=".json" hidden></div>
+<p class="mut" id="status"></p>
+</aside>
+</div>
+<dialog id="bulkDlg"><form id="bulkForm"><strong>Purono kaj eksathe</strong><p class="mut">Protita line ekta kaj. Link thakle research dhorbe.</p><input id="month" type="month" required aria-label="Mash, jemon 2026-11" placeholder="2026-11"><textarea id="lines" rows="9" required aria-label="Kaj gula"></textarea><div class="row"><button type="button" data-close>Thak</button><button class="go">Gach e jog koro</button></div></form></dialog>
+<dialog id="lowDlg"><div id="lowBox"></div><button data-close>Bondho</button></dialog>
+<dialog id="nameDlg"><form id="nameForm"><strong>Project er naam</strong><input id="pname" required aria-label="Project er naam"><div class="row"><button type="button" data-close>Thak</button><button class="go">Save</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='gach-v1',ICON={r:'🔍',w:'🔨',f:'🥭'},MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const STAGES=[[0,'Beej'],[1,'Ankur'],[5,'Charagach'],[15,'Kochi gach'],[30,'Jowan gach'],[60,'Boro gach'],[100,'Mohiruho']];
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>iso(new Date());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const hasLink=s=>/https?:\/\//.test(s);
+const link=s=>esc(s).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const valid=d=>d&&Array.isArray(d.projects)&&d.projects.length&&d.projects.every(p=>typeof p.name==='string'&&Array.isArray(p.logs)&&p.logs.every(l=>['r','w','f'].includes(l.t)&&/^\d{4}-\d\d-\d\d$/.test(l.d)&&typeof l.n==='string'&&Number.isFinite(l.id)));
+let S={cur:0,backup:0,projects:[{name:'Project 1',logs:[]}]},canSave=true,type='w',mode='add',replayT,tick,shown=[];
+try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(valid(d))S=d;else canSave=false}}catch(e){canSave=false}
+if(!S.projects[S.cur])S.cur=0;
+function save(){if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}}
+const P=()=>S.projects[S.cur];
+const sorted=()=>[...P().logs].sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);
+const days=L=>L.length?Math.max(1,Math.round((Date.parse(today())-Date.parse(L[0].d))/864e5)+1):0;
+
+const rnd=i=>{const v=Math.sin(i*12.9898+4.1)*43758.5453;return v-Math.floor(v)-.5};
+const txt=(x,y,s,a='start',w=400)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="15" font-weight="${w}" fill="var(--ink)">${s}</text>`;
+const ln=(d,w=1,col='var(--ink)',dash='')=>`<path d="${d}" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}" fill="none" stroke-linecap="round"/>`;
+const leaf=(x,y,a,col)=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C5-10 17-9 23 0C17 9 5 10 0 0Z" fill="${col}"/>`;
+const sprig=(x,y,i,col)=>[-160,-90,-20].map((a,j)=>leaf(x,y,a+rnd(i*3+j)*50,col)).join('');
+
+function draw(logs,fresh){
+  shown=logs;
+  const G=470,cx=450;
+  const keys=[...new Set(logs.map(l=>l.d.slice(0,7)))].sort().slice(-7);
+  const month=l=>Math.max(0,keys.indexOf(l.d.slice(0,7)));
+  const n=keys.length,H=Math.min(130+n*50,420),top=G-H,tw=10+Math.min(logs.length*.3,16);
+  const w=new Date();w.setDate(w.getDate()-(w.getDay()+1)%7);const week=iso(w);
+  const limbs=keys.map((k,i)=>{
+    const y=G-75-(n>1?i*(H-95)/(n-1):0),s=i%2?1:-1;
+    const count=logs.filter(l=>month(l)===i&&l.t!=='r').length;
+    return{k,s,y,count,x1:cx+s*(140+Math.min(count*7,160)),y1:y-55,mx:cx+s*75,my:y-8,seen:0,all:logs.filter(l=>month(l)===i).length};
+  });
+  let wood='',leaves='',fruit='',labels='',roots=0;
+  limbs.forEach((b,i)=>{
+    wood+=ln(`M${cx} ${b.y}Q${b.mx} ${b.my} ${b.x1} ${b.y1}`,Math.max(4,15-i*2),'var(--bark)');
+    labels+=ln(`M${b.x1} ${b.y1}l${b.s*22} -26h${b.s*70}`)+txt(b.x1+b.s*22,b.y1-32,`${MON[+b.k.slice(5)-1]}, ${b.all} ta`,b.s>0?'start':'end',600);
+  });
+  logs.forEach((l,i)=>{
+    const open=`<g data-i="${i}" class="${l.id===fresh?'new':''}"><title>${esc(l.d+': '+l.n)}</title>`;
+    if(l.t==='r'){
+      const k=roots++,s=k%2?1:-1,x=cx+s*(30+(k*.618%1)*250),y=G+22+(k*.382%1)*62;
+      leaves+=open+ln(`M${cx} ${G}Q${cx+s*25} ${y} ${x} ${y}`,2.5,'var(--bark)')+`<circle cx="${x}" cy="${y}" r="6" fill="var(--bark)"/></g>`;
+      return;
+    }
+    const b=limbs[month(l)],j=b.seen++,t=.3+.7*((j*.618+.2)%1),u=1-t;
+    const x=u*u*cx+2*u*t*b.mx+t*t*b.x1,y=u*u*b.y+2*u*t*b.my+t*t*b.y1;
+    if(l.t==='f')fruit+=open+ln(`M${x} ${y}v14`,2,'var(--bark)')+`<ellipse cx="${x}" cy="${y+28}" rx="11" ry="15" fill="#f29a1f" transform="rotate(20 ${x} ${y+28})"/></g>`;
+    else leaves+=open+sprig(x,y+(j%2?1:-1)*(5+(j%3)*7),j+i,l.d>=week?'var(--new)':'var(--leaf)')+'</g>';
+  });
+  let ground='';for(let x=50;x<880;x+=24)ground+=`M${x} ${G}l-9 10`;
+  const trunk=`<path d="M${cx-tw*1.7} ${G}Q${cx-tw*.6} ${G-20} ${cx-tw*.55} ${G-50}L${cx-tw*.3} ${top}H${cx+tw*.3}L${cx+tw*.55} ${G-50}Q${cx+tw*.6} ${G-20} ${cx+tw*1.7} ${G}Z" fill="var(--bark)"/>`;
+  const crown=sprig(cx,top+2,7,'var(--leaf)');
+  const dim=ln(`M60 ${G}V${top}M50 ${top}H70M50 ${G}H70M55 ${top+12}L60 ${top}L65 ${top+12}M55 ${G-12}L60 ${G}L65 ${G-12}`)+ln(`M75 ${top}H${cx-tw}`,.6,'var(--mut)','6 5')+`<g transform="translate(45 ${(G+top)/2}) rotate(-90)">${txt(0,0,days(logs)+' din','middle',600)}</g>`;
+  const stage=STAGES.filter(s=>logs.length>=s[0]).pop()[1];
+  const block=`<rect x="580" y="565" width="300" height="66" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>`+ln('M580 587H880M580 609H880M740 587V631')+txt(590,581,esc(P().name.slice(0,34)),'start',800)+txt(590,603,'Drawn by: Emran')+txt(750,603,stage)+txt(590,625,'1 thoka = 1 kaj')+txt(750,625,'Rev '+logs.length);
+  const pets=[[5,'🦋',cx-95,top+5],[15,'🐦',cx+70,top-8],[30,'🪺',cx-13,top+30],[60,'🐿️',cx+22,G-4],[100,'🦉',cx-13,G-105]].filter(p=>logs.length>=p[0]).map(p=>`<text x="${p[2]}" y="${p[3]}" font-size="26">${p[1]}</text>`).join('');
+  $('tree').innerHTML=`<defs><pattern id="gr" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="var(--grid)"/></pattern></defs><rect width="900" height="640" fill="url(#gr)"/>${ln(`M30 ${G}H880`,2)}${ln(ground)}${wood}${trunk}${crown}${leaves}${fruit}${labels}${dim}${pets}${block}`;
+}
+
+function render(fresh){
+  clearInterval(replayT);
+  $('proj').innerHTML=S.projects.map((p,i)=>`<option value="${i}"${i===S.cur?' selected':''}>${esc(p.name)}</option>`).join('');
+  const L=sorted(),p=P();draw(L,fresh);
+  if(p.step===undefined)p.step=[...L].reverse().find(l=>l.x)?.x||'';
+  $('stepText').textContent=p.step;$('stepInput').hidden=!!p.step;$('stepBtn').textContent=p.step?'Korsi ✅':'Set';
+  let h='',m='';
+  [...L].reverse().forEach(l=>{
+    const k=l.d.slice(0,7);
+    if(k!==m){h+=(m?'</ul>':'')+`<div class="mut">${MON[+k.slice(5)-1]} ${k.slice(0,4)}</div><ul>`;m=k}
+    h+=`<li>${ICON[l.t]}<span>${link(l.n)} <span class="mut">${+l.d.slice(8)} tarikh</span></span><button data-del="${l.id}" aria-label="Delete">✕</button></li>`;
+  });
+  $('list').innerHTML=h?h+'</ul>':'<p class="mut">Khali. "Purono kaj add" diye gelo 2 mash boshiye de.</p>';
+  $('status').textContent=!canSave?'Ekhane data save hocche na. Page bondho korar age backup nao.':S.projects.some(x=>x.logs.length)&&Date.now()-S.backup>7*864e5?'7 din er beshi backup nao nai.':'';
+}
+const hint=()=>$('info').textContent='Pata ba aam e mouse rakhle note dekhbi. Halka ujjol pata ei hoftar, shikor research.';
+
+$('tree').onclick=e=>{const g=e.target.closest('[data-i]');if(g){const l=shown[g.dataset.i];$('info').innerHTML=`${ICON[l.t]} ${l.d}: ${link(l.n)}`}};
+$('types').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;type=b.dataset.t;for(const x of $('types').children)x.setAttribute('aria-pressed',x===b)};
+$('form').onsubmit=e=>{
+  e.preventDefault();const n=$('note').value.trim();if(!n)return;
+  const log={id:Date.now(),d:$('date').value,t:type==='w'&&hasLink(n)?'r':type,n,x:$('next').value.trim()};
+  P().logs.push(log);if(log.x)P().step=log.x;save();
+  $('note').value=$('next').value='';$('date').value=today();render(log.id);$('note').focus();
+};
+$('stepForm').onsubmit=e=>{
+  e.preventDefault();const p=P();
+  if(p.step){const log={id:Date.now(),d:today(),t:'w',n:p.step,x:''};p.logs.push(log);p.step='';save();render(log.id);$('stepInput').focus()}
+  else{const v=$('stepInput').value.trim();if(!v)return;p.step=v;$('stepInput').value='';save();render()}
+};
+function stop(){clearInterval(tick);tick=0;$('tbtn').textContent='10:00 shuru';document.title='Gach'}
+$('tbtn').onclick=()=>{
+  if(tick)return stop();
+  const end=Date.now()+6e5;
+  tick=setInterval(()=>{
+    const s=Math.max(0,Math.round((end-Date.now())/1000)),t=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+    $('tbtn').textContent=t+' thamao';document.title=t+' Gach';
+    if(!s){
+      stop();document.title='Shesh! Log kor';
+      try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=660;o.start();o.stop(a.currentTime+.5)}catch(e){}
+      $('info').textContent='10 minute shesh. Ki korli, dan pashe likhe Enter de.';$('note').focus();
+    }
+  },500);
+};
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();$('note').focus()}});
+$('list').onclick=e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.textContent!=='Pakka?'){b.textContent='Pakka?';return}
+  P().logs=P().logs.filter(l=>l.id!=b.dataset.del);save();render();
+};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('bulk').onclick=()=>{$('month').value=$('month').max=today().slice(0,7);$('bulkDlg').showModal()};
+$('bulkForm').onsubmit=e=>{
+  e.preventDefault();const m=$('month').value;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m))return;
+  const mid=m+'-15',d=mid>today()?today():mid,base=Date.now();
+  $('lines').value.split('\n').map(s=>s.trim()).filter(Boolean).forEach((n,i)=>P().logs.push({id:base+i,d,t:hasLink(n)?'r':'w',n,x:''}));
+  save();$('lines').value='';$('bulkDlg').close();render();
+};
+$('low').onclick=()=>{
+  const L=sorted(),back=[...L].reverse(),win=back.find(l=>l.t==='f')||L[0];
+  $('lowBox').innerHTML=L.length?`<p class="big">${days(L)} din er jatray ${L.length} ta kaj.</p><p>Eta tui korsili (${win.d}): ${link(win.n)}</p><p><b>Ekhon shudhu eita:</b> ${esc(P().step||'10 minute er ekta choto kaj bech ne.')}</p>`:'<p>Ekhono log nai. Ajker ekta choto kaj diye shuru kor.</p>';
+  $('lowDlg').showModal();
+};
+$('replay').onclick=()=>{
+  clearInterval(replayT);const L=sorted();let i=0;draw([]);
+  replayT=setInterval(()=>{
+    if(i>=L.length)return clearInterval(replayT);
+    const l=L[i++];draw(L.slice(0,i),l.id);$('info').textContent=`${l.d}: ${l.n}`;
+  },L.length>60?150:500);
+};
+$('proj').onchange=e=>{S.cur=+e.target.value;save();hint();render()};
+const openName=(m,v)=>{mode=m;$('pname').value=v;$('nameDlg').showModal()};
+$('add').onclick=()=>openName('add','');
+$('ren').onclick=()=>openName('ren',P().name);
+$('nameForm').onsubmit=e=>{
+  e.preventDefault();const n=$('pname').value.trim();if(!n)return;
+  if(mode==='ren')P().name=n;else{S.projects.push({name:n,logs:[]});S.cur=S.projects.length-1}
+  save();$('nameDlg').close();hint();render();
+};
+$('exp').onclick=()=>{
+  S.backup=Date.now();save();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
+  a.download=`gach-backup-${today()}.json`;a.click();render();
+};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  try{
+    const d=JSON.parse(await e.target.files[0].text());
+    if(!valid(d))throw 0;
+    S=d;if(!S.projects[S.cur])S.cur=0;canSave=true;save();render();
+    $('info').textContent='Backup restore hoye gese.';
+  }catch(err){$('info').textContent='Ei file ta Gach er backup na. Onno file de.'}
+  e.target.value='';
+};
+$('date').value=today();hint();render();
+</script>
+</body>
+</html>
