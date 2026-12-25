@@ -129,7 +129,7 @@ function draw(logs,fresh){
   const stage=STAGES.filter(s=>logs.length>=s[0]).pop()[1];
   const block=`<rect x="580" y="565" width="300" height="66" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>`+ln('M580 587H880M580 609H880M740 587V631')+txt(590,581,esc(P().name.slice(0,34)),'start',800)+txt(590,603,'Drawn by: Emran')+txt(750,603,stage)+txt(590,625,'1 thoka = 1 kaj')+txt(750,625,'Rev '+logs.length);
   const pets=[[5,'🦋',cx-95,top+5],[15,'🐦',cx+70,top-8],[30,'🪺',cx-13,top+30],[60,'🐿️',cx+22,G-4],[100,'🦉',cx-13,G-105]].filter(p=>logs.length>=p[0]).map(p=>`<text x="${p[2]}" y="${p[3]}" font-size="26">${p[1]}</text>`).join('');
-  $('tree').innerHTML=`<defs><pattern id="gr" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="var(--grid)"/></pattern></defs><rect width="900" height="640" fill="url(#gr)"/>${ln(`M30 ${G}H880`,2)}${ln(ground)}${wood}${trunk}${crown}${leaves}${fruit}${labels}${dim}${pets}${block}`;
+  $('tree').innerHTML=`<defs><pattern id="gr" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="var(--grid)"/></pattern></defs><rect x="-900" y="-640" width="2700" height="1920" fill="url(#gr)"/>${ln(`M30 ${G}H880`,2)}${ln(ground)}${wood}${trunk}${crown}${leaves}${fruit}${labels}${dim}${pets}${block}`;
 }
 
 function render(fresh){
