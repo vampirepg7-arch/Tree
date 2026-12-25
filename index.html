@@ -2,334 +2,2177 @@
 <html lang="bn-Latn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gach</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gach · Bagan OS</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#dde5e3;--paper:#fbfdfc;--card:#fff;--ink:#1b2a33;--mut:#586a73;--grid:#e3ece9;--line:#cbd7d4;--pri:#1f6f45;--bark:#7a4b2a;--leaf:#2f7d46;--new:#86c440;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#07131f;--paper:#0d2740;--card:#11263c;--ink:#e6f0fa;--mut:#9db3c8;--grid:#173653;--line:#2b4a68;--pri:#2b8657;--bark:#bd8c61;--leaf:#3f9a5a;--new:#bdf06c}}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
-button,input,select,textarea{font:inherit;color:inherit}
-button,select{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
-input,textarea{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px;margin-top:8px}
-button.go{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;padding:14px;height:100vh}
-.sheet{display:flex;flex-direction:column;min-height:0;background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:10px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.row:first-child{margin-top:0}
-#tree{flex:1 1 0;min-height:0;width:100%;height:0}
-aside{overflow-y:auto;min-height:0}
-.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
-[aria-pressed=true]{outline:2px solid var(--pri);font-weight:600}
-#info{height:44px;flex:none;overflow:auto;overflow-wrap:anywhere}
-.big{font-size:18px;font-weight:600;overflow-wrap:anywhere}
-.mut{color:var(--mut);font-size:13px}
-ul{list-style:none;margin:4px 0 12px;padding:0}
-li{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-li>span{flex:1;min-width:0}
-li button{border:0;background:none;padding:0 4px;color:var(--mut)}
-a{color:inherit}
-[data-i]{cursor:pointer}
-.new{animation:pop .8s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center}
-@keyframes pop{from{transform:scale(0)}}
-dialog{width:min(560px,92vw);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:18px;overflow-wrap:anywhere}
-dialog::backdrop{background:#0009}
-@media(max-width:860px){.app{grid-template-columns:1fr;height:auto}#tree{flex:none;height:75vw}aside{overflow:visible}}
-@media(prefers-reduced-motion:reduce){.new{animation:none}}
+/* ==========================================================================
+   1. ARCHITECTURAL BOTANICAL THEME TOKENS (PAPER & CYANOTYPE BLUEPRINT)
+   ========================================================================== */
+:root {
+  --bg: #dde5e3;
+  --paper: #fbfdfc;
+  --card: #ffffff;
+  --card-soft: #f2f6f5;
+  --ink: #1b2a33;
+  --mut: #586a73;
+  --grid: #e3ece9;
+  --line: #cbd7d4;
+  --pri: #1f6f45;
+  --pri-soft: rgba(31, 111, 69, 0.12);
+  --bark: #7a4b2a;
+  --leaf: #2f7d46;
+  --new: #c0562b;
+  --new-soft: rgba(192, 86, 43, 0.14);
+  --mango: #ee8c1d;
+  --mango-soft: rgba(238, 140, 29, 0.16);
+  --sky: #2d82c9;
+  --danger: #c63b2d;
+  --danger-soft: rgba(198, 59, 45, 0.13);
+  --shadow: 0 4px 14px rgba(27, 42, 51, 0.06);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #07131f;
+  --paper: #0d2740;
+  --card: #11263c;
+  --card-soft: #0b1c2e;
+  --ink: #e6f0fa;
+  --mut: #9db3c8;
+  --grid: #173653;
+  --line: #2b4a68;
+  --pri: #2b8657;
+  --pri-soft: rgba(43, 134, 87, 0.22);
+  --bark: #bd8c61;
+  --leaf: #3f9a5a;
+  --new: #e07a47;
+  --new-soft: rgba(224, 122, 71, 0.2);
+  --mango: #f5b342;
+  --mango-soft: rgba(245, 179, 66, 0.18);
+  --sky: #4aa3e8;
+  --danger: #f06a5c;
+  --danger-soft: rgba(240, 106, 92, 0.18);
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button, select {
+  cursor: pointer;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 9px;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+button:hover:not(:disabled), select:hover { border-color: var(--mut); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+input, textarea {
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 9px;
+  outline: none;
+}
+
+input:focus, textarea:focus, select:focus { border-color: var(--pri); }
+
+button.go {
+  background: var(--pri);
+  border-color: var(--pri);
+  color: #fff;
+  font-weight: 700;
+}
+button.go:hover:not(:disabled) { filter: brightness(1.08); }
+
+button.btn-shuru {
+  background: var(--new);
+  border-color: var(--new);
+  color: #fff;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+button.btn-atka {
+  background: var(--mango-soft);
+  border-color: var(--mango);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   2. MAIN 2-COLUMN ARCHITECTURAL LAYOUT
+   ========================================================================== */
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 14px;
+  padding: 14px;
+  height: 100vh;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.sheet-head {
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--line);
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.seg {
+  display: inline-flex;
+  background: var(--card-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.seg button {
+  border: 0;
+  background: transparent;
+  padding: 4px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.mode-btn[data-mode="crunch"][aria-pressed="true"] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.mode-btn[data-mode="low"][aria-pressed="true"] {
+  background: var(--pri-soft);
+  color: var(--pri);
+}
+
+#tree {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  height: 0;
+  display: block;
+  touch-action: manipulation;
+}
+
+#info {
+  min-height: 36px;
+  max-height: 54px;
+  flex: none;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+  color: var(--mut);
+}
+
+#info a, .link { color: var(--pri); text-decoration: underline; }
+
+/* ==========================================================================
+   3. RIGHT COMMAND SIDEBAR (CAPTURE, GUARDRAIL, 5 TABS)
+   ========================================================================== */
+aside {
+  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-right: 2px;
+}
+
+.box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px;
+  box-shadow: var(--shadow);
+}
+
+/* Universal 10-Second Quick Capture */
+.capture-box {
+  padding: 9px 10px;
+  border-color: var(--pri);
+}
+
+.cap-row {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.cap-trees {
+  display: flex;
+  gap: 3px;
+}
+
+.cap-trees button {
+  padding: 4px 6px;
+  font-size: 13px;
+  border-radius: 7px;
+}
+
+.cap-trees button[aria-pressed="true"] {
+  background: var(--pri-soft);
+  border-color: var(--pri);
+}
+
+.cap-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.cap-hint {
+  font-size: 11.5px;
+  color: var(--pri);
+  font-weight: 600;
+}
+
+.tpl-chips {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.tpl-chips button {
+  font-size: 11.5px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--card-soft);
+}
+
+/* Banners */
+.banner {
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.banner.warn {
+  background: var(--new-soft);
+  border: 1px solid var(--new);
+}
+
+.banner.calm {
+  background: var(--pri-soft);
+  border: 1px solid var(--pri);
+}
+
+/* 5 Crisp Tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.tabs button {
+  font-weight: 700;
+  font-size: 12.5px;
+  padding: 7px 4px;
+  text-align: center;
+}
+
+.tabs button[aria-pressed="true"],
+.pill[aria-pressed="true"] {
+  border-color: var(--pri);
+  background: var(--pri-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Next Step Card */
+.next-card {
+  border-left: 4px solid var(--pri);
+}
+
+.next-badge {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--pri);
+}
+
+.next-input {
+  border: 1px dashed var(--line);
+  background: var(--card-soft);
+  font-weight: 700;
+  font-size: 14px;
+  margin: 6px 0 8px;
+}
+
+.korsi-bar {
+  margin-top: 8px;
+  padding: 8px;
+  background: var(--card-soft);
+  border: 1px solid var(--pri);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Badges & Chips */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: var(--card-soft);
+  border: 1px solid var(--line);
+}
+
+.badge.urgent {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.badge.soon {
+  background: var(--mango-soft);
+  border-color: var(--mango);
+  color: var(--ink);
+}
+
+.dal-pills {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.dal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--card-soft);
+  border: 1px solid var(--line);
+  color: var(--mut);
+}
+
+.dal-chip.active {
+  background: var(--pri-soft);
+  border-color: var(--pri);
+  color: var(--ink);
+}
+
+.dal-chip.sys { border-style: dashed; }
+.dal-chip .ed { border: 0; background: none; padding: 0 2px; font-size: 11px; }
+
+/* Pomotroid Circular Dial */
+.dial {
+  position: relative;
+  width: min(220px, 100%);
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  padding: 6px;
+}
+
+.dial svg { display: block; width: 100%; }
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.face b {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+}
+
+.ctrl { justify-content: center; margin-bottom: 10px; }
+.ctrl .go { flex: 1; max-width: 170px; padding: 8px 14px; }
+.set label { flex: 1; font-size: 11.5px; color: var(--mut); }
+.set input { margin-top: 2px; padding: 5px; text-align: center; font-variant-numeric: tabular-nums; }
+input[type="checkbox"] { width: auto; margin: 0 5px 0 0; padding: 0; }
+
+.big { font-size: 15.5px; font-weight: 700; overflow-wrap: anywhere; margin: 2px 0 4px; }
+.mut { color: var(--mut); font-size: 12px; }
+.sec-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--mut); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+
+/* Lists */
+ul { list-style: none; margin: 0; padding: 0; }
+li {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+li:first-child { border-top: 0; }
+li > span { flex: 1; min-width: 0; }
+li button { border: 0; background: none; padding: 2px 4px; color: var(--mut); font-size: 13px; }
+li button:hover { color: var(--ink); background: var(--card-soft); }
+
+/* Beej Vault Cards */
+.seed-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 9px;
+  margin-bottom: 7px;
+  background: var(--card-soft);
+}
+.seed-card:last-child { margin-bottom: 0; }
+
+/* Weekly Snapshot Bars */
+.bar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
+.bar-track { flex: 1; height: 10px; background: var(--card-soft); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--pri); border-radius: 99px; }
+
+/* Dialogs */
+dialog {
+  width: min(520px, 93vw);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 16px 18px;
+  overflow-wrap: anywhere;
+  box-shadow: var(--shadow);
+}
+dialog::backdrop { background: rgba(7, 19, 31, 0.65); backdrop-filter: blur(2px); }
+dialog h3 { margin: 0 0 8px; font-size: 16.5px; }
+dialog .field { margin-top: 10px; }
+dialog .field label { display: block; font-size: 12px; font-weight: 700; color: var(--mut); margin-bottom: 4px; }
+
+/* Responsive Mobile (<920px) */
+@media (max-width: 920px) {
+  .app {
+    grid-template-columns: 1fr;
+    height: auto;
+    padding: 10px;
+  }
+  #tree {
+    flex: none;
+    height: 74vw;
+    min-height: 290px;
+  }
+  aside { overflow: visible; }
+}
 </style>
 </head>
 <body>
 <div class="app">
-<section class="sheet">
-<div class="row">
-<select id="proj" aria-label="Project"></select>
-<button id="ren">Naam bodlao</button><button id="add">+ Project</button>
-<span style="flex:1"></span>
-<button id="replay">▶ Replay</button><button id="low">Low lagtese</button>
+  <!-- ==================== LEFT: ARCHITECTURAL BLUEPRINT CANVAS ==================== -->
+  <section class="sheet">
+    <div class="row sheet-head">
+      <div class="row">
+        <select id="proj" aria-label="Active Tree"></select>
+        <button id="ren" title="Rename Tree">✏️</button>
+        <button id="add" title="Add Tree (max 5)">+ Tree</button>
+        <div class="seg" role="group" aria-label="Canvas View">
+          <button id="vTree" aria-pressed="true">🌳 Tree</button>
+          <button id="vBagan" aria-pressed="false">🏞️ Bagan</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="seg" role="group" aria-label="Operating Mode">
+          <button class="mode-btn" data-mode="normal" aria-pressed="true" title="Normal Mode">🟢 Normal</button>
+          <button class="mode-btn" data-mode="crunch" aria-pressed="false" title="CT / Exam Crunch Mode">🔥 Crunch</button>
+          <button class="mode-btn" data-mode="low" aria-pressed="false" title="Low Energy Mode">🌧️ Low</button>
+        </div>
+        <button id="themeBtn" title="Toggle Paper / Blueprint Dark">🌙</button>
+        <button id="replay" title="Animated growth replay">▶ Replay</button>
+        <button id="weeklyBtn" title="Weekly Snapshot">📊</button>
+        <button id="lowBtn" title="Encouragement">Low lagtese</button>
+      </div>
+    </div>
+
+    <canvas id="tree" role="img" aria-label="Gach Bagan OS living tree canvas"></canvas>
+    <div id="info" aria-live="polite"></div>
+  </section>
+
+  <!-- ==================== RIGHT: COMMAND SIDEBAR ==================== -->
+  <aside>
+    <!-- UNIVERSAL 10-SECOND QUICK CAPTURE BAR -->
+    <div class="box capture-box">
+      <form id="capForm">
+        <div class="cap-row">
+          <div id="capTrees" class="cap-trees"></div>
+          <input id="capInput" placeholder="Quick capture ( / ) — task, URL, or Idea:..." aria-label="Quick Capture">
+          <button type="submit" class="go" title="Add Task or Research">Add</button>
+          <button type="button" id="capSeedBtn" title="Save straight to Beej Vault">🌰</button>
+        </div>
+        <div class="cap-meta">
+          <span id="capHint" class="cap-hint">Press / to capture · URL → 🔍 · Idea: → 🌰</span>
+          <div class="tpl-chips">
+            <button type="button" data-tpl="ct">+ CT</button>
+            <button type="button" data-tpl="lab">+ Lab Report</button>
+            <button type="button" data-tpl="asgn">+ Assignment</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- 5-MIN ANTI-PROCRASTINATION GUARDRAIL -->
+    <div id="guardrail" class="banner warn" hidden>
+      <div><strong>5 min sesh</strong> — ekta choto step niye Shuru chap!</div>
+      <div class="row">
+        <button id="guardStart" class="go">▶ Start</button>
+        <button id="guardDismiss">✕</button>
+      </div>
+    </div>
+
+    <!-- LOW ENERGY MODE GENTLE BANNER -->
+    <div id="lowBanner" class="banner calm" hidden>
+      <div><strong>🌧️ Low Energy Mode</strong> — Just 10 min &amp; 1 easy ⭐ Fun step.</div>
+      <button id="low10Btn" class="go">10 min</button>
+    </div>
+
+    <!-- 5 CRISP SIDEBAR TABS -->
+    <nav class="tabs" role="tablist">
+      <button data-tab="aaj" aria-pressed="true">Aaj</button>
+      <button data-tab="focus" aria-pressed="false">Focus</button>
+      <button data-tab="kaaj" aria-pressed="false">Kaaj</button>
+      <button data-tab="beej" aria-pressed="false">Beej</button>
+      <button data-tab="log" aria-pressed="false">Log</button>
+    </nav>
+
+    <!-- ==================== TAB 1: AAJ (UNIFIED COCKPIT) ==================== -->
+    <section data-view="aaj">
+      <!-- Pinned #1 Next Step -->
+      <div class="box next-card">
+        <div class="row" style="justify-content:space-between;">
+          <span class="next-badge">#1 Next Step</span>
+          <span id="nextTreeLabel" class="badge">🎓 RUET · Sob kaj</span>
+        </div>
+        <input id="nextStepInput" class="next-input" placeholder="Ekhon korar sobcheye choto step..." aria-label="Next Step">
+        <div class="row">
+          <button id="btnShuru" class="btn-shuru" style="flex:1;">▶ <span id="shuruClock">00:00</span> Shuru</button>
+          <button id="btnKorsi" class="go">Korsi ✅</button>
+          <button id="btnAtka" class="btn-atka">🚧 Atka</button>
+        </div>
+
+        <!-- Inline Korsi Completion Prompt -->
+        <div id="korsiBar" class="korsi-bar" hidden>
+          <div class="row" style="justify-content:space-between;">
+            <label class="mut" style="display:inline-flex;align-items:center;font-weight:600;color:var(--ink);">
+              <input type="checkbox" id="korsiProof"> 🥭 Proof (Aam) hisabe log korbo
+            </label>
+            <button type="button" id="korsiCancel" style="padding:2px 6px;">✕</button>
+          </div>
+          <div class="row">
+            <input id="korsiNext" placeholder="Poroborti Next Step (optional)..." style="flex:1;">
+            <button type="button" id="korsiConfirm" class="go">Save ✅</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Atka Blockers Strip -->
+      <div id="atkaStrip" class="box" style="margin-top:9px;" hidden>
+        <div class="sec-title"><span>🐛 Active Atka Blockers</span></div>
+        <ul id="atkaList"></ul>
+      </div>
+
+      <!-- Auto-Surfacing Deadline Radar (<= 3 days or Overdue) -->
+      <div id="radarBox" class="box" style="margin-top:9px;" hidden>
+        <div class="sec-title"><span>🔥 Deadline Radar (≤ 3 din)</span><span id="radarCount" class="badge urgent">0</span></div>
+        <ul id="radarList"></ul>
+      </div>
+
+      <!-- Rule of 3+1 Today List -->
+      <div class="box" style="margin-top:9px;">
+        <div class="sec-title">
+          <span>🎯 Aaj (Rule of 3+1)</span>
+          <span id="aajWarn" class="mut"></span>
+        </div>
+        <ul id="aajList"></ul>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FOCUS (POMOTROID DIAL) ==================== -->
+    <section data-view="focus" hidden>
+      <div class="box">
+        <div class="dial">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="92" fill="none" stroke="var(--line)" stroke-width="3"/>
+            <g id="rings"></g>
+            <circle id="arc" cx="100" cy="100" r="92" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="578.05" transform="rotate(-90 100 100)"/>
+          </svg>
+          <div class="face">
+            <b id="clock">25:00</b>
+            <span id="phase" class="mut">Focus 1/4</span>
+          </div>
+        </div>
+
+        <div class="row ctrl">
+          <button id="treset" title="Reset (Left arrow)">↺</button>
+          <button class="go" id="play">▶ Start</button>
+          <button id="skip" title="Skip (Right arrow)">⏭</button>
+          <button id="mute" aria-label="Toggle Sound">🔊</button>
+        </div>
+
+        <div style="border-top:1px solid var(--line); padding-top:8px;">
+          <div class="mut">Ekhon kon kaj</div>
+          <div class="big" id="current"></div>
+          <div class="mut" id="fstats"></div>
+        </div>
+      </div>
+
+      <div class="box" style="margin-top:9px;">
+        <div class="row" style="margin-bottom:8px;">
+          <button data-preset="25,5,15">25/5</button>
+          <button data-preset="52,17,17">52/17</button>
+          <button data-preset="10,2,10">10 min</button>
+        </div>
+        <div class="row set" style="margin-bottom:8px;">
+          <label>Focus<input id="sf" type="number" min="1"></label>
+          <label>Break<input id="ss" type="number" min="1"></label>
+          <label>Long<input id="sl" type="number" min="1"></label>
+          <label>Round<input id="sr" type="number" min="1"></label>
+        </div>
+        <div class="row mut" style="justify-content:space-between;">
+          <label><input type="checkbox" id="auto">Auto shuru</label>
+          <label><input type="checkbox" id="tickb">Tick sound</label>
+          <span>Space: start/pause</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: KAAJ (ACTIVE TREE TASKS) ==================== -->
+    <section data-view="kaaj" hidden>
+      <div class="box">
+        <div class="sec-title"><span>Branches (Dal)</span></div>
+        <div id="dalPills" class="dal-pills"></div>
+
+        <form id="taskForm">
+          <input id="tnew" required placeholder="Notun kaj likhe Enter de" aria-label="Notun kaj">
+          <div class="row" style="margin-top:7px;">
+            <select id="tlimb" aria-label="Dal" style="flex:1"></select>
+            <input id="tdue" type="date" aria-label="Deadline" style="flex:1; width:auto;">
+          </div>
+          <div class="row" style="margin-top:7px; justify-content:space-between;">
+            <div class="row">
+              <label class="mut" style="display:inline-flex;align-items:center;"><input type="checkbox" id="tfun"> ⭐ Fun</label>
+              <label class="mut" style="display:inline-flex;align-items:center;"><input type="checkbox" id="tlater"> 🕒 Pore</label>
+            </div>
+            <button class="go">Jog koro</button>
+          </div>
+          <div id="ruetTpls" class="tpl-chips" style="margin-top:7px;" hidden>
+            <button type="button" data-tpl="ct">+ CT</button>
+            <button type="button" data-tpl="lab">+ Lab Report</button>
+            <button type="button" data-tpl="asgn">+ Assignment</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="row" style="margin:8px 0;">
+        <button class="pill" data-f="today" aria-pressed="true">Aaj</button>
+        <button class="pill" data-f="fun" aria-pressed="false">⭐ Fun</button>
+        <button class="pill" data-f="open" aria-pressed="false">Shob</button>
+        <button class="pill" data-f="later" aria-pressed="false">Pore korbo</button>
+        <button class="pill" data-f="done" aria-pressed="false">Shesh</button>
+      </div>
+
+      <div class="box">
+        <ul id="tasks"></ul>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: BEEJ (IDEA & MONEY VAULT) ==================== -->
+    <section data-view="beej" hidden>
+      <form class="box" id="seedForm">
+        <div class="sec-title"><span>🌰 Beej Vault (Ideas &amp; Research)</span></div>
+        <input id="sTitle" required placeholder="Notun business / money idea..." aria-label="Idea title">
+        <div class="row" style="margin-top:7px;">
+          <select id="sStage" aria-label="Stage" style="flex:1">
+            <option value="beej">🌰 Beej (Raw)</option>
+            <option value="shikor">🌱 Shikor (Research)</option>
+            <option value="test">🧪 Test (Active)</option>
+            <option value="aam">🥭 Aam (Validated)</option>
+            <option value="drop">🍂 Drop</option>
+          </select>
+          <select id="sTree" aria-label="Tree Tag" style="flex:1"></select>
+        </div>
+        <textarea id="sNote" rows="2" placeholder="Notes ba research URLs (optional)..." style="margin-top:7px;"></textarea>
+        <div class="row" style="justify-content:flex-end; margin-top:7px;">
+          <button class="go">Vault e rakho</button>
+        </div>
+      </form>
+
+      <div id="testGuard" class="banner warn" style="margin-top:8px;" hidden>
+        <span>🧪 2 tar beshi Active Test! Shiny Object trap — 1-2 ta te focus rakh.</span>
+      </div>
+
+      <div class="row" style="margin:8px 0;">
+        <button class="pill" data-sf="all" aria-pressed="true">All</button>
+        <button class="pill" data-sf="beej" aria-pressed="false">🌰 Beej</button>
+        <button class="pill" data-sf="shikor" aria-pressed="false">🌱 Shikor</button>
+        <button class="pill" data-sf="test" aria-pressed="false">🧪 Test</button>
+        <button class="pill" data-sf="aam" aria-pressed="false">🥭 Aam</button>
+        <button class="pill" data-sf="drop" aria-pressed="false">🍂 Drop</button>
+      </div>
+
+      <div id="seedList"></div>
+    </section>
+
+    <!-- ==================== TAB 5: LOG & BACKUP ==================== -->
+    <section data-view="log" hidden>
+      <form class="box" id="form">
+        <div class="row" id="types" style="margin-bottom:7px;">
+          <button type="button" class="pill" data-t="w" aria-pressed="true">🔨 Kaaj</button>
+          <button type="button" class="pill" data-t="r" aria-pressed="false">🔍 Research</button>
+          <button type="button" class="pill" data-t="f" aria-pressed="false">🥭 Proof</button>
+        </div>
+        <div class="row" style="margin-bottom:7px;">
+          <select id="limb" aria-label="Kon dal" style="flex:1"></select>
+          <button type="button" id="limbRen" title="Rename Dal">✏️</button>
+          <button type="button" id="limbAdd">+ Dal</button>
+        </div>
+        <input id="note" required placeholder="Ki korli? Likhe Enter de" aria-label="Ki korli">
+        <div class="row" style="margin-top:7px;">
+          <input id="date" type="date" required aria-label="Tarikh" style="flex:1; width:auto;">
+          <button class="go">Log koro</button>
+        </div>
+      </form>
+
+      <div class="box" style="margin-top:9px;">
+        <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+          <strong>Itihash</strong>
+          <button id="bulk">Purono kaj add</button>
+        </div>
+        <div id="list"></div>
+      </div>
+
+      <div class="row" style="margin-top:9px;">
+        <button id="exp" style="flex:1">💾 Backup JSON</button>
+        <button id="imp" style="flex:1">⬆️ Restore JSON</button>
+        <input id="file" type="file" accept=".json" hidden>
+      </div>
+      <p class="mut" id="status" style="margin:6px 2px 0;"></p>
+    </section>
+  </aside>
 </div>
-<canvas id="tree" role="img" aria-label="Project er aam gach"></canvas>
-<div class="mut" id="info" aria-live="polite"></div>
-</section>
-<aside>
-<form class="box" id="form">
-<div class="row" id="types"><button type="button" data-t="w" aria-pressed="true">🔨 Kaaj</button><button type="button" data-t="r" aria-pressed="false">🔍 Research</button><button type="button" data-t="f" aria-pressed="false">🥭 Proof</button></div>
-<div class="row"><select id="limb" aria-label="Kon dal" style="flex:1"></select><button type="button" id="limbRen" aria-label="Dal er naam bodlao">✏️</button><button type="button" id="limbAdd">+ Dal</button></div>
-<input id="note" required placeholder="Ki korli? Likhe Enter de" aria-label="Ki korli">
-<input id="next" placeholder="Porer step (optional)" aria-label="Porer step">
-<div class="row"><input id="date" type="date" required aria-label="Tarikh" style="flex:1;width:auto;margin:0"><button class="go">Log koro</button></div>
-<div class="mut">Je kono jaygay "/" chaple likhar box e chole ashbi.</div>
-</form>
-<form class="box" id="stepForm"><div class="mut">Porer step</div><div class="big" id="stepText"></div><input id="stepInput" placeholder="10-20 minute er ekta kaj" aria-label="Porer step set koro">
-<div class="row"><button class="go" id="stepBtn">Set</button><button type="button" id="tbtn">10:00 shuru</button></div></form>
-<div class="box"><div class="row"><strong style="flex:1">Itihash</strong><button id="bulk">Purono kaj add</button></div><div id="list"></div></div>
-<div class="row"><button id="exp">Backup download</button><button id="imp">Restore (replace)</button><input id="file" type="file" accept=".json" hidden></div>
-<p class="mut" id="status"></p>
-</aside>
-</div>
-<dialog id="bulkDlg"><form id="bulkForm"><strong>Purono kaj eksathe</strong><p class="mut">Protita line ekta kaj. Link thakle research dhorbe.</p><input id="month" type="month" required aria-label="Mash, jemon 2026-11" placeholder="2026-11"><textarea id="lines" rows="9" required aria-label="Kaj gula"></textarea><div class="row"><button type="button" data-close>Thak</button><button class="go">Gach e jog koro</button></div></form></dialog>
-<dialog id="lowDlg"><div id="lowBox"></div><button data-close>Bondho</button></dialog>
-<dialog id="nameDlg"><form id="nameForm"><strong>Naam</strong><input id="pname" required aria-label="Project er naam"><div class="row"><button type="button" data-close>Thak</button><button class="go">Save</button></div></form></dialog>
+
+<!-- ==================== DIALOG MODALS ==================== -->
+<dialog id="atkaDlg">
+  <form id="atkaForm">
+    <h3>🚧 Atka (Blocked)</h3>
+    <p class="mut">Atke gele chinta nai — sobcheye choto 2-minute step ta thik kor.</p>
+    <div class="field">
+      <label for="atkaWhat">1. Kise atkecho?</label>
+      <input id="atkaWhat" required placeholder="e.g. Supplier quote reply dicche na...">
+    </div>
+    <div class="field">
+      <label for="atkaStep">2. Sobcheye choto 2-min step ki?</label>
+      <input id="atkaStep" required placeholder="e.g. Just 1 line WhatsApp reminder pathano">
+    </div>
+    <div class="row" style="justify-content:flex-end; margin-top:14px;">
+      <button type="button" data-close>Thak</button>
+      <button class="go">Log Atka &amp; Pin Step</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="bulkDlg">
+  <form id="bulkForm">
+    <h3>Purono kaj eksathe</h3>
+    <p class="mut">Protita line ekta kaj. Link thakle auto Research dhorbe.</p>
+    <div class="field"><label for="month">Mash (YYYY-MM)</label><input id="month" type="month" required></div>
+    <div class="field"><label for="lines">Kaj gula</label><textarea id="lines" rows="8" required placeholder="Line 1&#10;Line 2"></textarea></div>
+    <div class="row" style="justify-content:flex-end; margin-top:12px;">
+      <button type="button" data-close>Thak</button>
+      <button class="go">Gach e jog koro</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="weeklyDlg">
+  <h3>📊 Weekly Snapshot (Last 7 Days)</h3>
+  <div id="weeklyBody"></div>
+  <div class="row" style="justify-content:space-between; margin-top:14px;">
+    <button id="copyMdBtn" class="go">📋 Copy Markdown</button>
+    <button data-close>Bondho</button>
+  </div>
+</dialog>
+
+<dialog id="lowDlg">
+  <div id="lowBox"></div>
+  <div class="row" style="justify-content:flex-end; margin-top:12px;">
+    <button data-close class="go">Bondho</button>
+  </div>
+</dialog>
+
+<dialog id="nameDlg">
+  <form id="nameForm">
+    <h3 id="nameDlgTitle">Naam</h3>
+    <input id="pname" required aria-label="Naam">
+    <div class="row" style="justify-content:flex-end; margin-top:12px;">
+      <button type="button" data-close>Thak</button>
+      <button class="go">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="seedEditDlg">
+  <form id="seedEditForm">
+    <h3>✏️ Edit Beej Note</h3>
+    <div class="field"><label for="seTitle">Title</label><input id="seTitle" required></div>
+    <div class="field"><label for="seNote">Notes / URLs</label><textarea id="seNote" rows="4"></textarea></div>
+    <div class="row" style="justify-content:flex-end; margin-top:12px;">
+      <button type="button" data-close>Thak</button>
+      <button class="go">Save</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
-const $=id=>document.getElementById(id);
-const KEY='gach-v1',ICON={r:'🔍',w:'🔨',f:'🥭'},MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const STAGES=[[0,'Beej'],[1,'Ankur'],[5,'Charagach'],[15,'Kochi gach'],[30,'Jowan gach'],[60,'Boro gach'],[100,'Mohiruho']];
-const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>iso(new Date());
-const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const hasLink=s=>/https?:\/\//.test(s);
-const link=s=>esc(s).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
-const valid=d=>d&&Array.isArray(d.projects)&&d.projects.length&&d.projects.every(p=>typeof p.name==='string'&&Array.isArray(p.logs)&&p.logs.every(l=>['r','w','f'].includes(l.t)&&/^\d{4}-\d\d-\d\d$/.test(l.d)&&typeof l.n==='string'&&Number.isFinite(l.id)));
-let S={cur:0,backup:0,projects:[{name:'Project 1',logs:[]}]},canSave=true,type='w',mode='add',replayT,tick,shown=[];
-try{const raw=localStorage.getItem(KEY);if(raw){if(!localStorage.getItem(KEY+'-old'))localStorage.setItem(KEY+'-old',raw);const d=JSON.parse(raw);if(valid(d))S=d;else canSave=false}}catch(e){canSave=false}
-if(!S.projects[S.cur])S.cur=0;
-function save(){if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}}
-const P=()=>S.projects[S.cur];
-const sorted=()=>[...P().logs].sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);
-const days=L=>L.length?Math.max(1,Math.round((Date.parse(today())-Date.parse(L[0].d))/864e5)+1):0;
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const KEY = 'gach-v2', LEGACY_KEY = 'gach-v1', TKEY = 'gach-timer', THEME_KEY = 'gach-theme';
+  const ICON = { r: '🔍', w: '🔨', f: '🥭' };
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const STAGES = [[0,'Beej'],[1,'Ankur'],[5,'Charagach'],[15,'Kochi gach'],[30,'Jowan gach'],[60,'Boro gach'],[100,'Mohiruho']];
+  const SEED_STAGES = [
+    { k: 'beej', l: '🌰 Beej' }, { k: 'shikor', l: '🌱 Shikor' },
+    { k: 'test', l: '🧪 Test' }, { k: 'aam', l: '🥭 Aam' }, { k: 'drop', l: '🍂 Drop' }
+  ];
 
-const rnd=i=>{const v=Math.sin(i*12.9898+4.1)*43758.5453;return v-Math.floor(v)-.5};
-const cv=$('tree'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const born={},C={};let T={fall:[]},hits=[],calm=1,over=false,last=0,nextFall=2,view={s:1,x:0,y:0},pinned=false;
-const G=500;
+  const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const today = () => iso(new Date());
+  const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+  const diffDays = (dStr) => Math.round((Date.parse(dStr) - Date.parse(today())) / 864e5);
+  const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+  const hasLink = s => /https?:\/\//.test(s);
+  const link = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a class="link" href="${u}" target="_blank" rel="noopener">${u}</a>`);
 
-function draw(logs,fresh){
-  shown=logs;
-  const p=P();p.limbs=p.limbs||['Sob kaj'];
-  const sel=$('limb'),keep=+sel.value||0;
-  sel.innerHTML=p.limbs.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
-  sel.value=Math.min(keep,p.limbs.length-1);
-  const cs=getComputedStyle(document.documentElement);
-  for(const k of['ink','grid','bark','paper'])C[k]=cs.getPropertyValue('--'+k).trim();
-  if(fresh)born[fresh]=performance.now();
-  const n=p.limbs.length,top=G-(140+Math.min(logs.length,60)*2);
-  const br=[],cl=[],fr=[],rt=[];
-  p.limbs.forEach((name,i)=>{
-    const mine=logs.map((l,k)=>({l,k})).filter(o=>Math.min(o.l.b||0,n-1)===i&&o.l.t!=='r');
-    const work=mine.filter(o=>o.l.t==='w');
-    const a=n===1?-Math.PI/2:-Math.PI*(.86-.72*i/(n-1));
-    let len=140+Math.min(work.length,40)*2.2;if(Math.abs(Math.cos(a))<.35)len*=.75;
-    const li=br.length,off=(i%2)*16,side=Math.cos(a)>=-.01?1:-1;
-    br.push({p:-1,off,a,len,w:3+2.2*Math.sqrt(work.length+1),flex:.012,limb:true,side,name:name.slice(0,18),count:mine.length,
-      lx:450+Math.cos(a)*len+side*28,ly:top+off+Math.sin(a)*len-30});
-    const tw=Math.min(12,Math.ceil(work.length/2));
-    for(let j=0;j<tw;j++)br.push({p:li,t:.3+.7*(j+1)/tw,a:a+(j%2?1:-1)*(.7+rnd(i*31+j)*.5),len:36+rnd(i*7+j)*26+Math.min(work.length,30),w:1.4+Math.sqrt(work.length/tw+1)*.8,flex:.045});
-    for(let j=0;j<2;j++)cl.push({br:li,t:1-j*.12,i:-1,ph:i*5+j,col:'#2f7d46',n:3});
-    mine.forEach((o,j)=>{
-      const age=(Date.now()-Date.parse(o.l.d))/864e5;
-      if(o.l.t==='f')fr.push({br:li,t:.45+.45*((j*.618)%1),i:o.k,ph:j,id:o.l.id});
-      else{const w=work.indexOf(o);cl.push({br:tw?li+1+(w%tw):li,t:.6+.4*((w*.618)%1),i:o.k,id:o.l.id,ph:o.k,n:4,old:age>42,col:age<4?'#c0562b':age<14?'#7cb342':'#2f7d46'})}
+  /* ------------------------------------------------------------------------
+     1. THEME SYSTEM (BOTANICAL PAPER / CYANOTYPE BLUEPRINT DARK)
+     ------------------------------------------------------------------------ */
+  let theme = localStorage.getItem(THEME_KEY) || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+  function applyTheme(t) {
+    theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+  }
+  applyTheme(theme);
+  $('themeBtn').onclick = () => { applyTheme(theme === 'dark' ? 'light' : 'dark'); draw(sorted()); };
+
+  /* ------------------------------------------------------------------------
+     2. STATE, SCHEMA v2 & 100% BACKWARD COMPATIBILITY WITH gach-v1
+     ------------------------------------------------------------------------ */
+  function defaultTrees() {
+    return [
+      { id: 'ruet', icon: '🎓', kind: 'academic', name: 'RUET Academic', limbs: ['Sob kaj', 'CT & Quiz', 'Lab Report', 'Assignment', 'Course Study'], logs: [], tasks: [], focus: [], blockers: [], step: '' },
+      { id: 'startup', icon: '🚀', kind: 'startup', name: 'Startup (ForjaPart)', limbs: ['Sob kaj', 'Customer', 'Supplier', 'Prototype', 'Pitch'], logs: [], tasks: [], focus: [], blockers: [], step: '' },
+      { id: 'money', icon: '💰', kind: 'money', name: 'Money & Ideas', limbs: ['Sob kaj', 'Active Hustle', 'Market Research', 'Skill / Asset', 'Experiments'], logs: [], tasks: [], focus: [], blockers: [], step: '' },
+      { id: 'life', icon: '🌿', kind: 'life', name: 'Daily Life', limbs: ['Sob kaj', 'Health & Routine', 'Admin / Errands', 'Learning', 'Personal'], logs: [], tasks: [], focus: [], blockers: [], step: '' }
+    ];
+  }
+
+  function defaultState() {
+    return {
+      version: 2,
+      mode: 'normal', // normal | crunch | low
+      view: 'tree',   // tree | bagan
+      cur: 0,
+      backup: 0,
+      author: 'Emran',
+      trees: defaultTrees(),
+      seeds: []
+    };
+  }
+
+  function normalizeTree(tr, idx) {
+    const t = Object.assign({
+      id: 'tree_' + idx + '_' + Date.now(),
+      icon: idx === 0 ? '🎓' : idx === 1 ? '🚀' : idx === 2 ? '💰' : '🌿',
+      kind: idx === 0 ? 'academic' : idx === 1 ? 'startup' : idx === 2 ? 'money' : 'life',
+      name: 'Tree ' + (idx + 1),
+      limbs: ['Sob kaj'],
+      logs: [], tasks: [], focus: [], blockers: [], step: ''
+    }, tr);
+    if (!Array.isArray(t.limbs) || !t.limbs.length) t.limbs = ['Sob kaj'];
+    if (t.limbs[0] !== 'Sob kaj') t.limbs.unshift('Sob kaj');
+    t.logs = Array.isArray(t.logs) ? t.logs : [];
+    t.tasks = Array.isArray(t.tasks) ? t.tasks : [];
+    t.focus = Array.isArray(t.focus) ? t.focus : [];
+    t.blockers = Array.isArray(t.blockers) ? t.blockers : [];
+    return t;
+  }
+
+  function migrateFromV1(d) {
+    const base = defaultState();
+    base.backup = d.backup || 0;
+    base.cur = d.cur || 0;
+    base.trees = d.projects.map((p, i) => normalizeTree({
+      id: 'v1_' + i,
+      icon: i === 0 ? '🚀' : '🌳',
+      kind: i === 0 ? 'startup' : 'life',
+      name: p.name,
+      limbs: p.limbs && p.limbs.length ? p.limbs : ['Sob kaj'],
+      logs: p.logs || [],
+      tasks: p.tasks || [],
+      focus: p.focus || [],
+      step: p.step || ''
+    }, i));
+    return base;
+  }
+
+  function parseAnyBackup(d) {
+    if (!d || typeof d !== 'object') return null;
+    if (Array.isArray(d.trees) && d.trees.length) {
+      const out = Object.assign(defaultState(), d);
+      out.trees = d.trees.map((t, i) => normalizeTree(t, i));
+      out.seeds = Array.isArray(d.seeds) ? d.seeds : [];
+      if (!out.trees[out.cur]) out.cur = 0;
+      return out;
+    }
+    if (Array.isArray(d.projects) && d.projects.length) {
+      return migrateFromV1(d);
+    }
+    return null;
+  }
+
+  let S = defaultState(), canSave = true, type = 'w', modeDlg = 'add', replayT, shown = [];
+  let activeDal = 0, capTreeIdx = 0, filt = 'today', seedFilt = 'all', editSeedId = 0;
+
+  try {
+    const raw2 = localStorage.getItem(KEY);
+    const raw1 = !raw2 ? localStorage.getItem(LEGACY_KEY) : null;
+    if (raw2) {
+      const parsed = parseAnyBackup(JSON.parse(raw2));
+      if (parsed) S = parsed; else canSave = false;
+    } else if (raw1) {
+      const parsed = parseAnyBackup(JSON.parse(raw1));
+      if (parsed) { S = parsed; localStorage.setItem(KEY, JSON.stringify(S)); }
+    }
+  } catch (e) { canSave = false; }
+
+  function save() {
+    if (!canSave) return;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { canSave = false; }
+  }
+
+  const P = () => S.trees[S.cur] || S.trees[0];
+  const sorted = (tr = P()) => [...tr.logs].sort((a, b) => a.d.localeCompare(b.d) || a.id - b.id);
+  const days = L => L.length ? Math.max(1, Math.round((Date.parse(today()) - Date.parse(L[0].d)) / 864e5) + 1) : 0;
+  const isDormant = (tr) => S.mode === 'crunch' && tr.kind !== 'academic';
+
+  /* ------------------------------------------------------------------------
+     3. CANVAS ENGINE: SINGLE TREE VIEW & BAGAN OVERVIEW
+     ------------------------------------------------------------------------ */
+  const rnd = i => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v) - 0.5; };
+  const cv = $('tree'), g = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const born = {}, C = {};
+  let drops = [], T = { br: [], cl: [], fr: [], rt: [], pests: [], fall: [], top: 360, total: 0, name: '', days: 0, stage: 'Beej' };
+  let hits = [], branchHits = [], baganHits = [];
+  let calm = 1, over = false, last = 0, nextFall = 2.2, view = { s: 1, x: 0, y: 0 }, pinned = false;
+  let mouseWind = 0, lastMx = 0;
+  const G = 500;
+
+  function draw(logs, fresh) {
+    shown = logs;
+    const p = P();
+    if (activeDal >= p.limbs.length) activeDal = 0;
+
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of ['ink', 'grid', 'bark', 'paper', 'pri', 'new', 'mango', 'mut']) {
+      C[k] = cs.getPropertyValue('--' + k).trim();
+    }
+    if (fresh) born[fresh] = performance.now();
+
+    const n = p.limbs.length;
+    const top = G - (142 + Math.min(logs.length, 60) * 1.9);
+    const br = [], cl = [], fr = [], rt = [], pests = [];
+
+    p.limbs.forEach((name, i) => {
+      const mine = logs.map((l, k) => ({ l, k })).filter(o => Math.min(o.l.b || 0, n - 1) === i && o.l.t !== 'r');
+      const work = mine.filter(o => o.l.t === 'w');
+      const a = n === 1 ? -Math.PI / 2 : -Math.PI * (0.86 - 0.72 * i / (n - 1));
+      let len = (i === 0 ? 122 : 142) + Math.min(work.length, 40) * 2.1;
+      if (Math.abs(Math.cos(a)) < 0.35) len *= 0.78;
+      const li = br.length, off = (i % 2) * 15, side = Math.cos(a) >= -0.01 ? 1 : -1;
+
+      br.push({
+        p: -1, off, a, len, w: 3.2 + 2.2 * Math.sqrt(work.length + 1), flex: 0.012,
+        limb: true, limbIdx: i, side, name: name.slice(0, 18), count: mine.length,
+        lx: 450 + Math.cos(a) * len + side * 28, ly: top + off + Math.sin(a) * len - 28
+      });
+
+      const few = n < 3;
+      const tw = Math.min(12, Math.max(few ? 5 : 1, Math.ceil(work.length / 2)));
+      for (let j = 0; j < tw; j++) {
+        br.push({
+          p: li, t: few ? 0.14 + 0.76 * (j + 1) / tw : 0.32 + 0.65 * (j + 1) / tw,
+          a: a + (j % 2 ? 1 : -1) * ((few ? 0.9 : 0.68) + rnd(i * 31 + j) * 0.45),
+          len: (few ? 72 : 34) + rnd(i * 7 + j) * 24 + Math.min(work.length, 28),
+          w: (few ? 2.4 : 1.4) + Math.sqrt(work.length / tw + 1) * 0.75,
+          flex: few ? 0.026 : 0.042
+        });
+      }
+
+      // Subtle living base foliage
+      for (let j = 0; j < 2; j++) {
+        cl.push({ br: li, t: 0.96 - j * 0.14, i: -1, ph: i * 5 + j, colA: '#3f9a5a', colB: '#2a6c3e', n: 3 });
+      }
+
+      work.slice(-35).forEach((o, wIdx) => {
+        const age = (Date.now() - Date.parse(o.l.d)) / 864e5;
+        const isShuru = /shuru/i.test(o.l.n) && !/korsi/i.test(o.l.n);
+        let colA = '#3f9a5a', colB = '#2a6c3e';
+        if (isShuru || age < 4) { colA = '#d96b3e'; colB = '#b04522'; }
+        else if (age < 14) { colA = '#9ccc65'; colB = '#689f38'; }
+        cl.push({
+          br: tw ? li + 1 + (wIdx % tw) : li,
+          t: 0.58 + 0.4 * ((wIdx * 0.618) % 1),
+          i: o.k, id: o.l.id, ph: o.k, n: 4, old: age > 42, colA, colB
+        });
+      });
+
+      mine.filter(o => o.l.t === 'f').slice(-12).forEach((o, j) => {
+        fr.push({ br: li, t: 0.44 + 0.46 * ((j * 0.618) % 1), i: o.k, ph: j, id: o.l.id });
+      });
+
+      // Non-punitive Poka ladybug if active Atka blocker exists on this Dal & tree is NOT Dormant
+      if (!isDormant(p)) {
+        const blk = p.blockers.find(b => !b.resolved && Math.min(b.b || 0, n - 1) === i);
+        if (blk) pests.push({ br: li, t: 0.84, blk, ph: i * 2.1 });
+      }
     });
-  });
-  logs.forEach((l,i)=>{if(l.t!=='r')return;const k=rt.length,side=k%2?1:-1;rt.push({x:450+side*(30+(k*.618%1)*170),y:G+15+(k*.382%1)*45,i})});
-  T={br,cl,fr,rt,top,fall:T.fall,total:logs.length,name:p.name.slice(0,34),days:days(logs),stage:STAGES.filter(x=>logs.length>=x[0]).pop()[1]};
-  if(still)requestAnimationFrame(frame);
-}
 
-const pt=(b,t)=>{const u=1-t;return{x:u*u*b.x0+2*u*t*b.cx+t*t*b.x1,y:u*u*b.y0+2*u*t*b.cy+t*t*b.y1}};
-const path=(d,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.stroke(new Path2D(d))};
-const text=(s,x,y,al,wt)=>{g.fillStyle=C.ink;g.font=`${wt||400} 14px "Bricolage Grotesque",sans-serif`;g.textAlign=al||'left';g.fillText(s,x,y)};
-function leafShape(x,y,a,L,col){
-  g.save();g.translate(x,y);g.rotate(a);g.fillStyle=col;
-  g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(L*.45,-L*.3,L,0);g.quadraticCurveTo(L*.45,L*.3,0,0);g.fill();
-  g.strokeStyle='#ffffff38';g.lineWidth=.8;g.beginPath();g.moveTo(2,0);g.lineTo(L*.8,0);g.stroke();g.restore();
-}
+    logs.forEach((l, i) => {
+      if (l.t !== 'r') return;
+      const k = rt.length, side = k % 2 ? 1 : -1;
+      rt.push({ x: 450 + side * (32 + ((k * 0.618) % 1) * 185), y: G + 16 + ((k * 0.382) % 1) * 44, i });
+    });
 
-function frame(ms){
-  const t=ms/1000,dt=Math.min(.05,Math.max(0,t-last));last=t;
-  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight,pw=Math.round(W*dpr),ph=Math.round(H*dpr);
-  if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
-  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  g.strokeStyle=C.grid;g.lineWidth=1;g.beginPath();
-  for(let x=.5;x<W;x+=25){g.moveTo(x,0);g.lineTo(x,H)}
-  for(let y=.5;y<H;y+=25){g.moveTo(0,y);g.lineTo(W,y)}
-  g.stroke();
-  const s=Math.min(W/900,H/640);view={s,x:(W-900*s)/2,y:(H-640*s)/2};
-  g.translate(view.x,view.y);g.scale(s,s);g.lineCap='round';
-  calm+=((over?.15:1)-calm)*Math.min(1,dt*2.5);
-  const gx=(t*170)%1800-400;
-  const wind=x=>still?0:calm*(.5*Math.sin(t*1.1+x*.006)+.2*Math.sin(t*2.3+x*.017)+.55*Math.exp(-(((x-gx)/170)**2)));
-  const{br,cl,fr,rt,top}=T,bend=wind(450)*3,limbs=br.filter(b=>b.limb);
-  let d=`M30 ${G}H870`,hatch='';for(let x=50;x<880;x+=24)hatch+=`M${x} ${G}l-9 10`;
-  g.fillStyle='#8a5a3426';g.fillRect(30,G,840,64);
-  path(d,2,C.ink);path(hatch,1,C.ink);
-  hits=[];
-  for(const r of rt){
-    path(`M450 ${G}Q${450+(r.x<450?-25:25)} ${r.y} ${r.x} ${r.y}`,2.5,C.bark);
-    g.fillStyle=C.bark;g.beginPath();g.arc(r.x,r.y,5,0,7);g.fill();hits.push({x:r.x,y:r.y,r:10,i:r.i});
+    T = {
+      br, cl, fr, rt, pests, top, fall: T.fall,
+      total: logs.length, name: `${p.icon} ${p.name}`.slice(0, 34), days: days(logs),
+      stage: STAGES.filter(x => logs.length >= x[0]).pop()[1]
+    };
+    if (still) requestAnimationFrame(frame);
   }
-  const tk=Math.sqrt(limbs.reduce((a,b)=>a+b.w*b.w,0))+3;
-  g.fillStyle=C.bark;g.fill(new Path2D(`M${450-tk*1.4} ${G}Q${450-tk*.5} ${G-30} ${450-tk*.45+bend} ${top}H${450+tk*.45+bend}Q${450+tk*.5} ${G-30} ${450+tk*1.4} ${G}Z`));
-  for(let k=-1;k<=1;k++)path(`M${450+k*tk*.55} ${G-5}Q${450+k*tk*.15} ${(G+top)/2} ${450+k*tk*.2+bend} ${top+12}`,1.2,'#00000033');
-  for(const b of br){
-    let base,pa=0;
-    if(b.p<0)base={x:450+bend,y:top+b.off};else{base=pt(br[b.p],b.t);pa=br[b.p].d}
-    b.d=pa+wind(base.x)*b.flex;
-    const a=b.a+b.d,m=a+(Math.cos(b.a)<0?.25:-.25);
-    b.x0=base.x;b.y0=base.y;b.x1=base.x+Math.cos(a)*b.len;b.y1=base.y+Math.sin(a)*b.len;
-    b.cx=base.x+Math.cos(m)*b.len*.55;b.cy=base.y+Math.sin(m)*b.len*.55;
-    const nx=-(b.y1-b.y0)/b.len,ny=(b.x1-b.x0)/b.len,h=b.w/2,e=h*.3;
-    g.fillStyle=C.bark;g.beginPath();g.arc(b.x0,b.y0,h*.9,0,7);g.fill();
-    g.fill(new Path2D(`M${b.x0+nx*h} ${b.y0+ny*h}Q${b.cx+nx*h*.65} ${b.cy+ny*h*.65} ${b.x1+nx*e} ${b.y1+ny*e}L${b.x1-nx*e} ${b.y1-ny*e}Q${b.cx-nx*h*.65} ${b.cy-ny*h*.65} ${b.x0-nx*h} ${b.y0-ny*h}Z`));
+
+  const pt = (b, t) => { const u = 1 - t; return { x: u * u * b.x0 + 2 * u * t * b.cx + t * t * b.x1, y: u * u * b.y0 + 2 * u * t * b.cy + t * t * b.y1 }; };
+  const path = (d, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.stroke(new Path2D(d)); };
+  const text = (s, x, y, al, wt, sz = 14) => { g.fillStyle = C.ink; g.font = `${wt || 400} ${sz}px "Bricolage Grotesque",sans-serif`; g.textAlign = al || 'left'; g.fillText(s, x, y); };
+
+  function leafShape(x, y, a, L, colA, colB) {
+    g.save(); g.translate(x, y); g.rotate(a);
+    g.fillStyle = colA;
+    g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * 0.45, -L * 0.32, L, 0); g.closePath(); g.fill();
+    g.fillStyle = colB || colA;
+    g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * 0.45, L * 0.32, L, 0); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.28)'; g.lineWidth = 0.8;
+    g.beginPath(); g.moveTo(1.5, 0); g.lineTo(L * 0.82, 0); g.stroke();
+    g.restore();
   }
-  const oldN=Math.min(cl.filter(c=>c.old).length,40);
-  for(let k=0;k<oldN;k++)leafShape(450+rnd(k+3)*340,G-2+rnd(k+8)*5,rnd(k)*1.2,13,'#9a7b2f');
-  g.fillStyle='#3f9a5a1f';
-  for(const c of cl){const q=pt(br[c.br],c.t);g.beginPath();g.arc(q.x,q.y,24,0,7);g.fill()}
-  const now=performance.now();
-  for(const c of cl){
-    const b=br[c.br],q=pt(b,c.t),u=born[c.id]?Math.min(1,(now-born[c.id])/1200):1,sc=1+2.7*(u-1)**3+1.7*(u-1)**2;
-    for(let j=0;j<c.n;j++){
-      const flutter=still?0:.1*calm*Math.sin(t*3.2+c.ph+j*1.9);
-      g.globalAlpha=j%2?.8:1;leafShape(q.x,q.y,j*6.283/c.n+rnd(c.ph*9+j)*1.1+b.d+flutter,(18+rnd(c.ph+j)*6)*sc,c.col);g.globalAlpha=1;
+
+  function drawBaganView(t, wind) {
+    baganHits = [];
+    const trees = S.trees;
+    const count = trees.length;
+    const span = 800 / count;
+    const wStart = weekStart();
+
+    // Shared ground line & hatching
+    g.fillStyle = 'rgba(125, 80, 45, 0.16)';
+    g.fillRect(30, G, 840, 64);
+    let hatch = '';
+    for (let x = 50; x < 880; x += 24) hatch += `M${x} ${G}l-9 10`;
+    path(`M30 ${G}H870`, 2, C.ink);
+    path(hatch, 1, C.ink);
+
+    trees.forEach((tr, idx) => {
+      const cx = 50 + span * (idx + 0.5);
+      const total = tr.logs.length;
+      const proofs = tr.logs.filter(l => l.t === 'f').length;
+      const roots = tr.logs.filter(l => l.t === 'r').length;
+      const wkMin = (tr.focus || []).filter(f => f.d >= wStart).reduce((a, x) => a + x.m, 0);
+      const dorm = isDormant(tr);
+      const h = 105 + Math.min(total, 50) * 2.2;
+      const topY = G - h;
+      const sway = still ? 0 : wind(cx) * 2.2;
+
+      // Ground cast shadow
+      g.fillStyle = theme === 'dark' ? 'rgba(0,0,0,0.3)' : 'rgba(27,42,51,0.08)';
+      g.beginPath(); g.ellipse(cx, G + 4, 54, 7, 0, 0, Math.PI * 2); g.fill();
+
+      // Mini roots
+      for (let r = 0; r < Math.min(roots, 8); r++) {
+        const sgn = r % 2 ? 1 : -1;
+        path(`M${cx} ${G}Q${cx + sgn * 12} ${G + 18 + (r % 3) * 8} ${cx + sgn * (18 + r * 5)} ${G + 20 + (r % 3) * 10}`, 1.8, C.bark);
+      }
+
+      // Trunk
+      const tk = 6 + Math.min(total, 40) * 0.16;
+      g.fillStyle = C.bark;
+      g.fill(new Path2D(`M${cx - tk} ${G}Q${cx - tk * 0.4} ${G - 22} ${cx - tk * 0.35 + sway} ${topY}H${cx + tk * 0.35 + sway}Q${cx + tk * 0.4} ${G - 22} ${cx + tk} ${G}Z`));
+
+      // Mini branches & foliage canopy
+      const bCount = Math.min(tr.limbs.length, 5);
+      for (let b = 0; b < bCount; b++) {
+        const ang = bCount === 1 ? -Math.PI / 2 : -Math.PI * (0.82 - 0.64 * b / (bCount - 1));
+        const blen = 36 + Math.min(total, 30) * 0.85;
+        const bx = cx + sway + Math.cos(ang) * blen;
+        const by = topY + Math.sin(ang) * blen;
+        path(`M${cx + sway} ${topY + 6}L${bx} ${by}`, 3, C.bark);
+        g.globalAlpha = dorm ? 0.42 : 0.92;
+        leafShape(bx, by, ang - 0.5, 22, dorm ? '#6e8c7a' : '#3f9a5a', dorm ? '#526b5c' : '#2a6c3e');
+        leafShape(bx, by, ang + 0.5, 22, dorm ? '#6e8c7a' : '#7cb342', dorm ? '#526b5c' : '#2f7d46');
+        g.globalAlpha = 1;
+      }
+
+      // Mini mangoes
+      for (let m = 0; m < Math.min(proofs, 6); m++) {
+        const mx = cx + sway + (m - 2.5) * 14;
+        const my = topY - 12 + (m % 2) * 16;
+        g.fillStyle = '#ee8c1d';
+        g.beginPath(); g.arc(mx, my, 4.5, 0, Math.PI * 2); g.fill();
+      }
+
+      // Labels
+      const isSel = idx === S.cur;
+      text(`${tr.icon} ${tr.name.slice(0, 15)}`, cx, G + 86, 'center', isSel ? 800 : 600, 14);
+      text(`${total} logs · ${wkMin}m wk`, cx, G + 105, 'center', 400, 12);
+      if (dorm) text('💤 Dormant', cx, topY - 48, 'center', 700, 12);
+      if (isSel) {
+        g.strokeStyle = C.pri; g.lineWidth = 1.6;
+        g.strokeRect(cx - span * 0.44, topY - 64, span * 0.88, (G + 116) - (topY - 64));
+      }
+
+      baganHits.push({ idx, x: cx - span * 0.45, y: 40, w: span * 0.9, h: G + 80 });
+    });
+
+    text('BAGAN OVERVIEW — Click any tree to zoom in', 450, 34, 'center', 800, 15);
+  }
+
+  function frame(ms) {
+    const t = ms / 1000, dt = Math.min(0.05, Math.max(0, t - last));
+    last = t;
+
+    const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+
+    // 25px Architectural Drafting Grid
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath();
+    for (let x = 0.5; x < W; x += 25) { g.moveTo(x, 0); g.lineTo(x, H); }
+    for (let y = 0.5; y < H; y += 25) { g.moveTo(0, y); g.lineTo(W, y); }
+    g.stroke();
+
+    const s = Math.min(W / 900, H / 640);
+    view = { s, x: (W - 900 * s) / 2, y: (H - 640 * s) / 2 };
+    g.translate(view.x, view.y); g.scale(s, s); g.lineCap = 'round';
+
+    calm += ((over ? 0.15 : 1) - calm) * Math.min(1, dt * 3.0);
+    mouseWind *= Math.pow(0.18, dt);
+    const gx = (t * 175) % 1800 - 400;
+    const wind = x => still ? 0 : calm * (
+      0.48 * Math.sin(t * 1.15 + x * 0.006) +
+      0.22 * Math.sin(t * 2.35 + x * 0.017) +
+      0.55 * Math.exp(-(((x - gx) / 170) ** 2)) +
+      mouseWind
+    );
+
+    if (S.view === 'bagan') {
+      drawBaganView(t, wind);
+      if (!still) requestAnimationFrame(frame);
+      return;
     }
-    if(c.i>=0)hits.push({x:q.x,y:q.y,r:17,i:c.i});
-  }
-  for(const f of fr){
-    const q=pt(br[f.br],f.t),u=born[f.id]?Math.min(1,(now-born[f.id])/1200):1;
-    g.save();g.translate(q.x,q.y);g.rotate(still?0:.1*Math.sin(t*1.6+f.ph)*(1+wind(q.x)));g.scale(u,u);
-    path('M0 0V13',2,C.bark);
-    const mg=g.createRadialGradient(-3,21,2,0,26,15);mg.addColorStop(0,'#ffe066');mg.addColorStop(1,'#ee7b1d');
-    g.fillStyle=mg;g.beginPath();g.ellipse(0,26,10,14,.35,0,7);g.fill();g.restore();
-    hits.push({x:q.x,y:q.y+26,r:14,i:f.i});
-  }
-  if(P().step){
-    const len=Math.max(...limbs.map(b=>b.len))+18,x=450+bend+Math.sin(wind(450)*.03)*len,y=Math.max(22,top-len);
-    path(`M${450+bend} ${top}Q${450+bend} ${(top+y)/2} ${x} ${y}`,2.5,C.bark);
-    g.fillStyle='#9ccc65';g.beginPath();g.ellipse(x,y-7,5,9+(still?0:Math.sin(t*2.5)*1.2),0,0,7);g.fill();
-    text('agar kuri',x+10,y-6);
-  }
-  for(const b of limbs){
-    path(`M${b.x1} ${b.y1}L${b.lx} ${b.ly}h${b.side*60}`,.8,C.ink);
-    text(`${b.name}, ${b.count}`,b.lx,b.ly-6,b.side>0?'left':'right',600);
-  }
-  nextFall-=dt;
-  if(!still&&nextFall<0&&cl.length&&T.fall.length<18){
-    const old=cl.filter(c=>c.old),pool=old.length?old:cl,c=pool[Math.random()*pool.length|0],q=pt(br[c.br],c.t);
-    T.fall.push({x:q.x,y:q.y,ph:Math.random()*7,rest:0});
-    nextFall=(old.length?.8:2.2)+Math.random()*1.5;
-  }
-  T.fall=T.fall.filter(f=>f.rest<7);
-  for(const f of T.fall){
-    if(f.y<G-3){f.y+=(34+16*Math.sin(t*3+f.ph))*dt;f.x+=(Math.sin(t*2.4+f.ph)*46+wind(f.x)*22)*dt}else f.rest+=dt;
-    g.globalAlpha=f.rest>4?Math.max(0,(7-f.rest)/3):1;
-    leafShape(f.x,Math.min(f.y,G-2),f.rest?.1:Math.sin(t*2.4+f.ph)*1.2,17,'#c99a2e');
-    g.globalAlpha=1;
-  }
-  path(`M60 ${G}V${top}M50 ${top}H70M50 ${G}H70M55 ${top+12}L60 ${top}L65 ${top+12}M55 ${G-12}L60 ${G}L65 ${G-12}`,1,C.ink);
-  g.save();g.translate(45,(G+top)/2);g.rotate(-Math.PI/2);text(T.days+' din',0,0,'center',600);g.restore();
-  g.fillStyle=C.paper;g.fillRect(580,566,300,66);
-  path('M580 566H880V632H580ZM580 588H880M580 610H880M740 588V632',1.2,C.ink);
-  text(T.name,590,582,'left',800);text('Drawn by: Emran',590,604);text(T.stage,750,604);text('1 thoka = 1 kaj',590,626);text('Rev '+T.total,750,626);
-  if(!still)requestAnimationFrame(frame);
-}
 
-const at=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-view.x)/view.s,y=(e.clientY-r.top-view.y)/view.s;return hits.find(h=>Math.hypot(h.x-x,h.y-y)<h.r)};
-const show=h=>{const l=shown[h.i];$('info').innerHTML=`${ICON[l.t]} ${esc(P().limbs[l.b||0]||'')}, ${l.d}: ${link(l.n)}`};
-cv.onmouseleave=()=>over=false;
-cv.onmousemove=e=>{over=true;const h=at(e);cv.style.cursor=h?'pointer':'';if(h&&!pinned)show(h)};
-cv.onclick=e=>{const h=at(e);pinned=!!h;if(h)show(h);else hint()};
-$('limbAdd').onclick=()=>{if(P().limbs.length>=5){$('info').textContent='5 tar beshi dal hobe na.';return}openName('limb','')};
-$('limbRen').onclick=()=>openName('lren',P().limbs[+$('limb').value]);
+    const p = P(), dorm = isDormant(p);
+    const { br, cl, fr, rt, pests, top } = T;
+    const bend = wind(450) * 3;
+    const limbs = br.filter(b => b.limb);
 
-function render(fresh){
-  clearInterval(replayT);
-  $('proj').innerHTML=S.projects.map((p,i)=>`<option value="${i}"${i===S.cur?' selected':''}>${esc(p.name)}</option>`).join('');
-  const L=sorted(),p=P();draw(L,fresh);
-  if(p.step===undefined)p.step=[...L].reverse().find(l=>l.x)?.x||'';
-  $('stepText').textContent=p.step;$('stepInput').hidden=!!p.step;$('stepBtn').textContent=p.step?'Korsi ✅':'Set';
-  let h='',m='';
-  [...L].reverse().forEach(l=>{
-    const k=l.d.slice(0,7);
-    if(k!==m){h+=(m?'</ul>':'')+`<div class="mut">${MON[+k.slice(5)-1]} ${k.slice(0,4)}</div><ul>`;m=k}
-    h+=`<li>${ICON[l.t]}<span>${link(l.n)} <span class="mut">${+l.d.slice(8)} tarikh, ${esc(p.limbs?.[l.b||0]||'')}</span></span><button data-del="${l.id}" aria-label="Delete">✕</button></li>`;
-  });
-  $('list').innerHTML=h?h+'</ul>':'<p class="mut">Khali. "Purono kaj add" diye gelo 2 mash boshiye de.</p>';
-  $('status').textContent=!canSave?'Ekhane data save hocche na. Page bondho korar age backup nao.':S.projects.some(x=>x.logs.length)&&Date.now()-S.backup>7*864e5?'7 din er beshi backup nao nai.':'';
-}
-const hint=()=>{pinned=false;$('info').textContent='Pata, aam ba shikor e mouse rakhle note dekhbi. Tamate-lal pata mane notun.'};
+    // Soil hydration & hatching
+    const wet = (p.focus || []).reduce((a, x) => a + (x.d === today() ? x.m : 0), 0);
+    g.fillStyle = `rgba(125, 80, 45, ${0.13 + Math.min(wet / 460, 0.34)})`;
+    g.fillRect(30, G, 840, 64);
 
-$('types').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;type=b.dataset.t;for(const x of $('types').children)x.setAttribute('aria-pressed',x===b)};
-$('form').onsubmit=e=>{
-  e.preventDefault();const n=$('note').value.trim();if(!n)return;
-  const log={id:Date.now(),d:$('date').value,t:type==='w'&&hasLink(n)?'r':type,n,x:$('next').value.trim(),b:+$('limb').value};
-  P().logs.push(log);if(log.x)P().step=log.x;save();
-  $('note').value=$('next').value='';$('date').value=today();render(log.id);$('note').focus();
-};
-$('stepForm').onsubmit=e=>{
-  e.preventDefault();const p=P();
-  if(p.step){const log={id:Date.now(),d:today(),t:'w',n:p.step,x:'',b:+$('limb').value};p.logs.push(log);p.step='';save();render(log.id);$('stepInput').focus()}
-  else{const v=$('stepInput').value.trim();if(!v)return;p.step=v;$('stepInput').value='';save();render()}
-};
-function stop(){clearInterval(tick);tick=0;$('tbtn').textContent='10:00 shuru';document.title='Gach'}
-$('tbtn').onclick=()=>{
-  if(tick)return stop();
-  const end=Date.now()+6e5;
-  tick=setInterval(()=>{
-    const s=Math.max(0,Math.round((end-Date.now())/1000)),t=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-    $('tbtn').textContent=t+' thamao';document.title=t+' Gach';
-    if(!s){
-      stop();document.title='Shesh! Log kor';
-      try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=660;o.start();o.stop(a.currentTime+.5)}catch(e){}
-      $('info').textContent='10 minute shesh. Ki korli, dan pashe likhe Enter de.';$('note').focus();
+    // Soft ground cast shadow
+    g.fillStyle = theme === 'dark' ? 'rgba(0,0,0,0.34)' : 'rgba(27,42,51,0.09)';
+    g.beginPath(); g.ellipse(450 + bend * 2, G + 4, 155, 11, 0, 0, Math.PI * 2); g.fill();
+
+    let hatch = '';
+    for (let x = 50; x < 880; x += 24) hatch += `M${x} ${G}l-9 10`;
+    path(`M30 ${G}H870`, 2, C.ink);
+    path(hatch, 1, C.ink);
+
+    hits = []; branchHits = [];
+
+    // Roots (Shikor)
+    for (const r of rt) {
+      path(`M450 ${G}Q${450 + (r.x < 450 ? -28 : 28)} ${r.y} ${r.x} ${r.y}`, 2.5, C.bark);
+      g.fillStyle = C.bark; g.beginPath(); g.arc(r.x, r.y, 5, 0, 7); g.fill();
+      hits.push({ x: r.x, y: r.y, r: 11, i: r.i });
     }
-  },500);
-};
-document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();$('note').focus()}});
-$('list').onclick=e=>{
-  const b=e.target.closest('[data-del]');if(!b)return;
-  if(b.textContent!=='Pakka?'){b.textContent='Pakka?';return}
-  P().logs=P().logs.filter(l=>l.id!=b.dataset.del);save();render();
-};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('bulk').onclick=()=>{$('month').value=$('month').max=today().slice(0,7);$('bulkDlg').showModal()};
-$('bulkForm').onsubmit=e=>{
-  e.preventDefault();const m=$('month').value;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m))return;
-  const mid=m+'-15',d=mid>today()?today():mid,base=Date.now();
-  $('lines').value.split('\n').map(s=>s.trim()).filter(Boolean).forEach((n,i)=>P().logs.push({id:base+i,d,t:hasLink(n)?'r':'w',n,x:'',b:+$('limb').value}));
-  save();$('lines').value='';$('bulkDlg').close();render();
-};
-$('low').onclick=()=>{
-  const L=sorted(),back=[...L].reverse(),win=back.find(l=>l.t==='f')||L[0];
-  $('lowBox').innerHTML=L.length?`<p class="big">${days(L)} din er jatray ${L.length} ta kaj.</p><p>Eta tui korsili (${win.d}): ${link(win.n)}</p><p><b>Ekhon shudhu eita:</b> ${esc(P().step||'10 minute er ekta choto kaj bech ne.')}</p>`:'<p>Ekhono log nai. Ajker ekta choto kaj diye shuru kor.</p>';
-  $('lowDlg').showModal();
-};
-$('replay').onclick=()=>{
-  clearInterval(replayT);const L=sorted();let i=0;draw([]);
-  replayT=setInterval(()=>{
-    if(i>=L.length)return clearInterval(replayT);
-    const l=L[i++];draw(L.slice(0,i),l.id);$('info').textContent=`${l.d}: ${l.n}`;
-  },L.length>60?150:500);
-};
-$('proj').onchange=e=>{S.cur=+e.target.value;save();hint();render()};
-const openName=(m,v)=>{mode=m;$('pname').value=v;$('nameDlg').showModal()};
-$('add').onclick=()=>openName('add','');
-$('ren').onclick=()=>openName('ren',P().name);
-$('nameForm').onsubmit=e=>{
-  e.preventDefault();const n=$('pname').value.trim();if(!n)return;
-  if(mode==='limb')P().limbs.push(n);else if(mode==='lren')P().limbs[+$('limb').value]=n;else if(mode==='ren')P().name=n;else{S.projects.push({name:n,logs:[]});S.cur=S.projects.length-1}
-  save();$('nameDlg').close();hint();render();if(mode==='limb')$('limb').value=P().limbs.length-1;
-};
-$('exp').onclick=()=>{
-  S.backup=Date.now();save();
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
-  a.download=`gach-backup-${today()}.json`;a.click();render();
-};
-$('imp').onclick=()=>$('file').click();
-$('file').onchange=async e=>{
-  try{
-    const d=JSON.parse(await e.target.files[0].text());
-    if(!valid(d))throw 0;
-    S=d;if(!S.projects[S.cur])S.cur=0;canSave=true;save();render();
-    $('info').textContent='Backup restore hoye gese.';
-  }catch(err){$('info').textContent='Ei file ta Gach er backup na. Onno file de.'}
-  e.target.value='';
-};
-$('date').value=today();hint();render();
-if(!still)requestAnimationFrame(frame);
-addEventListener('resize',()=>still&&requestAnimationFrame(frame));
+
+    // Tapered Trunk + Bark Grain
+    const tk = Math.sqrt(limbs.reduce((a, b) => a + b.w * b.w, 0)) + 3;
+    g.fillStyle = C.bark;
+    g.fill(new Path2D(`M${450 - tk * 1.4} ${G}Q${450 - tk * 0.5} ${G - 30} ${450 - tk * 0.45 + bend} ${top}H${450 + tk * 0.45 + bend}Q${450 + tk * 0.5} ${G - 30} ${450 + tk * 1.4} ${G}Z`));
+    for (let k = -1; k <= 1; k++) {
+      path(`M${450 + k * tk * 0.55} ${G - 5}Q${450 + k * tk * 0.15} ${(G + top) / 2} ${450 + k * tk * 0.2 + bend} ${top + 12}`, 1.2, 'rgba(0,0,0,0.2)');
+    }
+
+    // Branches & Twigs
+    for (const b of br) {
+      let base, pa = 0;
+      if (b.p < 0) base = { x: 450 + bend, y: top + b.off };
+      else { base = pt(br[b.p], b.t); pa = br[b.p].d; }
+      b.d = pa + wind(base.x) * b.flex;
+      const a = b.a + b.d, m = a + (Math.cos(b.a) < 0 ? 0.25 : -0.25);
+      b.x0 = base.x; b.y0 = base.y;
+      b.x1 = base.x + Math.cos(a) * b.len; b.y1 = base.y + Math.sin(a) * b.len;
+      b.cx = base.x + Math.cos(m) * b.len * 0.55; b.cy = base.y + Math.sin(m) * b.len * 0.55;
+
+      const nx = -(b.y1 - b.y0) / b.len, ny = (b.x1 - b.x0) / b.len, h = b.w / 2, e = h * 0.28;
+      if (b.limb && b.limbIdx === activeDal) {
+        g.save();
+        g.strokeStyle = theme === 'dark' ? 'rgba(189,240,108,0.36)' : 'rgba(31,111,69,0.26)';
+        g.lineWidth = b.w + 7;
+        g.beginPath(); g.moveTo(b.x0, b.y0); g.quadraticCurveTo(b.cx, b.cy, b.x1, b.y1); g.stroke();
+        g.restore();
+      }
+      g.fillStyle = C.bark; g.beginPath(); g.arc(b.x0, b.y0, h * 0.9, 0, 7); g.fill();
+      g.fill(new Path2D(`M${b.x0 + nx * h} ${b.y0 + ny * h}Q${b.cx + nx * h * 0.65} ${b.cy + ny * h * 0.65} ${b.x1 + nx * e} ${b.y1 + ny * e}L${b.x1 - nx * e} ${b.y1 - ny * e}Q${b.cx - nx * h * 0.65} ${b.cy - ny * h * 0.65} ${b.x0 - nx * h} ${b.y0 - ny * h}Z`));
+    }
+
+    // Canopy depth wash
+    g.fillStyle = theme === 'dark' ? 'rgba(63,154,90,0.14)' : 'rgba(47,125,70,0.10)';
+    for (const c of cl) { const q = pt(br[c.br], c.t); g.beginPath(); g.arc(q.x, q.y, 22, 0, 7); g.fill(); }
+
+    // Two-Shade Leaves
+    const now = performance.now();
+    for (const c of cl) {
+      const b = br[c.br], q = pt(b, c.t);
+      const u = born[c.id] ? Math.min(1, (now - born[c.id]) / 1100) : 1;
+      const sc = 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2;
+      for (let j = 0; j < c.n; j++) {
+        const flutter = still ? 0 : 0.1 * calm * Math.sin(t * 3.1 + c.ph + j * 1.9);
+        g.globalAlpha = (dorm ? 0.55 : 1) * (j % 2 ? 0.85 : 1);
+        leafShape(q.x, q.y, j * 6.283 / c.n + rnd(c.ph * 9 + j) * 1.1 + b.d + flutter, (17 + rnd(c.ph + j) * 6) * sc, c.colA, c.colB);
+      }
+      g.globalAlpha = 1;
+      if (c.i >= 0) hits.push({ x: q.x, y: q.y, r: 17, i: c.i });
+    }
+
+    // Mangoes (Aam)
+    for (const f of fr) {
+      const q = pt(br[f.br], f.t);
+      const u = born[f.id] ? Math.min(1, (now - born[f.id]) / 1100) : 1;
+      g.save(); g.translate(q.x, q.y);
+      g.rotate(still ? 0 : 0.1 * Math.sin(t * 1.6 + f.ph) * (1 + wind(q.x)));
+      g.scale(u, u);
+      path('M0 0V13', 2, C.bark);
+      const mg = g.createRadialGradient(-3, 21, 2, 0, 26, 15);
+      mg.addColorStop(0, '#ffe066'); mg.addColorStop(1, '#ee7b1d');
+      g.fillStyle = mg; g.beginPath(); g.ellipse(0, 26, 10, 14, 0.35, 0, 7); g.fill();
+      g.restore();
+      hits.push({ x: q.x, y: q.y + 26, r: 15, i: f.i });
+    }
+
+    // Non-Punitive Ladybug Pest (Active Atka)
+    for (const ps of pests) {
+      const q = pt(br[ps.br], ps.t);
+      const bx = q.x + Math.sin(t * 1.8 + ps.ph) * 7, by = q.y - 10 + Math.cos(t * 2.2 + ps.ph) * 4;
+      g.save(); g.translate(bx, by);
+      g.fillStyle = '#d9483b'; g.beginPath(); g.arc(0, 0, 6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#1b2a33'; g.beginPath(); g.arc(5, 0, 2.8, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(-2, -2, 1.3, 0, Math.PI * 2); g.arc(-2, 2, 1.3, 0, Math.PI * 2); g.fill();
+      g.restore();
+      hits.push({ x: bx, y: by, r: 12, blk: ps.blk });
+    }
+
+    // Open Task Buds (Kuri) & Apical Agar Kuri
+    p.tasks.filter(k => !k.done && !k.later).slice(0, 28).forEach((k, i) => {
+      const li = limbs[Math.min(k.b || 0, limbs.length - 1)]; if (!li) return;
+      const q = pt(li, 0.34 + 0.6 * ((i * 0.618) % 1));
+      const hot = isToday(k) || (k.due && diffDays(k.due) <= 3);
+      g.fillStyle = hot ? '#d4e157' : '#9ccc65';
+      g.beginPath(); g.ellipse(q.x, q.y - 9, hot ? 5 : 3.5, hot ? 9 + (still ? 0 : Math.sin(t * 2.5 + i)) : 6, 0, 0, 7); g.fill();
+      hits.push({ x: q.x, y: q.y - 9, r: 11, task: k });
+    });
+
+    const nextText = (p.step || '').trim() || (topTask(p)?.text || '');
+    if (nextText && limbs.length) {
+      const len = Math.max(...limbs.map(b => b.len)) + 16;
+      const x = 450 + bend + Math.sin(wind(450) * 0.03) * len, y = Math.max(26, top - len);
+      path(`M${450 + bend} ${top}Q${450 + bend} ${(top + y) / 2} ${x} ${y}`, 2.4, C.bark);
+      g.fillStyle = '#9ccc65'; g.beginPath(); g.ellipse(x, y - 7, 5, 9 + (still ? 0 : Math.sin(t * 2.5) * 1.2), 0, 0, 7); g.fill();
+      text('agar kuri', x - 10, y - 5, 'right', 600);
+      hits.push({ x, y: y - 7, r: 12, nextText });
+    }
+
+    // Branch Callouts (Clickable)
+    for (const b of limbs) {
+      const isSel = b.limbIdx === activeDal;
+      path(`M${b.x1} ${b.y1}L${b.lx} ${b.ly}h${b.side * 66}`, isSel ? 1.8 : 0.9, isSel ? C.pri : C.ink);
+      text(`${b.name}, ${b.count}`, b.lx, b.ly - 6, b.side > 0 ? 'left' : 'right', isSel ? 800 : 600);
+      branchHits.push({ limbIdx: b.limbIdx, x: b.side > 0 ? b.lx - 6 : b.lx - 90, y: b.ly - 22, w: 96, h: 26 });
+    }
+
+    if (dorm) {
+      text('💤 Dormant (CT Crunch Mode)', 450, 32, 'center', 700, 14);
+    }
+
+    // Ambient Falling Leaves (visual only, NEVER deletes data)
+    nextFall -= dt;
+    if (!still && nextFall < 0 && cl.length && T.fall.length < 16) {
+      const pool = cl.filter(c => c.i >= 0);
+      const src = pool.length ? pool[Math.random() * pool.length | 0] : cl[Math.random() * cl.length | 0];
+      const q = pt(br[src.br], src.t);
+      T.fall.push({ x: q.x, y: q.y, ph: Math.random() * 7, rest: 0, i: src.i });
+      nextFall = 2.0 + Math.random() * 1.8;
+    }
+    T.fall = T.fall.filter(f => f.rest < 7);
+    for (const f of T.fall) {
+      if (f.y < G - 3) {
+        f.y += (32 + 14 * Math.sin(t * 3 + f.ph)) * dt * (over ? 0.35 : 1);
+        f.x += (Math.sin(t * 2.4 + f.ph) * 42 + wind(f.x) * 20) * dt * (over ? 0.35 : 1);
+      } else f.rest += dt;
+      g.globalAlpha = f.rest > 4 ? Math.max(0, (7 - f.rest) / 3) : 1;
+      leafShape(f.x, Math.min(f.y, G - 2), f.rest ? 0.1 : Math.sin(t * 2.4 + f.ph) * 1.2, 16, '#d4a338', '#a67c22');
+      g.globalAlpha = 1;
+      if (f.i >= 0) hits.push({ x: f.x, y: Math.min(f.y, G - 2), r: 16, i: f.i, caught: true });
+    }
+
+    // Left Architectural Dimension Line
+    path(`M60 ${G}V${top}M50 ${top}H70M50 ${G}H70M55 ${top + 12}L60 ${top}L65 ${top + 12}M55 ${G - 12}L60 ${G}L65 ${G - 12}`, 1, C.ink);
+    g.save(); g.translate(45, (G + top) / 2); g.rotate(-Math.PI / 2); text(T.days + ' din', 0, 0, 'center', 600); g.restore();
+
+    // Bottom-Right Architectural Title Block
+    g.fillStyle = C.paper; g.fillRect(580, 566, 300, 66);
+    path('M580 566H880V632H580ZM580 588H880M580 610H880M740 588V632', 1.2, C.ink);
+    text(T.name, 590, 582, 'left', 800);
+    text('Drawn by: ' + (S.author || 'Emran'), 590, 604);
+    text(T.stage, 750, 604, 'left', 600);
+    text('1 thoka = 1 kaj', 590, 626);
+    text('Rev ' + T.total, 750, 626, 'left', 600);
+
+    // Watering Raindrops
+    g.fillStyle = '#4aa3e8';
+    for (const o of drops) { o.v += 520 * dt; o.y += o.v * dt; g.beginPath(); g.ellipse(o.x, o.y, 2.5, 5, 0, 0, 7); g.fill(); }
+    drops = drops.filter(o => o.y < G);
+
+    if (!still) requestAnimationFrame(frame);
+  }
+
+  /* ------------------------------------------------------------------------
+     4. CANVAS INTERACTIONS
+     ------------------------------------------------------------------------ */
+  const toVirtual = e => {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left - view.x) / view.s, y: (e.clientY - r.top - view.y) / view.s };
+  };
+
+  const showHit = h => {
+    if (h.nextText) { $('info').innerHTML = `🌱 <strong>Agar Kuri (Next Step):</strong> ${esc(h.nextText)}`; return; }
+    if (h.task) { $('info').innerHTML = `🌷 <strong>Kuri:</strong> ${link(h.task.text)}`; return; }
+    if (h.blk) { $('info').innerHTML = `🐛 <strong>Atka:</strong> ${esc(h.blk.what)} → <em>2-min:</em> ${esc(h.blk.step)}`; return; }
+    const l = shown[h.i]; if (!l) return;
+    const pref = h.caught ? '🍃 Caught leaf · ' : `${ICON[l.t] || '🍃'} `;
+    $('info').innerHTML = `${pref}<strong>${esc(P().limbs[l.b || 0] || 'Sob kaj')}</strong> (${l.d}): ${link(l.n)}`;
+  };
+
+  const hint = () => {
+    pinned = false;
+    $('info').textContent = S.view === 'bagan'
+      ? 'Bagan Overview — Kono gach e click korle tar blueprint e zoom hobe.'
+      : 'Pata, aam, shikor, kuri ba poka te click korle note dekhbi. Tree-er upor mouse rakhle batash kombe.';
+  };
+
+  cv.onmouseleave = () => { over = false; };
+  cv.onmousemove = e => {
+    const v = toVirtual(e);
+    if (S.view === 'bagan') {
+      const bh = baganHits.find(b => v.x >= b.x && v.x <= b.x + b.w && v.y >= b.y && v.y <= b.y + b.h);
+      cv.style.cursor = bh ? 'pointer' : '';
+      return;
+    }
+    const inCanopy = v.x > 160 && v.x < 740 && v.y > 40 && v.y < 490;
+    over = inCanopy;
+    if (!inCanopy) { const dx = Math.abs(e.clientX - lastMx); if (dx > 3) mouseWind = Math.min(1.4, mouseWind + dx * 0.012); }
+    lastMx = e.clientX;
+    const bh = branchHits.find(b => v.x >= b.x && v.x <= b.x + b.w && v.y >= b.y && v.y <= b.y + b.h);
+    const h = hits.find(o => Math.hypot(o.x - v.x, o.y - v.y) < o.r);
+    cv.style.cursor = (bh || h) ? 'pointer' : '';
+    if (h && !pinned) showHit(h);
+  };
+
+  cv.onclick = e => {
+    recordActivity();
+    const v = toVirtual(e);
+    if (S.view === 'bagan') {
+      const bh = baganHits.find(b => v.x >= b.x && v.x <= b.x + b.w && v.y >= b.y && v.y <= b.y + b.h);
+      if (bh) { S.cur = bh.idx; S.view = 'tree'; activeDal = 0; save(); render(); hint(); }
+      return;
+    }
+    if (v.x >= 580 && v.x <= 740 && v.y >= 588 && v.y <= 612) { openName('author', S.author || 'Emran'); return; }
+    const bh = branchHits.find(b => v.x >= b.x && v.x <= b.x + b.w && v.y >= b.y && v.y <= b.y + b.h);
+    if (bh) { activeDal = bh.limbIdx; render(); return; }
+    const h = hits.find(o => Math.hypot(o.x - v.x, o.y - v.y) < o.r);
+    pinned = !!h;
+    if (h) { if (h.caught) beep(698, 0.09, 0.07); showHit(h); } else hint();
+  };
+
+  /* ------------------------------------------------------------------------
+     5. POMOTROID TIMER ENGINE & 5-MIN ANTI-PROCRASTINATION GUARDRAIL
+     ------------------------------------------------------------------------ */
+  const COL = { f: 'var(--pri)', s: 'var(--mango)', l: 'var(--sky)' };
+  const LAB = { f: 'Focus', s: 'Chhoto break', l: 'Boro break' };
+  let tm = { f: 25, s: 5, l: 15, r: 4, auto: true, tick: false, mute: false, mode: 'f', round: 1, left: 1500, end: 0, task: 0, treeIdx: 0 };
+  let lastSec = 0;
+
+  try { Object.assign(tm, JSON.parse(localStorage.getItem(TKEY) || '{}')); } catch (e) {}
+  const dur = m => (m === 'f' ? tm.f : m === 's' ? tm.s : tm.l) * 60;
+  if (tm.end && tm.end < Date.now() - 6e4) { tm.end = 0; tm.left = dur(tm.mode); }
+  const tsave = () => { try { localStorage.setItem(TKEY, JSON.stringify(tm)); } catch (e) {} };
+
+  const isToday = t => !!(t.star || (t.due && t.due <= today()));
+  const byDue = (a, b) => (a.due || '9').localeCompare(b.due || '9') || a.id - b.id;
+  const topTask = (tr = P()) => tr.tasks.filter(t => !t.done && !t.later).sort((a, b) => isToday(b) - isToday(a) || byDue(a, b))[0];
+  const weekStart = () => { const w = new Date(); w.setDate(w.getDate() - (w.getDay() + 1) % 7); return iso(w); };
+
+  // 5-Min Idle UI Guardrail
+  let uiTinkerSec = 0, lastActTs = 0, guardDismissed = false;
+  function recordActivity() { lastActTs = Date.now(); }
+  setInterval(() => {
+    $('shuruClock').textContent = hhmm();
+    if (!tm.end && !guardDismissed && Date.now() - lastActTs < 15000 && document.visibilityState === 'visible') {
+      uiTinkerSec++;
+      if (uiTinkerSec >= 300) $('guardrail').hidden = false;
+    }
+  }, 1000);
+  $('guardStart').onclick = () => { $('guardrail').hidden = true; if (!tm.end) toggle(); };
+  $('guardDismiss').onclick = () => { guardDismissed = true; $('guardrail').hidden = true; };
+
+  let actx;
+  function beep(f, len, vol) {
+    if (tm.mute) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), v = actx.createGain(), n = actx.currentTime;
+      o.frequency.value = f; v.gain.setValueAtTime(vol, n); v.gain.exponentialRampToValueAtTime(0.001, n + len);
+      o.connect(v).connect(actx.destination); o.start(); o.stop(n + len);
+    } catch (e) {}
+  }
+
+  const secs = () => tm.end ? Math.max(0, Math.ceil((tm.end - Date.now()) / 1000)) : tm.left;
+
+  function paint() {
+    const left = secs();
+    const tStr = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    $('clock').textContent = tStr;
+    $('phase').textContent = `${LAB[tm.mode]} ${tm.round}/${tm.r}`;
+    $('arc').style.stroke = COL[tm.mode];
+    $('arc').style.strokeDashoffset = 578.05 * (1 - Math.min(1, left / dur(tm.mode)));
+    $('play').textContent = tm.end ? '⏸ Pause' : '▶ Start';
+    $('mute').textContent = tm.mute ? '🔇' : '🔊';
+    document.title = tm.end ? `${tStr} · ${LAB[tm.mode]}` : 'Gach · Bagan OS';
+  }
+
+  function toggle() {
+    if (tm.end) { tm.left = secs(); tm.end = 0; }
+    else {
+      tm.end = Date.now() + tm.left * 1000;
+      $('guardrail').hidden = true;
+      beep(520, 0.12, 0.14);
+      try { if (Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+    }
+    tsave(); paint();
+  }
+
+  function treset() { tm.end = 0; tm.left = dur(tm.mode); tsave(); paint(); }
+
+  function water() {
+    const tr = S.trees[tm.treeIdx] || P();
+    tr.focus.push({ d: today(), m: tm.f, t: tm.task });
+    const k = tr.tasks.find(x => x.id === tm.task);
+    if (k) k.pomos = (k.pomos || 0) + 1;
+    for (let i = 0; i < 32; i++) drops.push({ x: 450 + (Math.random() - 0.5) * 320, y: G - 140 - Math.random() * 240, v: 0 });
+    save(); render();
+  }
+
+  function nextPhase(done) {
+    const wasF = tm.mode === 'f';
+    if (done && wasF) water();
+    if (wasF) tm.mode = tm.round >= tm.r ? 'l' : 's';
+    else { tm.round = tm.mode === 'l' ? 1 : tm.round + 1; tm.mode = 'f'; }
+    tm.left = dur(tm.mode);
+    tm.end = done && tm.auto ? Date.now() + tm.left * 1000 : 0;
+    if (done) {
+      beep(660, 0.5, 0.22); setTimeout(() => beep(880, 0.7, 0.22), 220);
+      try { if (Notification.permission === 'granted') new Notification(wasF ? 'Focus shesh, break ne.' : 'Break shesh, kaaje fir.'); } catch (e) {}
+    }
+    tsave(); paint();
+  }
+
+  function onTick() {
+    if (!tm.end) return;
+    const left = secs();
+    if (!left) return nextPhase(true);
+    if (left !== lastSec) { lastSec = left; if (tm.tick && tm.mode === 'f') beep(1400, 0.03, 0.035); paint(); }
+  }
+  try { new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),250)']))).onmessage = onTick; } catch (e) { setInterval(onTick, 250); }
+
+  /* ------------------------------------------------------------------------
+     6. UNIVERSAL 10-SECOND QUICK CAPTURE & RUET TEMPLATES
+     ------------------------------------------------------------------------ */
+  function detectCapture(val) {
+    const v = val.trim();
+    if (/^idea:/i.test(v)) return { kind: 'seed', hint: '🌰 Idea detected → Beej Vault' };
+    if (hasLink(v)) return { kind: 'research', hint: '🔍 URL detected → Shikor (Research log)' };
+    if (/\b(ct|quiz|viva|exam)\b/i.test(v)) return { kind: 'ruet', dalHint: 'CT & Quiz', hint: '🎓 RUET CT/Quiz detected → Auto-routes to RUET' };
+    if (/\b(lab|report)\b/i.test(v)) return { kind: 'ruet', dalHint: 'Lab Report', hint: '🎓 RUET Lab Report detected → Auto-routes to RUET' };
+    if (/\b(assignment|asgn)\b/i.test(v)) return { kind: 'ruet', dalHint: 'Assignment', hint: '🎓 RUET Assignment detected → Auto-routes to RUET' };
+    return { kind: 'task', hint: 'Press Enter → Add to Aaj · 🌰 → Beej Vault' };
+  }
+
+  $('capInput').oninput = e => {
+    recordActivity();
+    const d = detectCapture(e.target.value);
+    $('capHint').textContent = d.hint;
+    if (d.kind === 'ruet') {
+      const rIdx = S.trees.findIndex(t => t.kind === 'academic');
+      if (rIdx >= 0) { capTreeIdx = rIdx; renderCaptureTrees(); }
+    }
+  };
+
+  $('capForm').onsubmit = e => {
+    e.preventDefault(); recordActivity();
+    const raw = $('capInput').value.trim(); if (!raw) return;
+    const det = detectCapture(raw);
+    const tr = S.trees[capTreeIdx] || P();
+
+    if (det.kind === 'seed') {
+      S.seeds.unshift({ id: Date.now(), treeId: tr.id, title: raw.replace(/^idea:\s*/i, ''), stage: 'beej', note: '', createdAt: today() });
+      $('capInput').value = ''; save(); render(); tab('beej');
+      $('info').textContent = '🌰 Idea saved to Beej Vault!';
+      return;
+    }
+    if (det.kind === 'research') {
+      const log = { id: Date.now(), d: today(), t: 'r', n: raw, x: '', b: 0 };
+      tr.logs.push(log); S.cur = S.trees.indexOf(tr);
+      $('capInput').value = ''; save(); render(log.id);
+      $('info').textContent = `🔍 Research (Shikor) logged to ${tr.name}!`;
+      return;
+    }
+    let bIdx = 0;
+    if (det.dalHint) {
+      const found = tr.limbs.findIndex(l => l.toLowerCase().includes(det.dalHint.split(' ')[0].toLowerCase()));
+      if (found >= 0) bIdx = found;
+    }
+    tr.tasks.push({ id: Date.now(), text: raw, b: bIdx, due: '', star: 1, fun: 0, later: 0, done: '' });
+    $('capInput').value = ''; save(); render();
+    $('info').textContent = `✅ Added to ${tr.icon} ${tr.name} (Aaj)!`;
+  };
+
+  $('capSeedBtn').onclick = () => {
+    recordActivity();
+    const raw = $('capInput').value.trim();
+    if (!raw) { tab('beej'); $('sTitle').focus(); return; }
+    const tr = S.trees[capTreeIdx] || P();
+    S.seeds.unshift({ id: Date.now(), treeId: tr.id, title: raw.replace(/^idea:\s*/i, ''), stage: 'beej', note: '', createdAt: today() });
+    $('capInput').value = ''; save(); render(); tab('beej');
+    $('info').textContent = '🌰 Saved straight to Beej Vault!';
+  };
+
+  // 1-Tap RUET Quick Templates
+  document.querySelectorAll('[data-tpl]').forEach(btn => {
+    btn.onclick = () => {
+      recordActivity();
+      const rIdx = S.trees.findIndex(t => t.kind === 'academic');
+      if (rIdx >= 0) { S.cur = rIdx; capTreeIdx = rIdx; }
+      const tr = P();
+      const map = { ct: ['CT Prep: ', 'CT & Quiz'], lab: ['Lab Report: ', 'Lab Report'], asgn: ['Assignment: ', 'Assignment'] };
+      const [prefix, dalName] = map[btn.dataset.tpl];
+      const bIdx = Math.max(0, tr.limbs.findIndex(l => l.toLowerCase().includes(dalName.split(' ')[0].toLowerCase())));
+      tab('kaaj'); render();
+      $('tnew').value = prefix; $('tlimb').value = bIdx; $('tdue').value = addDays(2);
+      $('tnew').focus();
+    };
+  });
+
+  function renderCaptureTrees() {
+    $('capTrees').innerHTML = S.trees.map((t, i) =>
+      `<button type="button" data-ct="${i}" aria-pressed="${i === capTreeIdx}" title="${esc(t.name)}">${t.icon}</button>`
+    ).join('');
+    $('capTrees').querySelectorAll('[data-ct]').forEach(b => {
+      b.onclick = () => { capTreeIdx = +b.dataset.ct; renderCaptureTrees(); };
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     7. RENDERING ALL 5 TABS (AAJ, FOCUS, KAAJ, BEEJ, LOG)
+     ------------------------------------------------------------------------ */
+  function tab(n) {
+    document.querySelectorAll('[data-view]').forEach(v => v.hidden = v.dataset.view !== n);
+    document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === n));
+  }
+
+  function renderAaj() {
+    const p = P();
+    $('nextTreeLabel').textContent = `${p.icon} ${p.name} · ${p.limbs[activeDal] || 'Sob kaj'}`;
+    if (document.activeElement !== $('nextStepInput')) {
+      $('nextStepInput').value = p.step || topTask(p)?.text || '';
+    }
+
+    // Active Atka Blockers across non-dormant trees
+    const allBlks = [];
+    S.trees.forEach((tr, ti) => {
+      if (isDormant(tr)) return;
+      tr.blockers.filter(b => !b.resolved).forEach(b => allBlks.push({ tr, ti, b }));
+    });
+    $('atkaStrip').hidden = !allBlks.length;
+    $('atkaList').innerHTML = allBlks.map(({ tr, ti, b }) => `
+      <li>
+        <span>${tr.icon} <strong>${esc(b.what)}</strong><br><span class="mut">2-min: ${esc(b.step)}</span></span>
+        <button data-res-ti="${ti}" data-res-id="${b.id}" class="go" style="padding:3px 7px;font-size:11.5px;">Resolve ✅</button>
+      </li>
+    `).join('');
+
+    // Auto-Surfacing Deadline Radar (<= 3 days or Overdue)
+    const radar = [];
+    S.trees.forEach((tr, ti) => {
+      tr.tasks.filter(t => !t.done && !t.later && t.due).forEach(t => {
+        const d = diffDays(t.due);
+        if (d <= 3) radar.push({ tr, ti, t, d });
+      });
+    });
+    radar.sort((a, b) => (S.mode === 'crunch' ? (b.tr.kind === 'academic') - (a.tr.kind === 'academic') : 0) || a.d - b.d);
+    $('radarBox').hidden = !radar.length;
+    $('radarCount').textContent = radar.length;
+    $('radarList').innerHTML = radar.map(({ tr, ti, t, d }) => {
+      const lbl = d < 0 ? 'Overdue' : d === 0 ? 'Aaj' : d === 1 ? 'Kalke' : `${d}d baki`;
+      return `
+        <li data-ti="${ti}" data-id="${t.id}">
+          <input type="checkbox" data-a="done" aria-label="Complete">
+          <span>${tr.icon} ${link(t.text)} <span class="badge ${d <= 1 ? 'urgent' : 'soon'}">${lbl}</span><br><span class="mut">${esc(tr.limbs[t.b || 0] || 'Sob kaj')}</span></span>
+          <button data-a="go" title="Focus">▶</button>
+        </li>
+      `;
+    }).join('');
+
+    // Rule of 3+1 Cross-Tree Today List
+    const aajItems = [];
+    S.trees.forEach((tr, ti) => {
+      if (isDormant(tr)) return;
+      tr.tasks.filter(t => !t.done && !t.later && (S.mode === 'low' ? t.fun || isToday(t) : isToday(t))).forEach(t => aajItems.push({ tr, ti, t }));
+    });
+    aajItems.sort((a, b) => {
+      if (S.mode === 'low') return (b.t.fun ? 1 : 0) - (a.t.fun ? 1 : 0);
+      if (S.mode === 'crunch') return (b.tr.kind === 'academic') - (a.tr.kind === 'academic') || byDue(a.t, b.t);
+      return byDue(a.t, b.t);
+    });
+
+    const nonFunCount = aajItems.filter(x => !x.t.fun).length;
+    $('aajWarn').textContent = nonFunCount > 3 ? `⚠️ ${nonFunCount} main tasks (3 ta rakha bhalo)` : `${aajItems.length} active`;
+    $('aajList').innerHTML = aajItems.map(({ tr, ti, t }) => `
+      <li data-ti="${ti}" data-id="${t.id}">
+        <input type="checkbox" data-a="done" aria-label="Shesh">
+        <span>
+          ${tr.icon} ${link(t.text)}<br>
+          <span class="mut">${esc(tr.limbs[t.b || 0] || 'Sob kaj')}${t.due ? ` · ${esc(t.due)}` : ''}${t.pomos ? ` · 🍅 ${t.pomos}` : ''}</span>
+        </span>
+        <button data-a="go" title="Focus">▶</button>
+        <button data-a="fun" title="Fun">${t.fun ? '⭐' : '✩'}</button>
+        <button data-a="star" title="Remove from Aaj">★</button>
+      </li>
+    `).join('') || `<li class="mut">Aaj khali! Oporer Quick Capture e ekta kaj likhe Enter de.</li>`;
+  }
+
+  function renderFocusStats() {
+    const p = P();
+    const curTr = S.trees[tm.treeIdx] || p;
+    const curTask = curTr.tasks.find(t => t.id === tm.task && !t.done) || topTask(p);
+    $('current').textContent = (p.step || '').trim() || (curTask ? curTask.text : 'Aaj ba Kaaj tab e ekta kaj select kor');
+
+    const allFocus = S.trees.flatMap(t => t.focus || []);
+    const day = allFocus.filter(x => x.d === today());
+    const week = allFocus.filter(x => x.d >= weekStart()).reduce((a, x) => a + x.m, 0);
+    $('fstats').textContent = `Aaj ${day.length} round (${day.reduce((a, x) => a + x.m, 0)} min) · Ei hofta ${Math.floor(week / 60)}h ${week % 60}m`;
+    $('rings').innerHTML = day.slice(-9).map((_, i) =>
+      `<circle cx="100" cy="100" r="${81 - i * 7}" fill="none" stroke="var(--bark)" stroke-width="2.5" opacity="0.34"/>`
+    ).join('');
+  }
+
+  function renderKaaj() {
+    const p = P();
+    $('ruetTpls').hidden = p.kind !== 'academic';
+    $('dalPills').innerHTML = p.limbs.map((name, i) => `
+      <button type="button" class="dal-chip${i === activeDal ? ' active' : ''}${i === 0 ? ' sys' : ''}" data-dal="${i}">
+        <span>${esc(name)}</span>${i > 0 ? `<span class="ed" data-ed="${i}" title="Rename">✏️</span>` : ''}
+      </button>
+    `).join('') + (p.limbs.length < 6 ? `<button type="button" class="dal-chip" id="quickAddDal">+ Dal</button>` : '');
+
+    $('dalPills').querySelectorAll('[data-dal]').forEach(btn => {
+      btn.onclick = e => {
+        const ed = e.target.closest('[data-ed]');
+        if (ed) { e.stopPropagation(); activeDal = +ed.dataset.ed; openName('lren', p.limbs[activeDal]); return; }
+        activeDal = +btn.dataset.dal; render();
+      };
+    });
+    const addDal = $('quickAddDal');
+    if (addDal) addDal.onclick = () => openName('limb', '');
+
+    const sel = $('tlimb');
+    sel.innerHTML = p.limbs.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+    sel.value = Math.min(activeDal, p.limbs.length - 1);
+
+    const list = p.tasks.filter(t => {
+      if (filt === 'done') return t.done;
+      if (filt === 'later') return !t.done && t.later;
+      if (filt === 'fun') return !t.done && !t.later && t.fun;
+      if (filt === 'open') return !t.done && !t.later;
+      return !t.done && !t.later && isToday(t);
+    }).sort((a, b) => filt === 'done' ? b.done.localeCompare(a.done) : byDue(a, b));
+
+    $('tasks').innerHTML = list.map(t => `
+      <li data-ti="${S.cur}" data-id="${t.id}">
+        <input type="checkbox" data-a="done"${t.done ? ' checked' : ''} aria-label="Shesh">
+        <span>
+          ${link(t.text)}<br>
+          <span class="mut">${esc(p.limbs[t.b || 0] || 'Sob kaj')}${t.due ? ` · ${esc(t.due)}` : ''}${t.pomos ? ` · 🍅 ${t.pomos}` : ''}</span>
+        </span>
+        ${t.done ? '' : `
+          <button data-a="go" title="Focus">▶</button>
+          <button data-a="star" title="Aaj">${t.star ? '★' : '☆'}</button>
+          <button data-a="fun" title="Fun">${t.fun ? '⭐' : '✩'}</button>
+          <button data-a="later" title="Pore korbo">🕒</button>
+        `}
+        <button data-a="del" title="Muchi">✕</button>
+      </li>
+    `).join('') || `<li class="mut">Kichu nai.</li>`;
+  }
+
+  function renderBeej() {
+    $('sTree').innerHTML = S.trees.map(t => `<option value="${esc(t.id)}">${t.icon} ${esc(t.name)}</option>`).join('');
+    const moneyTree = S.trees.find(t => t.kind === 'money');
+    if (moneyTree) $('sTree').value = moneyTree.id;
+
+    const testCount = S.seeds.filter(s => s.stage === 'test').length;
+    $('testGuard').hidden = testCount <= 2;
+
+    const list = S.seeds.filter(s => seedFilt === 'all' || s.stage === seedFilt);
+    $('seedList').innerHTML = list.map(s => {
+      const tr = S.trees.find(t => t.id === s.treeId) || S.trees[0];
+      const stObj = SEED_STAGES.find(x => x.k === s.stage) || SEED_STAGES[0];
+      const nextIdx = Math.min(SEED_STAGES.length - 2, SEED_STAGES.findIndex(x => x.k === s.stage) + 1);
+      return `
+        <div class="seed-card" data-sid="${s.id}">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${esc(s.title)}</strong>
+            <span class="badge">${stObj.l}</span>
+          </div>
+          ${s.note ? `<div class="mut" style="margin:4px 0;">${link(s.note)}</div>` : ''}
+          <div class="row" style="margin-top:6px; justify-content:space-between;">
+            <span class="mut">${tr.icon} ${s.createdAt || ''}</span>
+            <div class="row">
+              ${s.stage !== 'aam' && s.stage !== 'drop' ? `<button data-sa="next" data-ns="${SEED_STAGES[nextIdx].k}" style="padding:2px 6px;font-size:11.5px;">Next →</button>` : ''}
+              <button data-sa="edit" style="padding:2px 6px;font-size:11.5px;">✏️</button>
+              <button data-sa="task" style="padding:2px 6px;font-size:11.5px;">→ Kaaj</button>
+              <button data-sa="proof" style="padding:2px 6px;font-size:11.5px;">→ 🥭</button>
+              <button data-sa="del" style="padding:2px 6px;font-size:11.5px;">✕</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('') || `<div class="box mut">Beej Vault khali. Notun business ba money idea ekhane safely rakho!</div>`;
+  }
+
+  function renderLogs() {
+    const p = P(), L = sorted(p);
+    const sel = $('limb');
+    sel.innerHTML = p.limbs.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+    sel.value = Math.min(activeDal, p.limbs.length - 1);
+
+    let h = '', m = '';
+    [...L].reverse().forEach(l => {
+      const k = l.d.slice(0, 7);
+      if (k !== m) { h += (m ? '</ul>' : '') + `<div class="mut" style="margin-top:6px;">${MON[+k.slice(5) - 1]} ${k.slice(0, 4)}</div><ul>`; m = k; }
+      h += `<li>${ICON[l.t] || '🍃'}<span>${link(l.n)} <span class="mut">${+l.d.slice(8)} tarikh · ${esc(p.limbs[l.b || 0] || 'Sob kaj')}</span></span><button data-del="${l.id}" aria-label="Delete">✕</button></li>`;
+    });
+    $('list').innerHTML = h ? h + '</ul>' : '<p class="mut">Khali. "Shuru" chapo ba "Purono kaj add" diye itihash jog kor.</p>';
+    $('status').textContent = !canSave
+      ? 'Ekhane data save hocche na. Page bondho korar age backup nao.'
+      : S.trees.some(x => x.logs.length) && Date.now() - S.backup > 7 * 864e5
+        ? '7 din er beshi backup nao nai.' : '';
+  }
+
+  function render(fresh) {
+    clearInterval(replayT);
+    $('proj').innerHTML = S.trees.map((t, i) => `<option value="${i}"${i === S.cur ? ' selected' : ''}>${t.icon} ${esc(t.name)}</option>`).join('');
+    $('vTree').setAttribute('aria-pressed', S.view === 'tree');
+    $('vBagan').setAttribute('aria-pressed', S.view === 'bagan');
+    document.querySelectorAll('.mode-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
+    $('lowBanner').hidden = S.mode !== 'low';
+
+    draw(sorted(), fresh);
+    renderCaptureTrees();
+    renderAaj();
+    renderFocusStats();
+    renderKaaj();
+    renderBeej();
+    renderLogs();
+  }
+
+  /* ------------------------------------------------------------------------
+     8. WORKFLOW, TASK, BEEJ, WEEKLY SNAPSHOT & MODAL EVENTS
+     ------------------------------------------------------------------------ */
+  $('vTree').onclick = () => { S.view = 'tree'; save(); render(); hint(); };
+  $('vBagan').onclick = () => { S.view = 'bagan'; save(); render(); hint(); };
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.onclick = () => { S.mode = b.dataset.mode; save(); render(); };
+  });
+  $('low10Btn').onclick = () => { tm.f = 10; tm.s = 2; tm.l = 10; tm.mode = 'f'; tm.round = 1; fill(); treset(); tab('focus'); };
+
+  $('nextStepInput').oninput = e => { P().step = e.target.value; save(); renderFocusStats(); };
+
+  $('btnShuru').onclick = () => {
+    recordActivity();
+    const p = P(), step = ($('nextStepInput').value || '').trim() || 'Focus session';
+    const log = { id: Date.now(), d: today(), t: 'w', n: `${hhmm()} shuru — ${step}`, x: '', b: activeDal };
+    p.logs.push(log); p.step = step; tm.treeIdx = S.cur; save(); render(log.id);
+    if (!tm.end) { if (tm.mode !== 'f') { tm.mode = 'f'; tm.left = dur('f'); } toggle(); }
+    $('info').textContent = `🔴 ${hhmm()} shuru logged on ${p.name}!`;
+  };
+
+  $('btnKorsi').onclick = () => { $('korsiBar').hidden = !$('korsiBar').hidden; if (!$('korsiBar').hidden) $('korsiNext').focus(); };
+  $('korsiCancel').onclick = () => { $('korsiBar').hidden = true; };
+  $('korsiConfirm').onclick = () => {
+    const p = P(), step = ($('nextStepInput').value || '').trim() || 'Completed step';
+    const isProof = $('korsiProof').checked, nextVal = $('korsiNext').value.trim();
+    const log = { id: Date.now(), d: today(), t: isProof ? 'f' : 'w', n: `Korsi ✅ ${step}`, x: nextVal, b: activeDal };
+    p.logs.push(log);
+    if (nextVal) p.step = nextVal;
+    $('korsiProof').checked = false; $('korsiNext').value = ''; $('korsiBar').hidden = true;
+    beep(660, 0.25, 0.14); setTimeout(() => beep(880, 0.35, 0.14), 140);
+    save(); render(log.id);
+  };
+
+  $('btnAtka').onclick = () => { $('atkaWhat').value = ''; $('atkaStep').value = ''; $('atkaDlg').showModal(); };
+  $('atkaForm').onsubmit = e => {
+    e.preventDefault();
+    const what = $('atkaWhat').value.trim(), step = $('atkaStep').value.trim();
+    if (!what || !step) return;
+    P().blockers.push({ id: Date.now(), b: activeDal, what, step, resolved: false, d: today() });
+    P().step = step; save(); $('atkaDlg').close(); render();
+    $('info').textContent = `🐛 Atka logged & 2-min step pinned!`;
+  };
+
+  $('atkaList').onclick = e => {
+    const btn = e.target.closest('[data-res-id]'); if (!btn) return;
+    const tr = S.trees[+btn.dataset.resTi], blk = tr.blockers.find(x => x.id === +btn.dataset.resId);
+    if (!blk) return;
+    blk.resolved = true;
+    const log = { id: Date.now(), d: today(), t: 'w', n: `Unblocked ✅ ${blk.what}`, x: '', b: blk.b || 0 };
+    tr.logs.push(log); save(); render(log.id);
+  };
+
+  // Shared Task Action Handler (Aaj, Radar, Kaaj)
+  function handleTaskClick(e) {
+    recordActivity();
+    const el = e.target.closest('[data-a]'); if (!el) return;
+    const li = el.closest('li'), tr = S.trees[+li.dataset.ti], id = +li.dataset.id;
+    const t = tr.tasks.find(x => x.id === id), a = el.dataset.a;
+    if (!t) return;
+    if (a === 'done') {
+      if (!t.done) {
+        const log = { id: Date.now(), d: today(), t: 'w', n: `Korsi ✅ ${t.text}`, x: '', b: t.b || 0 };
+        tr.logs.push(log); t.done = today(); t.log = log.id;
+        if (tm.task === id) { tm.task = 0; tsave(); }
+        save(); render(log.id);
+      } else { tr.logs = tr.logs.filter(l => l.id !== t.log); t.done = ''; save(); render(); }
+    } else if (a === 'star') { t.star = t.star ? 0 : 1; save(); render(); }
+    else if (a === 'fun') { t.fun = t.fun ? 0 : 1; save(); render(); }
+    else if (a === 'later') { t.later = t.later ? 0 : 1; save(); render(); }
+    else if (a === 'go') {
+      S.cur = +li.dataset.ti; activeDal = t.b || 0; tr.step = t.text;
+      tm.task = id; tm.treeIdx = S.cur; save();
+      if (!tm.end) { if (tm.mode !== 'f') { tm.mode = 'f'; tm.left = dur('f'); } toggle(); } else tsave();
+      tab('focus'); render();
+    } else if (a === 'del') {
+      if (el.textContent !== '?') { el.textContent = '?'; return; }
+      tr.tasks = tr.tasks.filter(x => x.id !== id); save(); render();
+    }
+  }
+  $('aajList').onclick = handleTaskClick;
+  $('radarList').onclick = handleTaskClick;
+  $('tasks').onclick = handleTaskClick;
+
+  $('taskForm').onsubmit = e => {
+    e.preventDefault(); recordActivity();
+    const v = $('tnew').value.trim(); if (!v) return;
+    P().tasks.push({
+      id: Date.now(), text: v, b: +$('tlimb').value, due: $('tdue').value,
+      star: filt === 'today' ? 1 : 0, fun: $('tfun').checked ? 1 : 0, later: $('tlater').checked ? 1 : 0, done: ''
+    });
+    $('tnew').value = $('tdue').value = ''; $('tfun').checked = $('tlater').checked = false;
+    if (filt === 'done') filt = 'open';
+    save(); render();
+  };
+
+  // Beej Vault Events
+  $('seedForm').onsubmit = e => {
+    e.preventDefault(); recordActivity();
+    const title = $('sTitle').value.trim(); if (!title) return;
+    S.seeds.unshift({ id: Date.now(), treeId: $('sTree').value, title, stage: $('sStage').value, note: $('sNote').value.trim(), createdAt: today() });
+    $('sTitle').value = $('sNote').value = ''; save(); render();
+  };
+
+  $('seedList').onclick = e => {
+    const btn = e.target.closest('[data-sa]'); if (!btn) return;
+    const id = +btn.closest('.seed-card').dataset.sid, s = S.seeds.find(x => x.id === id), a = btn.dataset.sa;
+    if (!s) return;
+    if (a === 'next') { s.stage = btn.dataset.ns; save(); render(); }
+    else if (a === 'edit') { editSeedId = id; $('seTitle').value = s.title; $('seNote').value = s.note || ''; $('seedEditDlg').showModal(); }
+    else if (a === 'task') {
+      const tr = S.trees.find(t => t.id === s.treeId) || P();
+      tr.tasks.push({ id: Date.now(), text: s.title, b: 0, due: '', star: 1, fun: 1, later: 0, done: '' });
+      save(); render(); $('info').textContent = `✅ Promoted "${s.title}" to ${tr.name} Kaaj!`;
+    } else if (a === 'proof') {
+      const tr = S.trees.find(t => t.kind === 'money') || P();
+      const log = { id: Date.now(), d: today(), t: 'f', n: `🥭 Validated: ${s.title}`, x: '', b: 0 };
+      tr.logs.push(log); s.stage = 'aam'; S.cur = S.trees.indexOf(tr); save(); render(log.id);
+    } else if (a === 'del') {
+      if (btn.textContent !== '?') { btn.textContent = '?'; return; }
+      S.seeds = S.seeds.filter(x => x.id !== id); save(); render();
+    }
+  };
+
+  $('seedEditForm').onsubmit = e => {
+    e.preventDefault();
+    const s = S.seeds.find(x => x.id === editSeedId);
+    if (s) { s.title = $('seTitle').value.trim(); s.note = $('seNote').value.trim(); save(); render(); }
+    $('seedEditDlg').close();
+  };
+
+  // Weekly Snapshot Modal
+  let lastWeeklyMd = '';
+  $('weeklyBtn').onclick = () => {
+    const cutoff = addDays(-6);
+    let totLeaves = 0, totProofs = 0, openBlks = 0, maxMin = 1;
+    const rows = S.trees.map(tr => {
+      const mins = (tr.focus || []).filter(f => f.d >= cutoff).reduce((a, x) => a + x.m, 0);
+      const lvs = tr.logs.filter(l => l.d >= cutoff && l.t === 'w').length;
+      const prs = tr.logs.filter(l => l.d >= cutoff && l.t === 'f').length;
+      const blks = tr.blockers.filter(b => !b.resolved).length;
+      totLeaves += lvs; totProofs += prs; openBlks += blks;
+      if (mins > maxMin) maxMin = mins;
+      return { tr, mins, lvs, prs, blks };
+    });
+
+    $('weeklyBody').innerHTML = `
+      <div class="row" style="margin-bottom:10px;">
+        <span class="badge">🍃 ${totLeaves} Leaves</span>
+        <span class="badge">🥭 ${totProofs} Proofs</span>
+        <span class="badge">🐛 ${openBlks} Open Atka</span>
+        <span class="badge">🌰 ${S.seeds.length} Beej</span>
+      </div>
+      ${rows.map(r => `
+        <div class="bar-row">
+          <span style="width:125px;font-weight:600;">${r.tr.icon} ${esc(r.tr.name.slice(0, 14))}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((r.mins / maxMin) * 100)}%"></div></div>
+          <span style="width:52px;text-align:right;font-variant-numeric:tabular-nums;">${r.mins}m</span>
+        </div>
+      `).join('')}
+    `;
+
+    lastWeeklyMd = `# Gach · Bagan Weekly Snapshot (${cutoff} → ${today()})\n` +
+      `- 🍃 Leaves: ${totLeaves} | 🥭 Proofs: ${totProofs} | 🐛 Open Atka: ${openBlks} | 🌰 Beej Vault: ${S.seeds.length}\n\n` +
+      rows.map(r => `- ${r.tr.icon} **${r.tr.name}**: ${r.mins} min focus, ${r.lvs} leaves, ${r.prs} proofs`).join('\n');
+    $('weeklyDlg').showModal();
+  };
+
+  $('copyMdBtn').onclick = () => {
+    const ta = document.createElement('textarea');
+    ta.value = lastWeeklyMd; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); $('copyMdBtn').textContent = '✅ Copied!'; setTimeout(() => $('copyMdBtn').textContent = '📋 Copy Markdown', 1600); } catch (e) {}
+    document.body.removeChild(ta);
+  };
+
+  // Tabs, Filters, Timer Controls, Logs & Backups
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderKaaj(); });
+  document.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { seedFilt = b.dataset.sf; document.querySelectorAll('[data-sf]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderBeej(); });
+
+  const FIELDS = [['sf','f'], ['ss','s'], ['sl','l'], ['sr','r']];
+  const fill = () => FIELDS.forEach(([id, k]) => $(id).value = tm[k]);
+  FIELDS.forEach(([id, k]) => $(id).onchange = e => { tm[k] = Math.max(1, +e.target.value | 0); if (!tm.end) tm.left = dur(tm.mode); fill(); tsave(); paint(); });
+  document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { [tm.f, tm.s, tm.l] = b.dataset.preset.split(',').map(Number); tm.mode = 'f'; tm.round = 1; fill(); treset(); });
+  $('auto').checked = tm.auto; $('tickb').checked = tm.tick;
+  $('auto').onchange = e => { tm.auto = e.target.checked; tsave(); };
+  $('tickb').onchange = e => { tm.tick = e.target.checked; tsave(); };
+  $('play').onclick = toggle; $('treset').onclick = treset; $('skip').onclick = () => nextPhase(false);
+  $('mute').onclick = () => { tm.mute = !tm.mute; tsave(); paint(); };
+
+  $('types').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; type = b.dataset.t; for (const x of $('types').children) x.setAttribute('aria-pressed', x === b); };
+  $('form').onsubmit = e => {
+    e.preventDefault(); recordActivity();
+    const n = $('note').value.trim(); if (!n) return;
+    const log = { id: Date.now(), d: $('date').value, t: type === 'w' && hasLink(n) ? 'r' : type, n, x: '', b: +$('limb').value };
+    P().logs.push(log); save(); $('note').value = ''; $('date').value = today(); render(log.id); $('note').focus();
+  };
+
+  $('list').onclick = e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    if (b.textContent !== 'Pakka?') { b.textContent = 'Pakka?'; return; }
+    P().logs = P().logs.filter(l => l.id != b.dataset.del); save(); render();
+  };
+
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+  $('bulk').onclick = () => { $('month').value = $('month').max = today().slice(0, 7); $('bulkDlg').showModal(); };
+  $('bulkForm').onsubmit = e => {
+    e.preventDefault();
+    const m = $('month').value; if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)) return;
+    const mid = m + '-15', d = mid > today() ? today() : mid, base = Date.now();
+    $('lines').value.split('\n').map(s => s.trim()).filter(Boolean).forEach((n, i) => {
+      P().logs.push({ id: base + i, d, t: hasLink(n) ? 'r' : 'w', n, x: '', b: +$('limb').value });
+    });
+    save(); $('lines').value = ''; $('bulkDlg').close(); render();
+  };
+
+  $('lowBtn').onclick = () => {
+    const L = sorted(), back = [...L].reverse(), win = back.find(l => l.t === 'f') || L[0];
+    $('lowBox').innerHTML = L.length
+      ? `<h3>🌿 Low lagtese?</h3><p class="big">${days(L)} din er jatray ${L.length} ta kaj.</p><p>Eta tui korsili (${win.d}): ${link(win.n)}</p><p><strong>Ekhon shudhu eita:</strong> ${esc(P().step || topTask()?.text || '10 minute er ekta choto kaj bech ne.')}</p>`
+      : `<h3>🌱 Shuru ta choto hok</h3><p>Ekhono log nai. Ajker ekta 2-minute er kaj diye Shuru chapo.</p>`;
+    $('lowDlg').showModal();
+  };
+
+  $('replay').onclick = () => {
+    S.view = 'tree'; clearInterval(replayT);
+    const L = sorted(); let i = 0; draw([]);
+    replayT = setInterval(() => {
+      if (i >= L.length) return clearInterval(replayT);
+      const l = L[i++]; draw(L.slice(0, i), l.id); $('info').textContent = `▶ Replay (${l.d}): ${l.n}`;
+    }, L.length > 60 ? 150 : 480);
+  };
+
+  $('proj').onchange = e => { S.cur = +e.target.value; capTreeIdx = S.cur; activeDal = 0; save(); hint(); render(); };
+  const openName = (m, v) => {
+    modeDlg = m;
+    $('nameDlgTitle').textContent = m === 'limb' ? 'Notun Dal' : m === 'lren' ? 'Dal er naam' : m === 'author' ? 'Drawn by' : 'Tree er naam';
+    $('pname').value = v; $('nameDlg').showModal();
+  };
+  $('add').onclick = () => { if (S.trees.length >= 5) { $('info').textContent = '5 tar beshi tree hobe na.'; return; } openName('add', ''); };
+  $('ren').onclick = () => openName('ren', P().name);
+  $('limbAdd').onclick = () => { if (P().limbs.length >= 6) { $('info').textContent = '5 tar beshi custom dal hobe na.'; return; } openName('limb', ''); };
+  $('limbRen').onclick = () => { const idx = +$('limb').value; if (idx === 0) { $('info').textContent = 'Sob kaj protected branch.'; return; } openName('lren', P().limbs[idx]); };
+
+  $('nameForm').onsubmit = e => {
+    e.preventDefault();
+    const n = $('pname').value.trim(); if (!n) return;
+    if (modeDlg === 'author') S.author = n.slice(0, 20);
+    else if (modeDlg === 'limb') { P().limbs.push(n); activeDal = P().limbs.length - 1; }
+    else if (modeDlg === 'lren') P().limbs[activeDal || +$('limb').value] = n;
+    else if (modeDlg === 'ren') P().name = n;
+    else { S.trees.push(normalizeTree({ name: n, icon: '🌳', kind: 'life', limbs: ['Sob kaj'] }, S.trees.length)); S.cur = S.trees.length - 1; activeDal = 0; }
+    save(); $('nameDlg').close(); hint(); render();
+  };
+
+  $('exp').onclick = () => {
+    S.backup = Date.now(); save();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
+    a.download = `gach-bagan-backup-${today()}.json`; a.click(); render();
+  };
+  $('imp').onclick = () => $('file').click();
+  $('file').onchange = async e => {
+    try {
+      const parsed = parseAnyBackup(JSON.parse(await e.target.files[0].text()));
+      if (!parsed) throw 0;
+      S = parsed; activeDal = 0; capTreeIdx = S.cur; canSave = true; save(); render();
+      $('info').textContent = '✅ Backup restore hoye gese (v1/v2 compatible).';
+    } catch (err) { $('info').textContent = 'Ei file ta Gach er backup na. Onno file de.'; }
+    e.target.value = '';
+  };
+
+  document.addEventListener('keydown', e => {
+    if (/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName) || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Space') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowLeft') treset();
+    else if (e.key === 'ArrowRight') nextPhase(false);
+    else if (e.key === '/') { e.preventDefault(); $('capInput').focus(); }
+  });
+
+  // Bootstrap
+  $('date').value = today();
+  $('shuruClock').textContent = hhmm();
+  fill(); paint(); hint(); render();
+  if (!still) requestAnimationFrame(frame);
+  addEventListener('resize', () => still && requestAnimationFrame(frame));
+})();
 </script>
 </body>
 </html>
