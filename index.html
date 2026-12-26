@@ -201,10 +201,9 @@ button.btn-atka {
 }
 
 #info {
-  min-height: 36px;
-  max-height: 54px;
+  height: 44px;
   flex: none;
-  overflow: auto;
+  overflow-y: auto;
   overflow-wrap: anywhere;
   padding-top: 6px;
   border-top: 1px dashed var(--line);
@@ -320,9 +319,13 @@ aside {
 
 .tabs button {
   font-weight: 700;
-  font-size: 12.5px;
-  padding: 7px 4px;
+  font-size: 12px;
+  padding: 7px 3px;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }
 
 .tabs button[aria-pressed="true"],
@@ -419,37 +422,539 @@ aside {
 .dal-chip.sys { border-style: dashed; }
 .dal-chip .ed { border: 0; background: none; padding: 0 2px; font-size: 11px; }
 
-/* Pomotroid Circular Dial */
-.dial {
+/* ==========================================================================
+   4. SCOPED POMOTROID DESKTOP CARD & 8 ICONIC THEMES
+   ========================================================================== */
+#pomoCard {
+  --p-bg: #2F384B;
+  --p-surface: #3D4457;
+  --p-focus: #FF4E4D;
+  --p-short: #05EC8C;
+  --p-long: #0BBCDA;
+  --p-text: #F6F2EB;
+  --p-muted: #9CA5B4;
+  --p-border: rgba(255, 255, 255, 0.08);
+  --p-track: rgba(255, 255, 255, 0.10);
+  --p-accent: var(--p-focus);
+
   position: relative;
-  width: min(220px, 100%);
-  margin: 0 auto 10px;
-  border-radius: 50%;
-  padding: 6px;
+  overflow: hidden;
+  border-radius: 12px;
+  min-height: 430px;
+  background: var(--p-bg);
+  color: var(--p-text);
+  border: 1px solid var(--p-border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
 }
 
-.dial svg { display: block; width: 100%; }
+#pomoCard[data-pomo-theme="pomotroid"] {
+  --p-bg: #2F384B; --p-surface: #3D4457; --p-focus: #FF4E4D; --p-short: #05EC8C; --p-long: #0BBCDA; --p-text: #F6F2EB; --p-muted: #9CA5B4;
+}
+#pomoCard[data-pomo-theme="graphite"] {
+  --p-bg: #232323; --p-surface: #323232; --p-focus: #FF5555; --p-short: #50FA7B; --p-long: #8BE9FD; --p-text: #F5F5F5; --p-muted: #9E9E9E;
+}
+#pomoCard[data-pomo-theme="nord"] {
+  --p-bg: #2E3440; --p-surface: #3B4252; --p-focus: #BF616A; --p-short: #A3BE8C; --p-long: #88C0D0; --p-text: #ECEFF4; --p-muted: #A5B1C2;
+}
+#pomoCard[data-pomo-theme="dracula"] {
+  --p-bg: #282A36; --p-surface: #383A4A; --p-focus: #FF79C6; --p-short: #50FA7B; --p-long: #8BE9FD; --p-text: #F8F8F2; --p-muted: #9EA4C2;
+}
+#pomoCard[data-pomo-theme="monokai"] {
+  --p-bg: #272822; --p-surface: #383830; --p-focus: #F92672; --p-short: #A6E22E; --p-long: #66D9EF; --p-text: #F8F8F2; --p-muted: #A6A69C;
+}
+#pomoCard[data-pomo-theme="solarized"] {
+  --p-bg: #002B36; --p-surface: #073642; --p-focus: #DC322F; --p-short: #859900; --p-long: #268BD2; --p-text: #EEE8D5; --p-muted: #839496;
+}
+#pomoCard[data-pomo-theme="citylights"] {
+  --p-bg: #1D252C; --p-surface: #28333D; --p-focus: #D95468; --p-short: #8BD49C; --p-long: #70E1E8; --p-text: #E6EDF3; --p-muted: #8A9BA8;
+}
+#pomoCard[data-pomo-theme="gach"] {
+  --p-bg: var(--card);
+  --p-surface: var(--card-soft);
+  --p-focus: var(--pri);
+  --p-short: var(--mango);
+  --p-long: var(--sky);
+  --p-text: var(--ink);
+  --p-muted: var(--mut);
+  --p-border: var(--line);
+  --p-track: var(--line);
+}
 
-.face {
+#pomoCard[data-pomo-phase="f"] { --p-accent: var(--p-focus); }
+#pomoCard[data-pomo-phase="s"] { --p-accent: var(--p-short); }
+#pomoCard[data-pomo-phase="l"] { --p-accent: var(--p-long); }
+
+/* Pomotroid Top Bar */
+.pomo-top {
+  position: relative;
+  z-index: 25;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--p-border);
+  background: var(--p-bg);
+}
+
+.pomo-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--p-text);
+  opacity: 0.9;
+}
+
+.pomo-icon-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--p-muted);
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+.pomo-icon-btn:hover {
+  background: var(--p-surface);
+  color: var(--p-text);
+}
+
+.pomo-tree-badge {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--p-surface);
+  font-size: 16px;
+}
+
+/* Morphing Hamburger -> X */
+.pomo-burger {
+  width: 16px;
+  height: 12px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.pomo-burger span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, width 0.2s ease;
+}
+.pomo-burger span:nth-child(2) { width: 72%; }
+.pomo-icon-btn:hover .pomo-burger span:nth-child(2) { width: 100%; }
+#pomoCard.drawer-open .pomo-burger span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+#pomoCard.drawer-open .pomo-burger span:nth-child(2) { opacity: 0; transform: translateX(-6px); }
+#pomoCard.drawer-open .pomo-burger span:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+
+/* Pomotroid Center Stage */
+.pomo-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 16px 10px;
+  gap: 14px;
+}
+
+.pomo-dial {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: grid;
+  place-items: center;
+}
+
+.pomo-dial svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pomo-face {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-content: center;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
+  gap: 4px;
 }
 
-.face b {
-  font-size: 44px;
+.pomo-face b {
+  font-size: 46px;
   font-weight: 800;
-  line-height: 1.08;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--p-text);
   font-variant-numeric: tabular-nums;
 }
 
-.ctrl { justify-content: center; margin-bottom: 10px; }
-.ctrl .go { flex: 1; max-width: 170px; padding: 8px 14px; }
-.set label { flex: 1; font-size: 11.5px; color: var(--mut); }
-.set input { margin-top: 2px; padding: 5px; text-align: center; font-variant-numeric: tabular-nums; }
+.pomo-face span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--p-accent);
+  transition: color 0.3s ease;
+}
+
+/* Iconic 56px Circular Play/Pause Button */
+.pomo-play {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  padding: 0;
+  border: 2px solid var(--p-border);
+  background: var(--p-surface);
+  color: var(--p-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.pomo-play:hover {
+  transform: translateY(-2px) scale(1.04);
+  border-color: var(--p-accent);
+  color: var(--p-accent);
+}
+
+.pomo-play:active {
+  transform: translateY(1px) scale(0.96);
+}
+
+/* Pomotroid Bottom Footer Bar */
+.pomo-foot {
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-top: 1px solid var(--p-border);
+  background: var(--p-bg);
+}
+
+.pomo-foot-left, .pomo-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pomo-round {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--p-muted);
+  font-variant-numeric: tabular-nums;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--p-surface);
+}
+
+.pomo-reset-btn {
+  border: 0;
+  background: transparent;
+  color: var(--p-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.pomo-reset-btn:hover {
+  background: var(--p-surface);
+  color: var(--p-text);
+}
+
+/* Slide-Over Settings & Themes Drawer */
+.pomo-drawer {
+  position: absolute;
+  top: 48px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: var(--p-bg);
+  transform: translateX(-100%);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#pomoCard.drawer-open .pomo-drawer {
+  transform: translateX(0);
+}
+
+.pomo-dtabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--p-border);
+  flex-shrink: 0;
+}
+
+.pomo-dtabs button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--p-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px 8px;
+  border-bottom: 2px solid transparent;
+}
+
+.pomo-dtabs button[aria-pressed="true"] {
+  color: var(--p-text);
+  border-bottom-color: var(--p-accent);
+  background: var(--p-surface);
+}
+
+.pomo-dbody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.pomo-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.pomo-presets button {
+  border: 1px solid var(--p-border);
+  background: var(--p-surface);
+  color: var(--p-text);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 6px;
+  border-radius: 7px;
+}
+
+.pomo-presets button:hover {
+  border-color: var(--p-accent);
+}
+
+/* Range Sliders */
+.pomo-slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pomo-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--p-muted);
+}
+
+.pomo-pill-val {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 99px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.pomo-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--p-surface);
+  border: 0;
+  padding: 0;
+  outline: none;
+  cursor: pointer;
+}
+
+.pomo-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--thumb-col, var(--p-accent));
+  border: 2px solid var(--p-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.pomo-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--thumb-col, var(--p-accent));
+  border: 2px solid var(--p-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+/* Toggle Switches */
+.pomo-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--p-border);
+}
+
+.pomo-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--p-text);
+  cursor: pointer;
+}
+
+.pomo-switch {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.pomo-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.pomo-switch span {
+  position: absolute;
+  inset: 0;
+  border-radius: 99px;
+  background: var(--p-surface);
+  border: 1px solid var(--p-border);
+  transition: background 0.2s ease;
+}
+
+.pomo-switch span::before {
+  content: '';
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  left: 2px;
+  top: 2px;
+  border-radius: 50%;
+  background: var(--p-muted);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+}
+
+.pomo-switch input:checked + span {
+  background: var(--p-accent);
+  border-color: var(--p-accent);
+}
+
+.pomo-switch input:checked + span::before {
+  transform: translateX(15px);
+  background: #fff;
+}
+
+.pomo-defaults-btn {
+  margin-top: 2px;
+  border: 1px solid var(--p-border);
+  background: transparent;
+  color: var(--p-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.pomo-defaults-btn:hover {
+  background: var(--p-surface);
+  color: var(--p-text);
+}
+
+/* Themes List */
+.pomo-theme-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pomo-theme-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--p-border);
+  background: var(--p-surface);
+  color: var(--p-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.pomo-theme-item:hover {
+  border-color: var(--p-accent);
+}
+
+.pomo-theme-item[aria-pressed="true"] {
+  border-color: var(--p-accent);
+  box-shadow: inset 0 0 0 1px var(--p-accent);
+}
+
+.pomo-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pomo-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.pomo-check {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--p-accent);
+  margin-left: 4px;
+}
+
+/* ==========================================================================
+   5. GENERAL TYPOGRAPHY, LISTS, CARDS & DIALOGS
+   ========================================================================== */
 input[type="checkbox"] { width: auto; margin: 0 5px 0 0; padding: 0; }
 
 .big { font-size: 15.5px; font-weight: 700; overflow-wrap: anywhere; margin: 2px 0 4px; }
@@ -589,7 +1094,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     <!-- 5 CRISP SIDEBAR TABS -->
     <nav class="tabs" role="tablist">
       <button data-tab="aaj" aria-pressed="true">Aaj</button>
-      <button data-tab="focus" aria-pressed="false">Focus</button>
+      <button data-tab="focus" id="focusTabBtn" aria-pressed="false">Focus</button>
       <button data-tab="kaaj" aria-pressed="false">Kaaj</button>
       <button data-tab="beej" aria-pressed="false">Beej</button>
       <button data-tab="log" aria-pressed="false">Log</button>
@@ -647,51 +1152,134 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       </div>
     </section>
 
-    <!-- ==================== TAB 2: FOCUS (POMOTROID DIAL) ==================== -->
+    <!-- ==================== TAB 2: FOCUS (POMOTROID DESKTOP CARD) ==================== -->
     <section data-view="focus" hidden>
-      <div class="box">
-        <div class="dial">
-          <svg viewBox="0 0 200 200" aria-hidden="true">
-            <circle cx="100" cy="100" r="92" fill="none" stroke="var(--line)" stroke-width="3"/>
-            <g id="rings"></g>
-            <circle id="arc" cx="100" cy="100" r="92" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="578.05" transform="rotate(-90 100 100)"/>
-          </svg>
-          <div class="face">
-            <b id="clock">25:00</b>
-            <span id="phase" class="mut">Focus 1/4</span>
+      <div id="pomoCard" data-pomo-theme="pomotroid" data-pomo-phase="f">
+        <!-- Top Bar -->
+        <div class="pomo-top">
+          <button type="button" id="pomoMenuBtn" class="pomo-icon-btn" aria-label="Settings & Themes" aria-expanded="false">
+            <span class="pomo-burger" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+          <span class="pomo-title">POMOTROID</span>
+          <span id="pomoTreeBadge" class="pomo-tree-badge" title="Active Tree">🎓</span>
+        </div>
+
+        <!-- Center 60fps Circular Progress Dial + Play/Pause -->
+        <div class="pomo-stage">
+          <div class="pomo-dial">
+            <svg viewBox="0 0 220 220" aria-hidden="true">
+              <circle cx="110" cy="110" r="96" fill="none" stroke="var(--p-track)" stroke-width="5"/>
+              <g id="rings"></g>
+              <circle id="arc" cx="110" cy="110" r="96" fill="none" stroke="var(--p-accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0" transform="rotate(-90 110 110)"/>
+            </svg>
+            <div class="pomo-face">
+              <b id="clock">25:00</b>
+              <span id="phase">FOCUS</span>
+            </div>
+          </div>
+
+          <button type="button" id="play" class="pomo-play" aria-label="Start or Pause Timer"></button>
+        </div>
+
+        <!-- Bottom Footer Bar -->
+        <div class="pomo-foot">
+          <div class="pomo-foot-left">
+            <span id="pomoRound" class="pomo-round">1/4</span>
+            <button type="button" id="treset" class="pomo-reset-btn" title="Reset (Left arrow)">Reset</button>
+          </div>
+          <div class="pomo-foot-right">
+            <button type="button" id="skip" class="pomo-icon-btn" title="Skip Round (Right arrow)" aria-label="Skip Round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M5 5.5v13a1 1 0 0 0 1.56.83l9.44-6.5a1 1 0 0 0 0-1.66l-9.44-6.5A1 1 0 0 0 5 5.5zM18 5a1 1 0 0 0-1 1v12a1 1 0 1 0 2 0V6a1 1 0 0 0-1-1z"/>
+              </svg>
+            </button>
+            <button type="button" id="mute" class="pomo-icon-btn" title="Mute / Unmute Sound" aria-label="Toggle Sound"></button>
           </div>
         </div>
 
-        <div class="row ctrl">
-          <button id="treset" title="Reset (Left arrow)">↺</button>
-          <button class="go" id="play">▶ Start</button>
-          <button id="skip" title="Skip (Right arrow)">⏭</button>
-          <button id="mute" aria-label="Toggle Sound">🔊</button>
-        </div>
+        <!-- Slide-Over Settings & Themes Drawer -->
+        <div class="pomo-drawer" id="pomoDrawer" aria-hidden="true">
+          <div class="pomo-dtabs" role="tablist">
+            <button type="button" data-dtab="timer" aria-pressed="true">Timer</button>
+            <button type="button" data-dtab="themes" aria-pressed="false">Themes</button>
+          </div>
 
-        <div style="border-top:1px solid var(--line); padding-top:8px;">
-          <div class="mut">Ekhon kon kaj</div>
-          <div class="big" id="current"></div>
-          <div class="mut" id="fstats"></div>
+          <!-- Drawer Tab 1: Timer Settings -->
+          <div class="pomo-dbody" data-dview="timer">
+            <div class="pomo-presets">
+              <button type="button" data-preset="25,5,15">25 / 5</button>
+              <button type="button" data-preset="52,17,17">52 / 17</button>
+              <button type="button" data-preset="10,2,10">10 / 2 Low</button>
+            </div>
+
+            <div class="pomo-slider-group">
+              <div class="pomo-slider-head">
+                <span>Focus</span>
+                <span id="valF" class="pomo-pill-val" style="background:var(--p-focus)">25 min</span>
+              </div>
+              <input id="sf" class="pomo-range" type="range" min="1" max="90" value="25" style="--thumb-col:var(--p-focus)">
+            </div>
+
+            <div class="pomo-slider-group">
+              <div class="pomo-slider-head">
+                <span>Short Break</span>
+                <span id="valS" class="pomo-pill-val" style="background:var(--p-short)">5 min</span>
+              </div>
+              <input id="ss" class="pomo-range" type="range" min="1" max="30" value="5" style="--thumb-col:var(--p-short)">
+            </div>
+
+            <div class="pomo-slider-group">
+              <div class="pomo-slider-head">
+                <span>Long Break</span>
+                <span id="valL" class="pomo-pill-val" style="background:var(--p-long)">15 min</span>
+              </div>
+              <input id="sl" class="pomo-range" type="range" min="1" max="45" value="15" style="--thumb-col:var(--p-long)">
+            </div>
+
+            <div class="pomo-slider-group">
+              <div class="pomo-slider-head">
+                <span>Rounds</span>
+                <span id="valR" class="pomo-pill-val" style="background:var(--p-muted)">4</span>
+              </div>
+              <input id="sr" class="pomo-range" type="range" min="1" max="12" value="4" style="--thumb-col:var(--p-text)">
+            </div>
+
+            <div class="pomo-toggles">
+              <label class="pomo-toggle-row">
+                <span>Auto-start Work Timer</span>
+                <span class="pomo-switch"><input type="checkbox" id="autoWork"><span></span></span>
+              </label>
+              <label class="pomo-toggle-row">
+                <span>Auto-start Break Timer</span>
+                <span class="pomo-switch"><input type="checkbox" id="autoBreak"><span></span></span>
+              </label>
+              <label class="pomo-toggle-row">
+                <span>Tick Sounds</span>
+                <span class="pomo-switch"><input type="checkbox" id="tickb"><span></span></span>
+              </label>
+              <label class="pomo-toggle-row">
+                <span>Desktop Notifications</span>
+                <span class="pomo-switch"><input type="checkbox" id="notifyb"><span></span></span>
+              </label>
+            </div>
+
+            <button type="button" id="pomoDefaults" class="pomo-defaults-btn">Reset Defaults</button>
+          </div>
+
+          <!-- Drawer Tab 2: 8 Iconic Themes -->
+          <div class="pomo-dbody" data-dview="themes" hidden>
+            <div id="pomoThemeList" class="pomo-theme-list"></div>
+          </div>
         </div>
       </div>
 
+      <!-- Gach Current Task, Stats & Shortcuts Box -->
       <div class="box" style="margin-top:9px;">
-        <div class="row" style="margin-bottom:8px;">
-          <button data-preset="25,5,15">25/5</button>
-          <button data-preset="52,17,17">52/17</button>
-          <button data-preset="10,2,10">10 min</button>
-        </div>
-        <div class="row set" style="margin-bottom:8px;">
-          <label>Focus<input id="sf" type="number" min="1"></label>
-          <label>Break<input id="ss" type="number" min="1"></label>
-          <label>Long<input id="sl" type="number" min="1"></label>
-          <label>Round<input id="sr" type="number" min="1"></label>
-        </div>
-        <div class="row mut" style="justify-content:space-between;">
-          <label><input type="checkbox" id="auto">Auto shuru</label>
-          <label><input type="checkbox" id="tickb">Tick sound</label>
-          <span>Space: start/pause</span>
+        <div class="mut">Ekhon kon kaj</div>
+        <div class="big" id="current"></div>
+        <div class="mut" id="fstats"></div>
+        <div class="mut" style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); font-size:11.5px;">
+          Space: Play/Pause · ← Reset · → Skip
         </div>
       </div>
     </section>
@@ -933,8 +1521,8 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   function defaultState() {
     return {
       version: 2,
-      mode: 'normal', // normal | crunch | low
-      view: 'tree',   // tree | bagan
+      mode: 'normal',
+      view: 'tree',
       cur: 0,
       backup: 0,
       author: 'Emran',
@@ -1029,7 +1617,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   let drops = [], T = { br: [], cl: [], fr: [], rt: [], pests: [], fall: [], top: 360, total: 0, name: '', days: 0, stage: 'Beej' };
   let hits = [], branchHits = [], baganHits = [];
   let calm = 1, over = false, last = 0, nextFall = 2.2, view = { s: 1, x: 0, y: 0 }, pinned = false;
-  let mouseWind = 0, lastMx = 0;
+  let hoveredHit = null;
   const G = 500;
 
   function draw(logs, fresh) {
@@ -1073,7 +1661,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
         });
       }
 
-      // Subtle living base foliage
       for (let j = 0; j < 2; j++) {
         cl.push({ br: li, t: 0.96 - j * 0.14, i: -1, ph: i * 5 + j, colA: '#3f9a5a', colB: '#2a6c3e', n: 3 });
       }
@@ -1095,7 +1682,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
         fr.push({ br: li, t: 0.44 + 0.46 * ((j * 0.618) % 1), i: o.k, ph: j, id: o.l.id });
       });
 
-      // Non-punitive Poka ladybug if active Atka blocker exists on this Dal & tree is NOT Dormant
       if (!isDormant(p)) {
         const blk = p.blockers.find(b => !b.resolved && Math.min(b.b || 0, n - 1) === i);
         if (blk) pests.push({ br: li, t: 0.84, blk, ph: i * 2.1 });
@@ -1138,7 +1724,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     const span = 800 / count;
     const wStart = weekStart();
 
-    // Shared ground line & hatching
     g.fillStyle = 'rgba(125, 80, 45, 0.16)';
     g.fillRect(30, G, 840, 64);
     let hatch = '';
@@ -1157,22 +1742,18 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       const topY = G - h;
       const sway = still ? 0 : wind(cx) * 2.2;
 
-      // Ground cast shadow
       g.fillStyle = theme === 'dark' ? 'rgba(0,0,0,0.3)' : 'rgba(27,42,51,0.08)';
       g.beginPath(); g.ellipse(cx, G + 4, 54, 7, 0, 0, Math.PI * 2); g.fill();
 
-      // Mini roots
       for (let r = 0; r < Math.min(roots, 8); r++) {
         const sgn = r % 2 ? 1 : -1;
         path(`M${cx} ${G}Q${cx + sgn * 12} ${G + 18 + (r % 3) * 8} ${cx + sgn * (18 + r * 5)} ${G + 20 + (r % 3) * 10}`, 1.8, C.bark);
       }
 
-      // Trunk
       const tk = 6 + Math.min(total, 40) * 0.16;
       g.fillStyle = C.bark;
       g.fill(new Path2D(`M${cx - tk} ${G}Q${cx - tk * 0.4} ${G - 22} ${cx - tk * 0.35 + sway} ${topY}H${cx + tk * 0.35 + sway}Q${cx + tk * 0.4} ${G - 22} ${cx + tk} ${G}Z`));
 
-      // Mini branches & foliage canopy
       const bCount = Math.min(tr.limbs.length, 5);
       for (let b = 0; b < bCount; b++) {
         const ang = bCount === 1 ? -Math.PI / 2 : -Math.PI * (0.82 - 0.64 * b / (bCount - 1));
@@ -1186,7 +1767,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
         g.globalAlpha = 1;
       }
 
-      // Mini mangoes
       for (let m = 0; m < Math.min(proofs, 6); m++) {
         const mx = cx + sway + (m - 2.5) * 14;
         const my = topY - 12 + (m % 2) * 16;
@@ -1194,7 +1774,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
         g.beginPath(); g.arc(mx, my, 4.5, 0, Math.PI * 2); g.fill();
       }
 
-      // Labels
       const isSel = idx === S.cur;
       text(`${tr.icon} ${tr.name.slice(0, 15)}`, cx, G + 86, 'center', isSel ? 800 : 600, 14);
       text(`${total} logs · ${wkMin}m wk`, cx, G + 105, 'center', 400, 12);
@@ -1221,7 +1800,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
 
-    // 25px Architectural Drafting Grid
     g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath();
     for (let x = 0.5; x < W; x += 25) { g.moveTo(x, 0); g.lineTo(x, H); }
     for (let y = 0.5; y < H; y += 25) { g.moveTo(0, y); g.lineTo(W, y); }
@@ -1231,14 +1809,12 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     view = { s, x: (W - 900 * s) / 2, y: (H - 640 * s) / 2 };
     g.translate(view.x, view.y); g.scale(s, s); g.lineCap = 'round';
 
-    calm += ((over ? 0.15 : 1) - calm) * Math.min(1, dt * 3.0);
-    mouseWind *= Math.pow(0.18, dt);
+    calm += ((over ? 0.12 : 1) - calm) * Math.min(1, dt * 3.0);
     const gx = (t * 175) % 1800 - 400;
     const wind = x => still ? 0 : calm * (
       0.48 * Math.sin(t * 1.15 + x * 0.006) +
       0.22 * Math.sin(t * 2.35 + x * 0.017) +
-      0.55 * Math.exp(-(((x - gx) / 170) ** 2)) +
-      mouseWind
+      0.55 * Math.exp(-(((x - gx) / 170) ** 2))
     );
 
     if (S.view === 'bagan') {
@@ -1252,12 +1828,10 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     const bend = wind(450) * 3;
     const limbs = br.filter(b => b.limb);
 
-    // Soil hydration & hatching
     const wet = (p.focus || []).reduce((a, x) => a + (x.d === today() ? x.m : 0), 0);
     g.fillStyle = `rgba(125, 80, 45, ${0.13 + Math.min(wet / 460, 0.34)})`;
     g.fillRect(30, G, 840, 64);
 
-    // Soft ground cast shadow
     g.fillStyle = theme === 'dark' ? 'rgba(0,0,0,0.34)' : 'rgba(27,42,51,0.09)';
     g.beginPath(); g.ellipse(450 + bend * 2, G + 4, 155, 11, 0, 0, Math.PI * 2); g.fill();
 
@@ -1268,14 +1842,12 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
 
     hits = []; branchHits = [];
 
-    // Roots (Shikor)
     for (const r of rt) {
       path(`M450 ${G}Q${450 + (r.x < 450 ? -28 : 28)} ${r.y} ${r.x} ${r.y}`, 2.5, C.bark);
       g.fillStyle = C.bark; g.beginPath(); g.arc(r.x, r.y, 5, 0, 7); g.fill();
       hits.push({ x: r.x, y: r.y, r: 11, i: r.i });
     }
 
-    // Tapered Trunk + Bark Grain
     const tk = Math.sqrt(limbs.reduce((a, b) => a + b.w * b.w, 0)) + 3;
     g.fillStyle = C.bark;
     g.fill(new Path2D(`M${450 - tk * 1.4} ${G}Q${450 - tk * 0.5} ${G - 30} ${450 - tk * 0.45 + bend} ${top}H${450 + tk * 0.45 + bend}Q${450 + tk * 0.5} ${G - 30} ${450 + tk * 1.4} ${G}Z`));
@@ -1283,7 +1855,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       path(`M${450 + k * tk * 0.55} ${G - 5}Q${450 + k * tk * 0.15} ${(G + top) / 2} ${450 + k * tk * 0.2 + bend} ${top + 12}`, 1.2, 'rgba(0,0,0,0.2)');
     }
 
-    // Branches & Twigs
     for (const b of br) {
       let base, pa = 0;
       if (b.p < 0) base = { x: 450 + bend, y: top + b.off };
@@ -1306,11 +1877,9 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       g.fill(new Path2D(`M${b.x0 + nx * h} ${b.y0 + ny * h}Q${b.cx + nx * h * 0.65} ${b.cy + ny * h * 0.65} ${b.x1 + nx * e} ${b.y1 + ny * e}L${b.x1 - nx * e} ${b.y1 - ny * e}Q${b.cx - nx * h * 0.65} ${b.cy - ny * h * 0.65} ${b.x0 - nx * h} ${b.y0 - ny * h}Z`));
     }
 
-    // Canopy depth wash
     g.fillStyle = theme === 'dark' ? 'rgba(63,154,90,0.14)' : 'rgba(47,125,70,0.10)';
     for (const c of cl) { const q = pt(br[c.br], c.t); g.beginPath(); g.arc(q.x, q.y, 22, 0, 7); g.fill(); }
 
-    // Two-Shade Leaves
     const now = performance.now();
     for (const c of cl) {
       const b = br[c.br], q = pt(b, c.t);
@@ -1325,7 +1894,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       if (c.i >= 0) hits.push({ x: q.x, y: q.y, r: 17, i: c.i });
     }
 
-    // Mangoes (Aam)
     for (const f of fr) {
       const q = pt(br[f.br], f.t);
       const u = born[f.id] ? Math.min(1, (now - born[f.id]) / 1100) : 1;
@@ -1340,7 +1908,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       hits.push({ x: q.x, y: q.y + 26, r: 15, i: f.i });
     }
 
-    // Non-Punitive Ladybug Pest (Active Atka)
     for (const ps of pests) {
       const q = pt(br[ps.br], ps.t);
       const bx = q.x + Math.sin(t * 1.8 + ps.ph) * 7, by = q.y - 10 + Math.cos(t * 2.2 + ps.ph) * 4;
@@ -1352,7 +1919,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       hits.push({ x: bx, y: by, r: 12, blk: ps.blk });
     }
 
-    // Open Task Buds (Kuri) & Apical Agar Kuri
     p.tasks.filter(k => !k.done && !k.later).slice(0, 28).forEach((k, i) => {
       const li = limbs[Math.min(k.b || 0, limbs.length - 1)]; if (!li) return;
       const q = pt(li, 0.34 + 0.6 * ((i * 0.618) % 1));
@@ -1372,7 +1938,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       hits.push({ x, y: y - 7, r: 12, nextText });
     }
 
-    // Branch Callouts (Clickable)
     for (const b of limbs) {
       const isSel = b.limbIdx === activeDal;
       path(`M${b.x1} ${b.y1}L${b.lx} ${b.ly}h${b.side * 66}`, isSel ? 1.8 : 0.9, isSel ? C.pri : C.ink);
@@ -1384,7 +1949,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       text('💤 Dormant (CT Crunch Mode)', 450, 32, 'center', 700, 14);
     }
 
-    // Ambient Falling Leaves (visual only, NEVER deletes data)
     nextFall -= dt;
     if (!still && nextFall < 0 && cl.length && T.fall.length < 16) {
       const pool = cl.filter(c => c.i >= 0);
@@ -1405,11 +1969,9 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       if (f.i >= 0) hits.push({ x: f.x, y: Math.min(f.y, G - 2), r: 16, i: f.i, caught: true });
     }
 
-    // Left Architectural Dimension Line
     path(`M60 ${G}V${top}M50 ${top}H70M50 ${G}H70M55 ${top + 12}L60 ${top}L65 ${top + 12}M55 ${G - 12}L60 ${G}L65 ${G - 12}`, 1, C.ink);
     g.save(); g.translate(45, (G + top) / 2); g.rotate(-Math.PI / 2); text(T.days + ' din', 0, 0, 'center', 600); g.restore();
 
-    // Bottom-Right Architectural Title Block
     g.fillStyle = C.paper; g.fillRect(580, 566, 300, 66);
     path('M580 566H880V632H580ZM580 588H880M580 610H880M740 588V632', 1.2, C.ink);
     text(T.name, 590, 582, 'left', 800);
@@ -1418,10 +1980,20 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     text('1 thoka = 1 kaj', 590, 626);
     text('Rev ' + T.total, 750, 626, 'left', 600);
 
-    // Watering Raindrops
     g.fillStyle = '#4aa3e8';
     for (const o of drops) { o.v += 520 * dt; o.y += o.v * dt; g.beginPath(); g.ellipse(o.x, o.y, 2.5, 5, 0, 0, 7); g.fill(); }
     drops = drops.filter(o => o.y < G);
+
+    if (hoveredHit && S.view === 'tree') {
+      g.save();
+      g.strokeStyle = C.pri;
+      g.lineWidth = 2;
+      g.setLineDash([4, 3]);
+      g.beginPath();
+      g.arc(hoveredHit.x, hoveredHit.y, hoveredHit.r + 3, 0, Math.PI * 2);
+      g.stroke();
+      g.restore();
+    }
 
     if (!still) requestAnimationFrame(frame);
   }
@@ -1450,20 +2022,19 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       : 'Pata, aam, shikor, kuri ba poka te click korle note dekhbi. Tree-er upor mouse rakhle batash kombe.';
   };
 
-  cv.onmouseleave = () => { over = false; };
+  cv.onmouseleave = () => { over = false; hoveredHit = null; };
   cv.onmousemove = e => {
+    over = true;
     const v = toVirtual(e);
     if (S.view === 'bagan') {
+      hoveredHit = null;
       const bh = baganHits.find(b => v.x >= b.x && v.x <= b.x + b.w && v.y >= b.y && v.y <= b.y + b.h);
       cv.style.cursor = bh ? 'pointer' : '';
       return;
     }
-    const inCanopy = v.x > 160 && v.x < 740 && v.y > 40 && v.y < 490;
-    over = inCanopy;
-    if (!inCanopy) { const dx = Math.abs(e.clientX - lastMx); if (dx > 3) mouseWind = Math.min(1.4, mouseWind + dx * 0.012); }
-    lastMx = e.clientX;
     const bh = branchHits.find(b => v.x >= b.x && v.x <= b.x + b.w && v.y >= b.y && v.y <= b.y + b.h);
     const h = hits.find(o => Math.hypot(o.x - v.x, o.y - v.y) < o.r);
+    hoveredHit = h || null;
     cv.style.cursor = (bh || h) ? 'pointer' : '';
     if (h && !pinned) showHit(h);
   };
@@ -1485,14 +2056,43 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   };
 
   /* ------------------------------------------------------------------------
-     5. POMOTROID TIMER ENGINE & 5-MIN ANTI-PROCRASTINATION GUARDRAIL
+     5. POMOTROID TIMER ENGINE, 8 THEMES, 60FPS DIAL & WEB AUDIO SOUND ENGINE
      ------------------------------------------------------------------------ */
-  const COL = { f: 'var(--pri)', s: 'var(--mango)', l: 'var(--sky)' };
-  const LAB = { f: 'Focus', s: 'Chhoto break', l: 'Boro break' };
-  let tm = { f: 25, s: 5, l: 15, r: 4, auto: true, tick: false, mute: false, mode: 'f', round: 1, left: 1500, end: 0, task: 0, treeIdx: 0 };
-  let lastSec = 0;
+  const POMO_CIRC = 2 * Math.PI * 96; // 603.185789
+  const POMO_LABELS = { f: 'FOCUS', s: 'SHORT BREAK', l: 'LONG BREAK' };
+  const POMO_THEMES = [
+    { id: 'pomotroid', name: 'Pomotroid', dots: ['#2F384B', '#FF4E4D', '#05EC8C', '#0BBCDA'] },
+    { id: 'graphite', name: 'Graphite', dots: ['#232323', '#FF5555', '#50FA7B', '#8BE9FD'] },
+    { id: 'nord', name: 'Nord', dots: ['#2E3440', '#BF616A', '#A3BE8C', '#88C0D0'] },
+    { id: 'dracula', name: 'Dracula', dots: ['#282A36', '#FF79C6', '#50FA7B', '#8BE9FD'] },
+    { id: 'monokai', name: 'Monokai', dots: ['#272822', '#F92672', '#A6E22E', '#66D9EF'] },
+    { id: 'solarized', name: 'Solarized Dark', dots: ['#002B36', '#DC322F', '#859900', '#268BD2'] },
+    { id: 'citylights', name: 'City Lights', dots: ['#1D252C', '#D95468', '#8BD49C', '#70E1E8'] },
+    { id: 'gach', name: 'Gach Botanical', dots: ['#fbfdfc', '#1f6f45', '#ee8c1d', '#2d82c9'] }
+  ];
 
-  try { Object.assign(tm, JSON.parse(localStorage.getItem(TKEY) || '{}')); } catch (e) {}
+  const SVG_PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px" aria-hidden="true"><path d="M6.5 4.8v14.4a1 1 0 0 0 1.54.84l11.2-7.2a1 1 0 0 0 0-1.68l-11.2-7.2A1 1 0 0 0 6.5 4.8z"/></svg>';
+  const SVG_PAUSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4.5" height="15" rx="1.4"/><rect x="13.5" y="4.5" width="4.5" height="15" rx="1.4"/></svg>';
+  const SVG_VOL_ON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  const SVG_VOL_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
+  let tm = {
+    f: 25, s: 5, l: 15, r: 4,
+    autoWork: true, autoBreak: true, tick: false, notify: true, mute: false,
+    theme: 'pomotroid',
+    mode: 'f', round: 1, left: 1500, end: 0, task: 0, treeIdx: 0
+  };
+  let lastSec = -1, pomoRaf = 0;
+
+  try {
+    const savedTm = JSON.parse(localStorage.getItem(TKEY) || '{}');
+    if (typeof savedTm.auto === 'boolean') {
+      if (typeof savedTm.autoWork !== 'boolean') savedTm.autoWork = savedTm.auto;
+      if (typeof savedTm.autoBreak !== 'boolean') savedTm.autoBreak = savedTm.auto;
+    }
+    Object.assign(tm, savedTm);
+  } catch (e) {}
+
   const dur = m => (m === 'f' ? tm.f : m === 's' ? tm.s : tm.l) * 60;
   if (tm.end && tm.end < Date.now() - 6e4) { tm.end = 0; tm.left = dur(tm.mode); }
   const tsave = () => { try { localStorage.setItem(TKEY, JSON.stringify(tm)); } catch (e) {} };
@@ -1515,44 +2115,166 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   $('guardStart').onclick = () => { $('guardrail').hidden = true; if (!tm.end) toggle(); };
   $('guardDismiss').onclick = () => { guardDismissed = true; $('guardrail').hidden = true; };
 
+  // Synthesized Web Audio API Sound Engine
   let actx;
+  function getAudio() {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+
   function beep(f, len, vol) {
     if (tm.mute) return;
     try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === 'suspended') actx.resume();
-      const o = actx.createOscillator(), v = actx.createGain(), n = actx.currentTime;
+      const ctx = getAudio(), o = ctx.createOscillator(), v = ctx.createGain(), n = ctx.currentTime;
       o.frequency.value = f; v.gain.setValueAtTime(vol, n); v.gain.exponentialRampToValueAtTime(0.001, n + len);
-      o.connect(v).connect(actx.destination); o.start(); o.stop(n + len);
+      o.connect(v).connect(ctx.destination); o.start(n); o.stop(n + len);
+    } catch (e) {}
+  }
+
+  function playStart() {
+    if (tm.mute) return;
+    try {
+      const ctx = getAudio(), o = ctx.createOscillator(), v = ctx.createGain(), n = ctx.currentTime;
+      o.type = 'sine';
+      o.frequency.setValueAtTime(420, n);
+      o.frequency.exponentialRampToValueAtTime(640, n + 0.065);
+      v.gain.setValueAtTime(0.11, n);
+      v.gain.exponentialRampToValueAtTime(0.001, n + 0.08);
+      o.connect(v).connect(ctx.destination); o.start(n); o.stop(n + 0.085);
+    } catch (e) {}
+  }
+
+  function playFocusDone() {
+    if (tm.mute) return;
+    try {
+      const ctx = getAudio(), n = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const o = ctx.createOscillator(), v = ctx.createGain(), st = n + idx * 0.12;
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, st);
+        v.gain.setValueAtTime(0.001, st);
+        v.gain.linearRampToValueAtTime(0.15, st + 0.02);
+        v.gain.exponentialRampToValueAtTime(0.0008, st + 0.85);
+        o.connect(v).connect(ctx.destination); o.start(st); o.stop(st + 0.9);
+      });
+    } catch (e) {}
+  }
+
+  function playBreakDone() {
+    if (tm.mute) return;
+    try {
+      const ctx = getAudio(), n = ctx.currentTime;
+      [587.33, 880].forEach((freq, idx) => {
+        const o = ctx.createOscillator(), v = ctx.createGain(), st = n + idx * 0.14;
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq, st);
+        v.gain.setValueAtTime(0.001, st);
+        v.gain.linearRampToValueAtTime(0.16, st + 0.015);
+        v.gain.exponentialRampToValueAtTime(0.0008, st + 0.55);
+        o.connect(v).connect(ctx.destination); o.start(st); o.stop(st + 0.6);
+      });
+    } catch (e) {}
+  }
+
+  function playTick() {
+    if (tm.mute) return;
+    try {
+      const ctx = getAudio(), o = ctx.createOscillator(), f = ctx.createBiquadFilter(), v = ctx.createGain(), n = ctx.currentTime;
+      o.type = 'square';
+      o.frequency.setValueAtTime(1200, n);
+      f.type = 'bandpass'; f.frequency.setValueAtTime(1600, n); f.Q.value = 3;
+      v.gain.setValueAtTime(0.035, n);
+      v.gain.exponentialRampToValueAtTime(0.0008, n + 0.025);
+      o.connect(f).connect(v).connect(ctx.destination); o.start(n); o.stop(n + 0.03);
     } catch (e) {}
   }
 
   const secs = () => tm.end ? Math.max(0, Math.ceil((tm.end - Date.now()) / 1000)) : tm.left;
 
+  function applyPomoTheme(id) {
+    tm.theme = POMO_THEMES.some(x => x.id === id) ? id : 'pomotroid';
+    $('pomoCard').setAttribute('data-pomo-theme', tm.theme);
+    renderPomoThemes();
+    tsave();
+  }
+
+  function renderPomoThemes() {
+    $('pomoThemeList').innerHTML = POMO_THEMES.map(th => {
+      const active = th.id === tm.theme;
+      return `
+        <button type="button" class="pomo-theme-item" data-ptheme="${th.id}" aria-pressed="${active}">
+          <span>${esc(th.name)}</span>
+          <span class="pomo-dots">
+            ${th.dots.map(c => `<span class="pomo-dot" style="background:${c}"></span>`).join('')}
+            ${active ? '<span class="pomo-check">✓</span>' : ''}
+          </span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  $('pomoThemeList').onclick = e => {
+    const btn = e.target.closest('[data-ptheme]');
+    if (btn) applyPomoTheme(btn.dataset.ptheme);
+  };
+
+  function paintArc() {
+    const totalMs = Math.max(1000, dur(tm.mode) * 1000);
+    const remMs = tm.end ? Math.max(0, tm.end - Date.now()) : tm.left * 1000;
+    const ratio = Math.min(1, Math.max(0, remMs / totalMs));
+    $('arc').style.strokeDashoffset = (POMO_CIRC * (1 - ratio)).toFixed(2);
+  }
+
   function paint() {
     const left = secs();
     const tStr = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    $('pomoCard').setAttribute('data-pomo-phase', tm.mode);
     $('clock').textContent = tStr;
-    $('phase').textContent = `${LAB[tm.mode]} ${tm.round}/${tm.r}`;
-    $('arc').style.stroke = COL[tm.mode];
-    $('arc').style.strokeDashoffset = 578.05 * (1 - Math.min(1, left / dur(tm.mode)));
-    $('play').textContent = tm.end ? '⏸ Pause' : '▶ Start';
-    $('mute').textContent = tm.mute ? '🔇' : '🔊';
-    document.title = tm.end ? `${tStr} · ${LAB[tm.mode]}` : 'Gach · Bagan OS';
+    $('phase').textContent = POMO_LABELS[tm.mode];
+    $('pomoRound').textContent = `${tm.round}/${tm.r}`;
+    $('play').innerHTML = tm.end ? SVG_PAUSE : SVG_PLAY;
+    $('mute').innerHTML = tm.mute ? SVG_VOL_OFF : SVG_VOL_ON;
+    $('focusTabBtn').textContent = tm.end ? `Focus · ${tStr}` : 'Focus';
+    document.title = tm.end ? `${tStr} · ${POMO_LABELS[tm.mode]} — Gach` : 'Gach · Bagan OS';
+    paintArc();
+  }
+
+  function pomoLoop() {
+    if (tm.end) {
+      paintArc();
+      pomoRaf = requestAnimationFrame(pomoLoop);
+    } else {
+      pomoRaf = 0;
+    }
+  }
+
+  function startPomoRaf() {
+    if (!pomoRaf && tm.end) pomoRaf = requestAnimationFrame(pomoLoop);
   }
 
   function toggle() {
-    if (tm.end) { tm.left = secs(); tm.end = 0; }
-    else {
+    if (tm.end) {
+      tm.left = secs();
+      tm.end = 0;
+      playStart();
+    } else {
       tm.end = Date.now() + tm.left * 1000;
       $('guardrail').hidden = true;
-      beep(520, 0.12, 0.14);
-      try { if (Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+      playStart();
+      if (tm.notify) {
+        try { if (Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+      }
+      startPomoRaf();
     }
     tsave(); paint();
   }
 
-  function treset() { tm.end = 0; tm.left = dur(tm.mode); tsave(); paint(); }
+  function treset() {
+    tm.end = 0;
+    tm.left = dur(tm.mode);
+    tsave(); paint();
+  }
 
   function water() {
     const tr = S.trees[tm.treeIdx] || P();
@@ -1569,21 +2291,95 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     if (wasF) tm.mode = tm.round >= tm.r ? 'l' : 's';
     else { tm.round = tm.mode === 'l' ? 1 : tm.round + 1; tm.mode = 'f'; }
     tm.left = dur(tm.mode);
-    tm.end = done && tm.auto ? Date.now() + tm.left * 1000 : 0;
+    const shouldAuto = done && (tm.mode === 'f' ? tm.autoWork : tm.autoBreak);
+    tm.end = shouldAuto ? Date.now() + tm.left * 1000 : 0;
     if (done) {
-      beep(660, 0.5, 0.22); setTimeout(() => beep(880, 0.7, 0.22), 220);
-      try { if (Notification.permission === 'granted') new Notification(wasF ? 'Focus shesh, break ne.' : 'Break shesh, kaaje fir.'); } catch (e) {}
+      if (wasF) playFocusDone(); else playBreakDone();
+      if (tm.notify) {
+        try { if (Notification.permission === 'granted') new Notification(wasF ? 'Focus shesh, break ne.' : 'Break shesh, kaaje fir.'); } catch (e) {}
+      }
     }
     tsave(); paint();
+    if (tm.end) startPomoRaf();
   }
 
   function onTick() {
     if (!tm.end) return;
     const left = secs();
     if (!left) return nextPhase(true);
-    if (left !== lastSec) { lastSec = left; if (tm.tick && tm.mode === 'f') beep(1400, 0.03, 0.035); paint(); }
+    if (left !== lastSec) {
+      lastSec = left;
+      if (tm.tick && tm.mode === 'f') playTick();
+      paint();
+    }
   }
   try { new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),250)']))).onmessage = onTick; } catch (e) { setInterval(onTick, 250); }
+
+  // Pomotroid Drawer Toggle & Sub-tabs
+  $('pomoMenuBtn').onclick = () => {
+    const open = $('pomoCard').classList.toggle('drawer-open');
+    $('pomoMenuBtn').setAttribute('aria-expanded', open);
+    $('pomoDrawer').setAttribute('aria-hidden', !open);
+  };
+
+  document.querySelectorAll('[data-dtab]').forEach(b => {
+    b.onclick = () => {
+      const target = b.dataset.dtab;
+      document.querySelectorAll('[data-dtab]').forEach(x => x.setAttribute('aria-pressed', x === b));
+      document.querySelectorAll('[data-dview]').forEach(v => v.hidden = v.dataset.dview !== target);
+    };
+  });
+
+  // Pomotroid Sliders, Toggles & Presets
+  const FIELDS = [['sf','f','valF',' min'], ['ss','s','valS',' min'], ['sl','l','valL',' min'], ['sr','r','valR','']];
+  function fill() {
+    FIELDS.forEach(([id, k, vid, suf]) => {
+      $(id).value = tm[k];
+      $(vid).textContent = tm[k] + suf;
+    });
+    $('autoWork').checked = !!tm.autoWork;
+    $('autoBreak').checked = !!tm.autoBreak;
+    $('tickb').checked = !!tm.tick;
+    $('notifyb').checked = !!tm.notify;
+  }
+
+  FIELDS.forEach(([id, k, vid, suf]) => {
+    $(id).oninput = e => {
+      tm[k] = Math.max(1, +e.target.value | 0);
+      $(vid).textContent = tm[k] + suf;
+      if (!tm.end && tm.mode === k) tm.left = dur(tm.mode);
+      tsave(); paint();
+    };
+  });
+
+  document.querySelectorAll('[data-preset]').forEach(b => {
+    b.onclick = () => {
+      [tm.f, tm.s, tm.l] = b.dataset.preset.split(',').map(Number);
+      tm.mode = 'f'; tm.round = 1;
+      fill(); treset();
+    };
+  });
+
+  $('autoWork').onchange = e => { tm.autoWork = e.target.checked; tsave(); };
+  $('autoBreak').onchange = e => { tm.autoBreak = e.target.checked; tsave(); };
+  $('tickb').onchange = e => { tm.tick = e.target.checked; tsave(); };
+  $('notifyb').onchange = e => {
+    tm.notify = e.target.checked;
+    if (tm.notify) { try { if (Notification.permission === 'default') Notification.requestPermission(); } catch (err) {} }
+    tsave();
+  };
+
+  $('pomoDefaults').onclick = () => {
+    tm.f = 25; tm.s = 5; tm.l = 15; tm.r = 4;
+    tm.autoWork = true; tm.autoBreak = true; tm.tick = false; tm.notify = true;
+    tm.mode = 'f'; tm.round = 1;
+    fill(); treset();
+  };
+
+  $('play').onclick = toggle;
+  $('treset').onclick = treset;
+  $('skip').onclick = () => nextPhase(false);
+  $('mute').onclick = () => { tm.mute = !tm.mute; tsave(); paint(); };
 
   /* ------------------------------------------------------------------------
      6. UNIVERSAL 10-SECOND QUICK CAPTURE & RUET TEMPLATES
@@ -1647,7 +2443,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     $('info').textContent = '🌰 Saved straight to Beej Vault!';
   };
 
-  // 1-Tap RUET Quick Templates
   document.querySelectorAll('[data-tpl]').forEach(btn => {
     btn.onclick = () => {
       recordActivity();
@@ -1687,7 +2482,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       $('nextStepInput').value = p.step || topTask(p)?.text || '';
     }
 
-    // Active Atka Blockers across non-dormant trees
     const allBlks = [];
     S.trees.forEach((tr, ti) => {
       if (isDormant(tr)) return;
@@ -1701,7 +2495,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       </li>
     `).join('');
 
-    // Auto-Surfacing Deadline Radar (<= 3 days or Overdue)
     const radar = [];
     S.trees.forEach((tr, ti) => {
       tr.tasks.filter(t => !t.done && !t.later && t.due).forEach(t => {
@@ -1723,7 +2516,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       `;
     }).join('');
 
-    // Rule of 3+1 Cross-Tree Today List
     const aajItems = [];
     S.trees.forEach((tr, ti) => {
       if (isDormant(tr)) return;
@@ -1755,14 +2547,16 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     const p = P();
     const curTr = S.trees[tm.treeIdx] || p;
     const curTask = curTr.tasks.find(t => t.id === tm.task && !t.done) || topTask(p);
+    $('pomoTreeBadge').textContent = curTr.icon;
+    $('pomoTreeBadge').title = `Active Tree: ${curTr.name}`;
     $('current').textContent = (p.step || '').trim() || (curTask ? curTask.text : 'Aaj ba Kaaj tab e ekta kaj select kor');
 
     const allFocus = S.trees.flatMap(t => t.focus || []);
     const day = allFocus.filter(x => x.d === today());
     const week = allFocus.filter(x => x.d >= weekStart()).reduce((a, x) => a + x.m, 0);
     $('fstats').textContent = `Aaj ${day.length} round (${day.reduce((a, x) => a + x.m, 0)} min) · Ei hofta ${Math.floor(week / 60)}h ${week % 60}m`;
-    $('rings').innerHTML = day.slice(-9).map((_, i) =>
-      `<circle cx="100" cy="100" r="${81 - i * 7}" fill="none" stroke="var(--bark)" stroke-width="2.5" opacity="0.34"/>`
+    $('rings').innerHTML = day.slice(-8).map((_, i) =>
+      `<circle cx="110" cy="110" r="${84 - i * 6.5}" fill="none" stroke="var(--p-muted)" stroke-width="1.5" opacity="0.2"/>`
     ).join('');
   }
 
@@ -1939,7 +2733,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     tr.logs.push(log); save(); render(log.id);
   };
 
-  // Shared Task Action Handler (Aaj, Radar, Kaaj)
   function handleTaskClick(e) {
     recordActivity();
     const el = e.target.closest('[data-a]'); if (!el) return;
@@ -1982,7 +2775,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     save(); render();
   };
 
-  // Beej Vault Events
   $('seedForm').onsubmit = e => {
     e.preventDefault(); recordActivity();
     const title = $('sTitle').value.trim(); if (!title) return;
@@ -2017,7 +2809,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     $('seedEditDlg').close();
   };
 
-  // Weekly Snapshot Modal
   let lastWeeklyMd = '';
   $('weeklyBtn').onclick = () => {
     const cutoff = addDays(-6);
@@ -2061,20 +2852,9 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     document.body.removeChild(ta);
   };
 
-  // Tabs, Filters, Timer Controls, Logs & Backups
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderKaaj(); });
   document.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { seedFilt = b.dataset.sf; document.querySelectorAll('[data-sf]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderBeej(); });
-
-  const FIELDS = [['sf','f'], ['ss','s'], ['sl','l'], ['sr','r']];
-  const fill = () => FIELDS.forEach(([id, k]) => $(id).value = tm[k]);
-  FIELDS.forEach(([id, k]) => $(id).onchange = e => { tm[k] = Math.max(1, +e.target.value | 0); if (!tm.end) tm.left = dur(tm.mode); fill(); tsave(); paint(); });
-  document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { [tm.f, tm.s, tm.l] = b.dataset.preset.split(',').map(Number); tm.mode = 'f'; tm.round = 1; fill(); treset(); });
-  $('auto').checked = tm.auto; $('tickb').checked = tm.tick;
-  $('auto').onchange = e => { tm.auto = e.target.checked; tsave(); };
-  $('tickb').onchange = e => { tm.tick = e.target.checked; tsave(); };
-  $('play').onclick = toggle; $('treset').onclick = treset; $('skip').onclick = () => nextPhase(false);
-  $('mute').onclick = () => { tm.mute = !tm.mute; tsave(); paint(); };
 
   $('types').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; type = b.dataset.t; for (const x of $('types').children) x.setAttribute('aria-pressed', x === b); };
   $('form').onsubmit = e => {
@@ -2169,7 +2949,9 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   // Bootstrap
   $('date').value = today();
   $('shuruClock').textContent = hhmm();
+  applyPomoTheme(tm.theme);
   fill(); paint(); hint(); render();
+  if (tm.end) startPomoRaf();
   if (!still) requestAnimationFrame(frame);
   addEventListener('resize', () => still && requestAnimationFrame(frame));
 })();
