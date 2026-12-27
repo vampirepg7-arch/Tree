@@ -35,26 +35,12 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #07131f;
-  --paper: #0d2740;
-  --card: #11263c;
-  --card-soft: #0b1c2e;
-  --ink: #e6f0fa;
-  --mut: #9db3c8;
-  --grid: #173653;
-  --line: #2b4a68;
-  --pri: #2b8657;
-  --pri-soft: rgba(43, 134, 87, 0.22);
-  --bark: #bd8c61;
-  --leaf: #3f9a5a;
-  --new: #e07a47;
-  --new-soft: rgba(224, 122, 71, 0.2);
-  --mango: #f5b342;
-  --mango-soft: rgba(245, 179, 66, 0.18);
-  --sky: #4aa3e8;
-  --danger: #f06a5c;
-  --danger-soft: rgba(240, 106, 92, 0.18);
-  --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --bg: #000000; --paper: #000000; --card: #0e0e0e; --card-soft: #080808;
+  --ink: #ededed; --mut: #9a9a9a; --grid: #141414; --line: #262626;
+  --pri: #2f9e5f; --pri-soft: rgba(47, 158, 95, 0.16); --bark: #b3835a; --leaf: #43a35f;
+  --new: #e07a47; --new-soft: rgba(224, 122, 71, 0.18); --mango: #f5b342; --mango-soft: rgba(245, 179, 66, 0.16);
+  --sky: #5aa9e6; --danger: #f06a5c; --danger-soft: rgba(240, 106, 92, 0.16);
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
   color-scheme: dark;
 }
 
@@ -1021,6 +1007,103 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   }
   aside { overflow: visible; }
 }
+.tabs{position:relative;margin-bottom:6px}
+#tabPill{position:absolute;left:0;bottom:-6px;height:3px;border-radius:3px;background:var(--pri);transition:transform .42s cubic-bezier(.25,1.25,.4,1),width .3s}
+section[data-view]:not([hidden]){animation:viewIn .36s cubic-bezier(.2,.8,.2,1)}
+#pomoCard{transition:background-color .6s ease}
+#pomoCard[data-pomo-theme="pomofocus"]{--p-bg:#4f6877;--p-surface:#5d7483;--p-accent:#fff;--p-track:rgba(255,255,255,.22);--p-text:#fff;--p-muted:rgba(255,255,255,.75);--p-border:rgba(255,255,255,.16);--p-focus:#fff;--p-short:#fff;--p-long:#fff;background:var(--p-bg);color:#fff}
+#pomoCard[data-pomo-theme="pomofocus"][data-pomo-phase="s"]{--p-bg:#297478;--p-surface:#3b8084}
+#pomoCard[data-pomo-theme="pomofocus"][data-pomo-phase="l"]{--p-bg:#2f6a96;--p-surface:#437aa2}
+.pf-modes{display:flex;gap:3px;margin:0 auto}
+.pf-modes button{border:0;background:transparent;color:inherit;font-size:12px;padding:4px 7px;border-radius:5px;transition:background .25s}
+.pf-modes button[aria-pressed="true"]{background:rgba(0,0,0,.2);font-weight:700}
+#pomoCard .pomo-play{width:180px;height:50px;border-radius:8px;border:0;background:#fff;color:var(--p-bg);font-weight:800;font-size:19px;letter-spacing:2px;box-shadow:0 6px 0 rgba(0,0,0,.2);transition:transform .08s,box-shadow .08s,color .6s}
+#pomoCard .pomo-play.on,#pomoCard .pomo-play:active{transform:translateY(6px);box-shadow:none}
+.pf-head{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--line);padding:4px 2px 8px;margin-top:10px}
+.pf-menu{margin:4px 0 0 auto;width:230px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px;transform-origin:top right;animation:pop .18s ease-out}
+.pf-menu button{display:block;width:100%;text-align:left;border:0;background:none}
+#pfList{list-style:none;margin:8px 0;padding:0}
+#pfList li{display:flex;align-items:center;gap:10px;background:#fff;color:#444;border:0;border-left:6px solid transparent;border-radius:8px;padding:12px 10px;margin-bottom:7px;cursor:pointer;transition:transform .2s,border-color .25s,box-shadow .2s,opacity .3s}
+#pfList li:hover{transform:translateY(-2px);box-shadow:0 8px 16px #0004}
+#pfList li.cur{border-left-color:#222}
+#pfList li.in{animation:cardIn .45s cubic-bezier(.25,1.25,.4,1)}
+#pfList li>span{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+#pfList small{display:block;font-weight:400;opacity:.6}
+#pfList li>b{white-space:nowrap;color:#999;font-size:16px}#pfList li>b small{display:inline;margin-left:2px}
+#pfList [data-p=check]{flex:none;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#dcdcdc;color:#fff;transition:background .25s,transform .25s}
+#pfList [data-p=check]:hover{transform:scale(1.18);background:#b5b5b5}
+#pfList li.done [data-p=check]{background:#2f9461;animation:tick .38s ease}
+#pfList li.done>span{text-decoration:line-through;opacity:.5}
+#pfList [data-p=edit]{border:1px solid #e3e3e3;background:#fff;color:#999;border-radius:5px;padding:2px 8px}
+.pf-add{width:100%;padding:15px;font-weight:700;border:2px dashed var(--line);border-radius:8px;background:transparent;color:var(--mut);transition:border-color .2s,color .2s,transform .15s}
+.pf-add:hover{border-color:var(--pri);color:var(--ink)}.pf-add:active{transform:scale(.98)}
+.slot-open>.pf-add{display:none}
+.pf-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;animation:cardIn .32s cubic-bezier(.25,1.25,.4,1)}
+.pf-card[hidden],.pf-menu[hidden]{display:none!important}
+.pf-card #tnew{border:0;background:transparent;padding:4px 0;font-size:17px;font-weight:700}
+.pf-step{align-items:center;margin:6px 0 10px}.pf-step input{width:72px;margin:0;font-weight:700}
+.pf-card textarea{width:100%;margin-top:8px}
+.pf-card-foot{display:flex;align-items:center;gap:8px;margin:10px -12px -12px;padding:10px 12px;border-top:1px solid var(--line)}
+.pf-foot{margin-top:10px;padding:12px;border-top:1px solid var(--line);text-align:center;color:var(--mut)}.pf-foot b{color:var(--ink);font-size:17px}
+@keyframes viewIn{from{opacity:0;transform:translateX(var(--dx,0px))}}
+@keyframes cardIn{from{opacity:0;transform:translateY(-12px) scale(.96)}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+@keyframes tick{50%{transform:scale(1.45) rotate(-14deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#styleBtn{font-size:11px;font-weight:800}#dimBtn[aria-pressed="false"]{opacity:.35}
+.pomo-dial{transition:width .45s cubic-bezier(.3,1.2,.4,1),height .45s cubic-bezier(.3,1.2,.4,1)}.pomo-dial svg{width:100%;height:100%}
+#pomoCard.digits .pomo-dial{width:100%;height:140px}#pomoCard.digits .pomo-dial svg{display:none}
+#pomoCard.digits .pomo-face b{font-size:92px;letter-spacing:1px}#pomoCard.digits .pomo-face span{display:none}
+#pfNow{text-align:center;padding:10px 6px 2px}#pfNow small{display:block;color:var(--mut)}#pfNow b{font-size:17px;font-weight:600}
+#current,.box:has(>#current)>.mut:first-child{display:none}
+.fly{position:fixed;z-index:999;width:19px;height:12px;border-radius:0 100%;background:#6fcf97;box-shadow:0 0 12px #6fcf97;pointer-events:none}
+body.dim,body.dim .app{background:#000}
+body.dim .app{grid-template-columns:minmax(0,500px);justify-content:center;animation:dimIn .7s ease}
+body.dim .sheet,body.dim aside>:not(section[data-view="focus"]){display:none!important}
+body.dim section[data-view="focus"]>:not(#pomoCard):not(#pfNow){display:none!important}
+body.dim section[data-view="focus"]{animation:none;margin-top:8vh}
+body.dim #pomoCard[data-pomo-theme][data-pomo-phase]{--p-bg:#1a1a1a;--p-surface:#1a1a1a;--p-accent:#fff;--p-text:#fff;--p-muted:#aaa;--p-track:#333;--p-border:#222;background:#1a1a1a;color:#fff}
+body.dim #pomoCard .pomo-play{color:#000}
+body.dim #pomoCard:not(.digits) .pomo-dial{width:300px;height:300px}body.dim #pomoCard:not(.digits) .pomo-face b{font-size:66px}
+body.dim #pomoCard.digits .pomo-dial{height:200px}body.dim #pomoCard.digits .pomo-face b{font-size:128px}
+body.dim #pfNow{color:#fff}body.dim #pfNow small{color:#888}
+@keyframes dimIn{from{opacity:.1;transform:scale(.97)}}
+.tabs{grid-template-columns:repeat(6,1fr)}
+dialog.rp{width:min(660px,94vw);max-width:94vw;max-height:90vh;padding:0;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+dialog.rp[open]{animation:cardIn .34s cubic-bezier(.25,1.2,.4,1)}dialog.rp::backdrop{background:rgba(4,12,20,.68)}
+.rp-wrap{padding:16px 22px 22px}.rp-x{float:right;border:0;background:none;font-size:18px}
+.rp-tabs{clear:both;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rp-tabs button{border:0;border-radius:0;padding:10px;transition:background .3s}.rp-tabs [aria-pressed="true"]{background:var(--pri);color:#fff;font-weight:700}
+#rpBody.in{animation:viewIn .36s ease}.rp h3{margin:18px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.rp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.rp-stat{padding:12px;border-radius:10px;text-align:right;background:rgba(224,122,122,.14)}
+.rp-stat span{float:left;font-size:22px}.rp-stat b{display:block;font-size:28px;color:#e07a7a}.rp-stat small{color:var(--mut)}
+.rp-ctl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:12px}.rp-ctl.end{justify-content:flex-end}
+.rp-seg{display:flex;align-items:center;gap:4px;padding:3px;border:1px solid var(--line);border-radius:9px}.rp-seg button{border:0;background:none;padding:4px 11px}.rp-seg [aria-pressed="true"]{background:var(--pri);color:#fff}.rp-seg b{min-width:110px;text-align:center}.rp button:disabled{opacity:.3}
+.rp-chart{display:flex;gap:8px;height:210px}.rp-y{display:flex;flex-direction:column;justify-content:space-between;width:36px;padding-bottom:18px;text-align:right;font-size:11px;color:var(--mut)}
+.rp-bars{flex:1;display:flex;gap:4px}.rp-col{flex:1;min-width:0;display:flex;flex-direction:column}.rp-col>div{flex:1;display:flex;align-items:flex-end;border-bottom:1px solid var(--line);border-left:1px dashed var(--line);padding:0 2px}
+.rp-col i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(#ef8f8f,#c95757);animation:grow .6s cubic-bezier(.3,1.2,.4,1)}.rp-col small{height:18px;font-size:10px;text-align:center;white-space:nowrap;color:var(--mut)}.rp-col.now small{font-weight:800;color:var(--ink)}
+.rp-table{width:100%;margin-top:14px;border-collapse:collapse}.rp-table th{font-size:11px;color:var(--mut)}.rp-table th,.rp-table td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}.rp-table th:last-child,.rp-table td:last-child{text-align:right}
+.rp-row{display:grid;grid-template-columns:100px 100px 1fr 40px 28px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);animation:viewIn .3s ease}.rp-row small{display:block;color:var(--mut)}.rp-row button{border:0;background:none}
+.rp-head{font-size:11px;color:var(--mut)}.rp-chip{font-size:11px;padding:2px 6px;border-radius:5px;background:rgba(127,127,127,.18);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rp-form{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 0;border-bottom:1px solid var(--line);animation:cardIn .26s ease}.rp-form label{font-size:12px;color:var(--mut)}.rp-form .wide{grid-column:span 2}.rp-form input,.rp-form select{width:100%}.rp-form-foot{grid-column:1/-1;display:flex;gap:8px}
+.rp-pages{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:14px}
+#pfList li,#tasks li{user-select:none;transition:transform .2s ease,box-shadow .2s}#pfList li.drag,#tasks li.drag{position:relative;z-index:5;transition:none;cursor:grabbing;box-shadow:0 14px 30px #0006}
+@keyframes grow{from{height:0}}
+:root[data-theme="dark"]{accent-color:var(--pri)}
+:root[data-theme="dark"] .sheet{border-color:#232323}
+:root[data-theme="dark"] dialog{border-color:#2a2a2a!important}
+:root[data-theme="dark"] dialog::backdrop{background:rgba(0,0,0,.8)}
+:root[data-theme="dark"] #pfList li{background:#0e0e0e;color:#ededed;border:1px solid #222;border-left:6px solid #222}
+:root[data-theme="dark"] #pfList li:hover{background:#151515;box-shadow:0 8px 18px #000}
+:root[data-theme="dark"] #pfList li.cur{border-left-color:#ededed}
+:root[data-theme="dark"] #pfList li>b{color:#8a8a8a}
+:root[data-theme="dark"] #pfList [data-p=check]{background:#262626;color:#8a8a8a}
+:root[data-theme="dark"] #pfList li.done [data-p=check]{background:#2f9e5f;color:#fff}
+:root[data-theme="dark"] #pfList [data-p=edit]{background:transparent;border-color:#262626;color:#999}
+:root[data-theme="dark"] #pomoCard[data-pomo-theme="pomofocus"]{--p-bg:#0b0b0b;--p-surface:#141414;--p-accent:#ededed;--p-track:#222;--p-border:#1f1f1f;--p-muted:#8f8f8f;--p-text:#ededed;--p-focus:#ededed;--p-short:#4cc2a0;--p-long:#5aa9e6;background:#0b0b0b;border:1px solid #1f1f1f}
+:root[data-theme="dark"] #pomoCard[data-pomo-theme="pomofocus"][data-pomo-phase="s"]{--p-bg:#0b0b0b;--p-surface:#141414;--p-accent:#4cc2a0}
+:root[data-theme="dark"] #pomoCard[data-pomo-theme="pomofocus"][data-pomo-phase="l"]{--p-bg:#0b0b0b;--p-surface:#141414;--p-accent:#5aa9e6}
+:root[data-theme="dark"] #pomoCard[data-pomo-theme="pomofocus"] .pomo-play{background:#e8e8e8;color:#000}
 </style>
 </head>
 <body>
@@ -1031,22 +1114,22 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       <div class="row">
         <select id="proj" aria-label="Active Tree"></select>
         <button id="ren" title="Rename Tree">✏️</button>
-        <button id="add" title="Add Tree (max 5)">+ Tree</button>
+        <button id="add" title="Add Tree (max 5)">+ Project</button>
         <div class="seg" role="group" aria-label="Canvas View">
-          <button id="vTree" aria-pressed="true">🌳 Tree</button>
-          <button id="vBagan" aria-pressed="false">🏞️ Bagan</button>
+          <button id="vTree" aria-pressed="true">🌳 Project</button>
+          <button id="vBagan" aria-pressed="false">🏞️ All projects</button>
         </div>
       </div>
       <div class="row">
         <div class="seg" role="group" aria-label="Operating Mode">
           <button class="mode-btn" data-mode="normal" aria-pressed="true" title="Normal Mode">🟢 Normal</button>
-          <button class="mode-btn" data-mode="crunch" aria-pressed="false" title="CT / Exam Crunch Mode">🔥 Crunch</button>
-          <button class="mode-btn" data-mode="low" aria-pressed="false" title="Low Energy Mode">🌧️ Low</button>
+          <button class="mode-btn" data-mode="crunch" aria-pressed="false" title="Exam mode (shudhu porashona)">🔥 Exam</button>
+          <button class="mode-btn" data-mode="low" aria-pressed="false" title="Low Energy Mode">🌧️ Low energy</button>
         </div>
         <button id="themeBtn" title="Toggle Paper / Blueprint Dark">🌙</button>
         <button id="replay" title="Animated growth replay">▶ Replay</button>
         <button id="weeklyBtn" title="Weekly Snapshot">📊</button>
-        <button id="lowBtn" title="Encouragement">Low lagtese</button>
+        <button id="lowBtn" title="Encouragement">Motivate me</button>
       </div>
     </div>
 
@@ -1063,7 +1146,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
           <div id="capTrees" class="cap-trees"></div>
           <input id="capInput" placeholder="Quick capture ( / ) — task, URL, or Idea:..." aria-label="Quick Capture">
           <button type="submit" class="go" title="Add Task or Research">Add</button>
-          <button type="button" id="capSeedBtn" title="Save straight to Beej Vault">🌰</button>
+          <button type="button" id="capSeedBtn" title="Save to Ideas">🌰</button>
         </div>
         <div class="cap-meta">
           <span id="capHint" class="cap-hint">Press / to capture · URL → 🔍 · Idea: → 🌰</span>
@@ -1078,7 +1161,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
 
     <!-- 5-MIN ANTI-PROCRASTINATION GUARDRAIL -->
     <div id="guardrail" class="banner warn" hidden>
-      <div><strong>5 min sesh</strong> — ekta choto step niye Shuru chap!</div>
+      <div><strong>5 min sesh</strong> — ekta choto step niye Start chap!</div>
       <div class="row">
         <button id="guardStart" class="go">▶ Start</button>
         <button id="guardDismiss">✕</button>
@@ -1093,11 +1176,11 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
 
     <!-- 5 CRISP SIDEBAR TABS -->
     <nav class="tabs" role="tablist">
-      <button data-tab="aaj" aria-pressed="true">Aaj</button>
+      <button data-tab="aaj" aria-pressed="true">Today</button>
       <button data-tab="focus" id="focusTabBtn" aria-pressed="false">Focus</button>
-      <button data-tab="kaaj" aria-pressed="false">Kaaj</button>
-      <button data-tab="beej" aria-pressed="false">Beej</button>
-      <button data-tab="log" aria-pressed="false">Log</button>
+      <button data-tab="kaaj" aria-pressed="false">Tasks</button>
+      <button data-tab="beej" aria-pressed="false">Ideas</button>
+      <button data-tab="log" aria-pressed="false">History</button><button type="button" id="rpOpen">📊 Report</button><i id="tabPill" aria-hidden="true"></i>
     </nav>
 
     <!-- ==================== TAB 1: AAJ (UNIFIED COCKPIT) ==================== -->
@@ -1106,20 +1189,20 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       <div class="box next-card">
         <div class="row" style="justify-content:space-between;">
           <span class="next-badge">#1 Next Step</span>
-          <span id="nextTreeLabel" class="badge">🎓 RUET · Sob kaj</span>
+          <span id="nextTreeLabel" class="badge">🎓 RUET · General</span>
         </div>
         <input id="nextStepInput" class="next-input" placeholder="Ekhon korar sobcheye choto step..." aria-label="Next Step">
         <div class="row">
-          <button id="btnShuru" class="btn-shuru" style="flex:1;">▶ <span id="shuruClock">00:00</span> Shuru</button>
-          <button id="btnKorsi" class="go">Korsi ✅</button>
-          <button id="btnAtka" class="btn-atka">🚧 Atka</button>
+          <button id="btnShuru" class="btn-shuru" style="flex:1;">▶ <span id="shuruClock">00:00</span> Start</button>
+          <button id="btnKorsi" class="go">Done ✅</button>
+          <button id="btnAtka" class="btn-atka">🚧 Stuck</button>
         </div>
 
         <!-- Inline Korsi Completion Prompt -->
         <div id="korsiBar" class="korsi-bar" hidden>
           <div class="row" style="justify-content:space-between;">
             <label class="mut" style="display:inline-flex;align-items:center;font-weight:600;color:var(--ink);">
-              <input type="checkbox" id="korsiProof"> 🥭 Proof (Aam) hisabe log korbo
+              <input type="checkbox" id="korsiProof"> 🥭 Result / proof hisebe rakhbo
             </label>
             <button type="button" id="korsiCancel" style="padding:2px 6px;">✕</button>
           </div>
@@ -1132,7 +1215,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
 
       <!-- Active Atka Blockers Strip -->
       <div id="atkaStrip" class="box" style="margin-top:9px;" hidden>
-        <div class="sec-title"><span>🐛 Active Atka Blockers</span></div>
+        <div class="sec-title"><span>🐛 Active blockers</span></div>
         <ul id="atkaList"></ul>
       </div>
 
@@ -1145,7 +1228,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       <!-- Rule of 3+1 Today List -->
       <div class="box" style="margin-top:9px;">
         <div class="sec-title">
-          <span>🎯 Aaj (Rule of 3+1)</span>
+          <span>🎯 Today (max 3 + fun)</span>
           <span id="aajWarn" class="mut"></span>
         </div>
         <ul id="aajList"></ul>
@@ -1160,7 +1243,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
           <button type="button" id="pomoMenuBtn" class="pomo-icon-btn" aria-label="Settings & Themes" aria-expanded="false">
             <span class="pomo-burger" aria-hidden="true"><span></span><span></span><span></span></span>
           </button>
-          <span class="pomo-title">POMOTROID</span>
+          <div class="pf-modes"><button type="button" data-m="f">Pomodoro</button><button type="button" data-m="s">Short Break</button><button type="button" data-m="l">Long Break</button></div>
           <span id="pomoTreeBadge" class="pomo-tree-badge" title="Active Tree">🎓</span>
         </div>
 
@@ -1188,6 +1271,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
             <button type="button" id="treset" class="pomo-reset-btn" title="Reset (Left arrow)">Reset</button>
           </div>
           <div class="pomo-foot-right">
+            <button type="button" id="styleBtn" class="pomo-icon-btn" title="Ring / Digits">123</button><button type="button" id="dimBtn" class="pomo-icon-btn" title="Chalu thakle dark" aria-pressed="true">🌙</button>
             <button type="button" id="skip" class="pomo-icon-btn" title="Skip Round (Right arrow)" aria-label="Skip Round">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M5 5.5v13a1 1 0 0 0 1.56.83l9.44-6.5a1 1 0 0 0 0-1.66l-9.44-6.5A1 1 0 0 0 5 5.5zM18 5a1 1 0 0 0-1 1v12a1 1 0 1 0 2 0V6a1 1 0 0 0-1-1z"/>
@@ -1273,7 +1357,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
         </div>
       </div>
 
-      <!-- Gach Current Task, Stats & Shortcuts Box -->
+      <div id="pfNow"></div>
       <div class="box" style="margin-top:9px;">
         <div class="mut">Ekhon kon kaj</div>
         <div class="big" id="current"></div>
@@ -1282,41 +1366,37 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
           Space: Play/Pause · ← Reset · → Skip
         </div>
       </div>
+      <div class="pf-head"><b>Tasks</b><button type="button" id="pfMenuBtn" aria-label="Task menu">⋮</button></div>
+      <div id="pfMenu" class="pf-menu" hidden><button type="button" data-cmd="done">Clear finished tasks</button><button type="button" data-cmd="act">Pomodoro count reset</button><button type="button" data-cmd="all">Clear all tasks</button></div>
+      <ul id="pfList"></ul>
+      <div class="pf-slot" id="pfSlot"><button type="button" class="pf-add" data-add>＋ Add Task</button><form id="taskForm" class="pf-card" hidden>
+<input id="tnew" required placeholder="Ki niye kaj korbi?" aria-label="Kajer naam">
+<div class="mut"><b>Est Pomodoros</b></div>
+<div class="row pf-step"><input id="test" type="number" min="1" max="50" value="1" aria-label="Est Pomodoros"><button type="button" data-step="1">▲</button><button type="button" data-step="-1">▼</button></div>
+<div class="row"><select id="tlimb" aria-label="Category" style="flex:1"></select><input id="tdue" type="date" aria-label="Deadline" style="flex:1;width:auto"></div>
+<textarea id="tnote" rows="2" placeholder="Note (optional)" aria-label="Note"></textarea>
+<div class="row"><label class="mut"><input type="checkbox" id="tfun"> ⭐ Fun</label><label class="mut"><input type="checkbox" id="tlater"> 🕒 Later</label></div>
+<div id="ruetTpls" class="tpl-chips" style="margin-top:7px" hidden><button type="button" data-tpl="ct">+ CT</button><button type="button" data-tpl="lab">+ Lab Report</button><button type="button" data-tpl="asgn">+ Assignment</button></div>
+<div class="pf-card-foot"><button type="button" id="tdel" hidden>Delete</button><span style="flex:1"></span><button type="button" id="tcancel">Cancel</button><button class="go">Save</button></div>
+</form></div>
+      <div class="pf-foot" id="pfFoot"></div>
     </section>
 
     <!-- ==================== TAB 3: KAAJ (ACTIVE TREE TASKS) ==================== -->
     <section data-view="kaaj" hidden>
       <div class="box">
-        <div class="sec-title"><span>Branches (Dal)</span></div>
+        <div class="sec-title"><span>Categories</span></div>
         <div id="dalPills" class="dal-pills"></div>
 
-        <form id="taskForm">
-          <input id="tnew" required placeholder="Notun kaj likhe Enter de" aria-label="Notun kaj">
-          <div class="row" style="margin-top:7px;">
-            <select id="tlimb" aria-label="Dal" style="flex:1"></select>
-            <input id="tdue" type="date" aria-label="Deadline" style="flex:1; width:auto;">
-          </div>
-          <div class="row" style="margin-top:7px; justify-content:space-between;">
-            <div class="row">
-              <label class="mut" style="display:inline-flex;align-items:center;"><input type="checkbox" id="tfun"> ⭐ Fun</label>
-              <label class="mut" style="display:inline-flex;align-items:center;"><input type="checkbox" id="tlater"> 🕒 Pore</label>
-            </div>
-            <button class="go">Jog koro</button>
-          </div>
-          <div id="ruetTpls" class="tpl-chips" style="margin-top:7px;" hidden>
-            <button type="button" data-tpl="ct">+ CT</button>
-            <button type="button" data-tpl="lab">+ Lab Report</button>
-            <button type="button" data-tpl="asgn">+ Assignment</button>
-          </div>
-        </form>
+        <div class="pf-slot" id="kaajSlot"><button type="button" class="pf-add" data-add>＋ Add Task</button></div>
       </div>
 
       <div class="row" style="margin:8px 0;">
-        <button class="pill" data-f="today" aria-pressed="true">Aaj</button>
+        <button class="pill" data-f="today" aria-pressed="true">Today</button>
         <button class="pill" data-f="fun" aria-pressed="false">⭐ Fun</button>
-        <button class="pill" data-f="open" aria-pressed="false">Shob</button>
-        <button class="pill" data-f="later" aria-pressed="false">Pore korbo</button>
-        <button class="pill" data-f="done" aria-pressed="false">Shesh</button>
+        <button class="pill" data-f="open" aria-pressed="false">All</button>
+        <button class="pill" data-f="later" aria-pressed="false">Later</button>
+        <button class="pill" data-f="done" aria-pressed="false">Done</button>
       </div>
 
       <div class="box">
@@ -1327,21 +1407,21 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     <!-- ==================== TAB 4: BEEJ (IDEA & MONEY VAULT) ==================== -->
     <section data-view="beej" hidden>
       <form class="box" id="seedForm">
-        <div class="sec-title"><span>🌰 Beej Vault (Ideas &amp; Research)</span></div>
+        <div class="sec-title"><span>🌰 Idea vault</span></div>
         <input id="sTitle" required placeholder="Notun business / money idea..." aria-label="Idea title">
         <div class="row" style="margin-top:7px;">
           <select id="sStage" aria-label="Stage" style="flex:1">
-            <option value="beej">🌰 Beej (Raw)</option>
-            <option value="shikor">🌱 Shikor (Research)</option>
+            <option value="beej">🌰 New idea</option>
+            <option value="shikor">🌱 Research</option>
             <option value="test">🧪 Test (Active)</option>
-            <option value="aam">🥭 Aam (Validated)</option>
+            <option value="aam">🥭 Validated</option>
             <option value="drop">🍂 Drop</option>
           </select>
           <select id="sTree" aria-label="Tree Tag" style="flex:1"></select>
         </div>
         <textarea id="sNote" rows="2" placeholder="Notes ba research URLs (optional)..." style="margin-top:7px;"></textarea>
         <div class="row" style="justify-content:flex-end; margin-top:7px;">
-          <button class="go">Vault e rakho</button>
+          <button class="go">Save idea</button>
         </div>
       </form>
 
@@ -1351,10 +1431,10 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
 
       <div class="row" style="margin:8px 0;">
         <button class="pill" data-sf="all" aria-pressed="true">All</button>
-        <button class="pill" data-sf="beej" aria-pressed="false">🌰 Beej</button>
-        <button class="pill" data-sf="shikor" aria-pressed="false">🌱 Shikor</button>
+        <button class="pill" data-sf="beej" aria-pressed="false">🌰 New</button>
+        <button class="pill" data-sf="shikor" aria-pressed="false">🌱 Research</button>
         <button class="pill" data-sf="test" aria-pressed="false">🧪 Test</button>
-        <button class="pill" data-sf="aam" aria-pressed="false">🥭 Aam</button>
+        <button class="pill" data-sf="aam" aria-pressed="false">🥭 Validated</button>
         <button class="pill" data-sf="drop" aria-pressed="false">🍂 Drop</button>
       </div>
 
@@ -1365,14 +1445,14 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     <section data-view="log" hidden>
       <form class="box" id="form">
         <div class="row" id="types" style="margin-bottom:7px;">
-          <button type="button" class="pill" data-t="w" aria-pressed="true">🔨 Kaaj</button>
+          <button type="button" class="pill" data-t="w" aria-pressed="true">🔨 Work</button>
           <button type="button" class="pill" data-t="r" aria-pressed="false">🔍 Research</button>
           <button type="button" class="pill" data-t="f" aria-pressed="false">🥭 Proof</button>
         </div>
         <div class="row" style="margin-bottom:7px;">
           <select id="limb" aria-label="Kon dal" style="flex:1"></select>
-          <button type="button" id="limbRen" title="Rename Dal">✏️</button>
-          <button type="button" id="limbAdd">+ Dal</button>
+          <button type="button" id="limbRen" title="Rename category">✏️</button>
+          <button type="button" id="limbAdd">+ Category</button>
         </div>
         <input id="note" required placeholder="Ki korli? Likhe Enter de" aria-label="Ki korli">
         <div class="row" style="margin-top:7px;">
@@ -1383,8 +1463,8 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
 
       <div class="box" style="margin-top:9px;">
         <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-          <strong>Itihash</strong>
-          <button id="bulk">Purono kaj add</button>
+          <strong>History</strong>
+          <button id="bulk">Add past work</button>
         </div>
         <div id="list"></div>
       </div>
@@ -1397,12 +1477,13 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       <p class="mut" id="status" style="margin:6px 2px 0;"></p>
     </section>
   </aside>
+  <dialog id="rpDlg" class="rp"><div class="rp-wrap"><button type="button" class="rp-x" data-rp="close" aria-label="Close">✕</button><div class="rp-tabs"><button type="button" data-rt="sum">📈 Summary</button><button type="button" data-rt="det">☰ Detail</button></div><div id="rpBody"></div></div></dialog>
 </div>
 
 <!-- ==================== DIALOG MODALS ==================== -->
 <dialog id="atkaDlg">
   <form id="atkaForm">
-    <h3>🚧 Atka (Blocked)</h3>
+    <h3>🚧 Blocked</h3>
     <p class="mut">Atke gele chinta nai — sobcheye choto 2-minute step ta thik kor.</p>
     <div class="field">
       <label for="atkaWhat">1. Kise atkecho?</label>
@@ -1414,7 +1495,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     </div>
     <div class="row" style="justify-content:flex-end; margin-top:14px;">
       <button type="button" data-close>Thak</button>
-      <button class="go">Log Atka &amp; Pin Step</button>
+      <button class="go">Save blocker</button>
     </div>
   </form>
 </dialog>
@@ -1461,7 +1542,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
 
 <dialog id="seedEditDlg">
   <form id="seedEditForm">
-    <h3>✏️ Edit Beej Note</h3>
+    <h3>✏️ Edit idea</h3>
     <div class="field"><label for="seTitle">Title</label><input id="seTitle" required></div>
     <div class="field"><label for="seNote">Notes / URLs</label><textarea id="seNote" rows="4"></textarea></div>
     <div class="row" style="justify-content:flex-end; margin-top:12px;">
@@ -1478,10 +1559,10 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   const KEY = 'gach-v2', LEGACY_KEY = 'gach-v1', TKEY = 'gach-timer', THEME_KEY = 'gach-theme';
   const ICON = { r: '🔍', w: '🔨', f: '🥭' };
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const STAGES = [[0,'Beej'],[1,'Ankur'],[5,'Charagach'],[15,'Kochi gach'],[30,'Jowan gach'],[60,'Boro gach'],[100,'Mohiruho']];
+  const STAGES = [[0,'Seed'],[1,'Sprout'],[5,'Sapling'],[15,'Young tree'],[30,'Grown tree'],[60,'Big tree'],[100,'Giant tree']];
   const SEED_STAGES = [
-    { k: 'beej', l: '🌰 Beej' }, { k: 'shikor', l: '🌱 Shikor' },
-    { k: 'test', l: '🧪 Test' }, { k: 'aam', l: '🥭 Aam' }, { k: 'drop', l: '🍂 Drop' }
+    { k: 'beej', l: '🌰 New' }, { k: 'shikor', l: '🌱 Research' },
+    { k: 'test', l: '🧪 Test' }, { k: 'aam', l: '🥭 Validated' }, { k: 'drop', l: '🍂 Drop' }
   ];
 
   const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -1511,10 +1592,10 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
      ------------------------------------------------------------------------ */
   function defaultTrees() {
     return [
-      { id: 'ruet', icon: '🎓', kind: 'academic', name: 'RUET Academic', limbs: ['Sob kaj', 'CT & Quiz', 'Lab Report', 'Assignment', 'Course Study'], logs: [], tasks: [], focus: [], blockers: [], step: '' },
-      { id: 'startup', icon: '🚀', kind: 'startup', name: 'Startup (ForjaPart)', limbs: ['Sob kaj', 'Customer', 'Supplier', 'Prototype', 'Pitch'], logs: [], tasks: [], focus: [], blockers: [], step: '' },
-      { id: 'money', icon: '💰', kind: 'money', name: 'Money & Ideas', limbs: ['Sob kaj', 'Active Hustle', 'Market Research', 'Skill / Asset', 'Experiments'], logs: [], tasks: [], focus: [], blockers: [], step: '' },
-      { id: 'life', icon: '🌿', kind: 'life', name: 'Daily Life', limbs: ['Sob kaj', 'Health & Routine', 'Admin / Errands', 'Learning', 'Personal'], logs: [], tasks: [], focus: [], blockers: [], step: '' }
+      { id: 'ruet', icon: '🎓', kind: 'academic', name: 'RUET Academic', limbs: ['General', 'CT & Quiz', 'Lab Report', 'Assignment', 'Course Study'], logs: [], tasks: [], focus: [], blockers: [], step: '' },
+      { id: 'startup', icon: '🚀', kind: 'startup', name: 'Startup (ForjaPart)', limbs: ['General', 'Customer', 'Supplier', 'Prototype', 'Pitch'], logs: [], tasks: [], focus: [], blockers: [], step: '' },
+      { id: 'money', icon: '💰', kind: 'money', name: 'Money & Ideas', limbs: ['General', 'Active Hustle', 'Market Research', 'Skill / Asset', 'Experiments'], logs: [], tasks: [], focus: [], blockers: [], step: '' },
+      { id: 'life', icon: '🌿', kind: 'life', name: 'Daily Life', limbs: ['General', 'Health & Routine', 'Admin / Errands', 'Learning', 'Personal'], logs: [], tasks: [], focus: [], blockers: [], step: '' }
     ];
   }
 
@@ -1537,11 +1618,12 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       icon: idx === 0 ? '🎓' : idx === 1 ? '🚀' : idx === 2 ? '💰' : '🌿',
       kind: idx === 0 ? 'academic' : idx === 1 ? 'startup' : idx === 2 ? 'money' : 'life',
       name: 'Tree ' + (idx + 1),
-      limbs: ['Sob kaj'],
+      limbs: ['General'],
       logs: [], tasks: [], focus: [], blockers: [], step: ''
     }, tr);
-    if (!Array.isArray(t.limbs) || !t.limbs.length) t.limbs = ['Sob kaj'];
-    if (t.limbs[0] !== 'Sob kaj') t.limbs.unshift('Sob kaj');
+    if (!Array.isArray(t.limbs) || !t.limbs.length) t.limbs = ['General'];
+    t.limbs = t.limbs.map(n => n === 'Sob ' + 'kaj' ? 'General' : n);
+    if (t.limbs[0] !== 'General') t.limbs.unshift('General');
     t.logs = Array.isArray(t.logs) ? t.logs : [];
     t.tasks = Array.isArray(t.tasks) ? t.tasks : [];
     t.focus = Array.isArray(t.focus) ? t.focus : [];
@@ -1558,7 +1640,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       icon: i === 0 ? '🚀' : '🌳',
       kind: i === 0 ? 'startup' : 'life',
       name: p.name,
-      limbs: p.limbs && p.limbs.length ? p.limbs : ['Sob kaj'],
+      limbs: p.limbs && p.limbs.length ? p.limbs : ['General'],
       logs: p.logs || [],
       tasks: p.tasks || [],
       focus: p.focus || [],
@@ -1614,7 +1696,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   const cv = $('tree'), g = cv.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const born = {}, C = {};
-  let drops = [], T = { br: [], cl: [], fr: [], rt: [], pests: [], fall: [], top: 360, total: 0, name: '', days: 0, stage: 'Beej' };
+  let drops = [], T = { br: [], cl: [], fr: [], rt: [], pests: [], fall: [], top: 360, total: 0, name: '', days: 0, stage: 'Seed' };
   let hits = [], branchHits = [], baganHits = [];
   let calm = 1, over = false, last = 0, nextFall = 2.2, view = { s: 1, x: 0, y: 0 }, pinned = false;
   let hoveredHit = null;
@@ -1786,7 +1868,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       baganHits.push({ idx, x: cx - span * 0.45, y: 40, w: span * 0.9, h: G + 80 });
     });
 
-    text('BAGAN OVERVIEW — Click any tree to zoom in', 450, 34, 'center', 800, 15);
+    text('ALL PROJECTS — click any tree to zoom in', 450, 34, 'center', 800, 15);
   }
 
   function frame(ms) {
@@ -1934,7 +2016,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       const x = 450 + bend + Math.sin(wind(450) * 0.03) * len, y = Math.max(26, top - len);
       path(`M${450 + bend} ${top}Q${450 + bend} ${(top + y) / 2} ${x} ${y}`, 2.4, C.bark);
       g.fillStyle = '#9ccc65'; g.beginPath(); g.ellipse(x, y - 7, 5, 9 + (still ? 0 : Math.sin(t * 2.5) * 1.2), 0, 0, 7); g.fill();
-      text('agar kuri', x - 10, y - 5, 'right', 600);
+      text('next step', x - 10, y - 5, 'right', 600);
       hits.push({ x, y: y - 7, r: 12, nextText });
     }
 
@@ -1946,7 +2028,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     }
 
     if (dorm) {
-      text('💤 Dormant (CT Crunch Mode)', 450, 32, 'center', 700, 14);
+      text('💤 Paused (Exam mode)', 450, 32, 'center', 700, 14);
     }
 
     nextFall -= dt;
@@ -1977,7 +2059,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     text(T.name, 590, 582, 'left', 800);
     text('Drawn by: ' + (S.author || 'Emran'), 590, 604);
     text(T.stage, 750, 604, 'left', 600);
-    text('1 thoka = 1 kaj', 590, 626);
+    text('1 leaf = 1 task', 590, 626);
     text('Rev ' + T.total, 750, 626, 'left', 600);
 
     g.fillStyle = '#4aa3e8';
@@ -2007,19 +2089,19 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   };
 
   const showHit = h => {
-    if (h.nextText) { $('info').innerHTML = `🌱 <strong>Agar Kuri (Next Step):</strong> ${esc(h.nextText)}`; return; }
-    if (h.task) { $('info').innerHTML = `🌷 <strong>Kuri:</strong> ${link(h.task.text)}`; return; }
-    if (h.blk) { $('info').innerHTML = `🐛 <strong>Atka:</strong> ${esc(h.blk.what)} → <em>2-min:</em> ${esc(h.blk.step)}`; return; }
+    if (h.nextText) { $('info').innerHTML = `🌱 <strong>Next step:</strong> ${esc(h.nextText)}`; return; }
+    if (h.task) { $('info').innerHTML = `🌷 <strong>Task:</strong> ${link(h.task.text)}`; return; }
+    if (h.blk) { $('info').innerHTML = `🐛 <strong>Blocker:</strong> ${esc(h.blk.what)} → <em>2-min:</em> ${esc(h.blk.step)}`; return; }
     const l = shown[h.i]; if (!l) return;
     const pref = h.caught ? '🍃 Caught leaf · ' : `${ICON[l.t] || '🍃'} `;
-    $('info').innerHTML = `${pref}<strong>${esc(P().limbs[l.b || 0] || 'Sob kaj')}</strong> (${l.d}): ${link(l.n)}`;
+    $('info').innerHTML = `${pref}<strong>${esc(P().limbs[l.b || 0] || 'General')}</strong> (${l.d}): ${link(l.n)}`;
   };
 
   const hint = () => {
     pinned = false;
     $('info').textContent = S.view === 'bagan'
-      ? 'Bagan Overview — Kono gach e click korle tar blueprint e zoom hobe.'
-      : 'Pata, aam, shikor, kuri ba poka te click korle note dekhbi. Tree-er upor mouse rakhle batash kombe.';
+      ? 'All projects. Kono project e click korle sheta khulbe.'
+      : 'Leaf, mango, root, bud ba ladybug e click korle note dekhbi. Tree-er upor mouse rakhle batash kombe.';
   };
 
   cv.onmouseleave = () => { over = false; hoveredHit = null; };
@@ -2061,6 +2143,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   const POMO_CIRC = 2 * Math.PI * 96; // 603.185789
   const POMO_LABELS = { f: 'FOCUS', s: 'SHORT BREAK', l: 'LONG BREAK' };
   const POMO_THEMES = [
+    { id: 'pomofocus', name: 'Pomofocus', dots: ['#4f6877', '#297478', '#2f6a96', '#FFFFFF'] },
     { id: 'pomotroid', name: 'Pomotroid', dots: ['#2F384B', '#FF4E4D', '#05EC8C', '#0BBCDA'] },
     { id: 'graphite', name: 'Graphite', dots: ['#232323', '#FF5555', '#50FA7B', '#8BE9FD'] },
     { id: 'nord', name: 'Nord', dots: ['#2E3440', '#BF616A', '#A3BE8C', '#88C0D0'] },
@@ -2077,8 +2160,8 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   const SVG_VOL_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
 
   let tm = {
-    f: 25, s: 5, l: 15, r: 4,
-    autoWork: true, autoBreak: true, tick: false, notify: true, mute: false,
+    f: 30, s: 10, l: 30, r: 4,
+    autoWork: false, autoBreak: false, tick: false, notify: true, mute: false,
     theme: 'pomotroid',
     mode: 'f', round: 1, left: 1500, end: 0, task: 0, treeIdx: 0
   };
@@ -2091,6 +2174,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       if (typeof savedTm.autoBreak !== 'boolean') savedTm.autoBreak = savedTm.auto;
     }
     Object.assign(tm, savedTm);
+    if (!savedTm.pf) Object.assign(tm, { pf: 1, f: 30, s: 10, l: 30, r: 4, autoWork: false, autoBreak: false, left: 1800, end: 0, mode: 'f', round: 1, theme: 'pomofocus' });
   } catch (e) {}
 
   const dur = m => (m === 'f' ? tm.f : m === 's' ? tm.s : tm.l) * 60;
@@ -2098,7 +2182,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   const tsave = () => { try { localStorage.setItem(TKEY, JSON.stringify(tm)); } catch (e) {} };
 
   const isToday = t => !!(t.star || (t.due && t.due <= today()));
-  const byDue = (a, b) => (a.due || '9').localeCompare(b.due || '9') || a.id - b.id;
+  const byDue = (a, b) => (a.ord ?? 1e15) - (b.ord ?? 1e15) || (a.due || '9').localeCompare(b.due || '9') || a.id - b.id;
   const topTask = (tr = P()) => tr.tasks.filter(t => !t.done && !t.later).sort((a, b) => isToday(b) - isToday(a) || byDue(a, b))[0];
   const weekStart = () => { const w = new Date(); w.setDate(w.getDate() - (w.getDay() + 1) % 7); return iso(w); };
 
@@ -2233,10 +2317,19 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     $('clock').textContent = tStr;
     $('phase').textContent = POMO_LABELS[tm.mode];
     $('pomoRound').textContent = `${tm.round}/${tm.r}`;
-    $('play').innerHTML = tm.end ? SVG_PAUSE : SVG_PLAY;
+    document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === tm.mode));
+    $('play').textContent = tm.end ? 'PAUSE' : 'START';
+    $('play').classList.toggle('on', !!tm.end);
+    const dimNow = !!tm.end && tm.dim !== false;
+    if (dimNow && !document.body.classList.contains('dim')) tab('focus');
+    document.body.classList.toggle('dim', dimNow);
+    $('pomoCard').classList.toggle('digits', tm.style === 'digits');
+    $('styleBtn').textContent = tm.style === 'digits' ? '◯' : '123';
+    $('dimBtn').setAttribute('aria-pressed', tm.dim !== false);
+    pfFoot();
     $('mute').innerHTML = tm.mute ? SVG_VOL_OFF : SVG_VOL_ON;
     $('focusTabBtn').textContent = tm.end ? `Focus · ${tStr}` : 'Focus';
-    document.title = tm.end ? `${tStr} · ${POMO_LABELS[tm.mode]} — Gach` : 'Gach · Bagan OS';
+    document.title = tm.end ? `${tStr} - ${document.querySelector('#pfNow b')?.textContent || POMO_LABELS[tm.mode]}` : 'Gach · Bagan OS';
     paintArc();
   }
 
@@ -2259,6 +2352,8 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       tm.end = 0;
       playStart();
     } else {
+      pfPick();
+      if (tm.mode === 'f' && tm.left === dur('f')) tm.st = Date.now();
       tm.end = Date.now() + tm.left * 1000;
       $('guardrail').hidden = true;
       playStart();
@@ -2271,6 +2366,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   }
 
   function treset() {
+    logPartial();
     tm.end = 0;
     tm.left = dur(tm.mode);
     tsave(); paint();
@@ -2278,16 +2374,17 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
 
   function water() {
     const tr = S.trees[tm.treeIdx] || P();
-    tr.focus.push({ d: today(), m: tm.f, t: tm.task });
+    tr.focus.push({ d: today(), m: tm.f, t: tm.task, at: Date.now(), s: tm.st || 0, n: tr.tasks.find(x => x.id === tm.task)?.text || '' }); tm.st = 0;
     const k = tr.tasks.find(x => x.id === tm.task);
     if (k) k.pomos = (k.pomos || 0) + 1;
+    if (k && !k.done && k.est && k.pomos >= k.est) completeTask(tr, k);
     for (let i = 0; i < 32; i++) drops.push({ x: 450 + (Math.random() - 0.5) * 320, y: G - 140 - Math.random() * 240, v: 0 });
     save(); render();
   }
 
   function nextPhase(done) {
     const wasF = tm.mode === 'f';
-    if (done && wasF) water();
+    if (done && wasF) water(); else if (!done) logPartial();
     if (wasF) tm.mode = tm.round >= tm.r ? 'l' : 's';
     else { tm.round = tm.mode === 'l' ? 1 : tm.round + 1; tm.mode = 'f'; }
     tm.left = dur(tm.mode);
@@ -2307,6 +2404,10 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     if (!tm.end) return;
     const left = secs();
     if (!left) return nextPhase(true);
+    if (left === 120 && tm.mode === 'f' && left !== lastSec) {
+      beep(520, 0.35, 0.14);
+      try { if (tm.notify && Notification.permission === 'granted') new Notification('Ar 2 minute, bro.'); } catch (e) {}
+    }
     if (left !== lastSec) {
       lastSec = left;
       if (tm.tick && tm.mode === 'f') playTick();
@@ -2386,12 +2487,12 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
      ------------------------------------------------------------------------ */
   function detectCapture(val) {
     const v = val.trim();
-    if (/^idea:/i.test(v)) return { kind: 'seed', hint: '🌰 Idea detected → Beej Vault' };
-    if (hasLink(v)) return { kind: 'research', hint: '🔍 URL detected → Shikor (Research log)' };
+    if (/^idea:/i.test(v)) return { kind: 'seed', hint: '🌰 Idea → Ideas tab' };
+    if (hasLink(v)) return { kind: 'research', hint: '🔍 Link → Research' };
     if (/\b(ct|quiz|viva|exam)\b/i.test(v)) return { kind: 'ruet', dalHint: 'CT & Quiz', hint: '🎓 RUET CT/Quiz detected → Auto-routes to RUET' };
     if (/\b(lab|report)\b/i.test(v)) return { kind: 'ruet', dalHint: 'Lab Report', hint: '🎓 RUET Lab Report detected → Auto-routes to RUET' };
     if (/\b(assignment|asgn)\b/i.test(v)) return { kind: 'ruet', dalHint: 'Assignment', hint: '🎓 RUET Assignment detected → Auto-routes to RUET' };
-    return { kind: 'task', hint: 'Press Enter → Add to Aaj · 🌰 → Beej Vault' };
+    return { kind: 'task', hint: 'Enter → Today · 🌰 → Ideas' };
   }
 
   $('capInput').oninput = e => {
@@ -2413,14 +2514,14 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     if (det.kind === 'seed') {
       S.seeds.unshift({ id: Date.now(), treeId: tr.id, title: raw.replace(/^idea:\s*/i, ''), stage: 'beej', note: '', createdAt: today() });
       $('capInput').value = ''; save(); render(); tab('beej');
-      $('info').textContent = '🌰 Idea saved to Beej Vault!';
+      $('info').textContent = '🌰 Idea saved!';
       return;
     }
     if (det.kind === 'research') {
       const log = { id: Date.now(), d: today(), t: 'r', n: raw, x: '', b: 0 };
       tr.logs.push(log); S.cur = S.trees.indexOf(tr);
       $('capInput').value = ''; save(); render(log.id);
-      $('info').textContent = `🔍 Research (Shikor) logged to ${tr.name}!`;
+      $('info').textContent = `🔍 Research saved to ${tr.name}!`;
       return;
     }
     let bIdx = 0;
@@ -2430,7 +2531,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     }
     tr.tasks.push({ id: Date.now(), text: raw, b: bIdx, due: '', star: 1, fun: 0, later: 0, done: '' });
     $('capInput').value = ''; save(); render();
-    $('info').textContent = `✅ Added to ${tr.icon} ${tr.name} (Aaj)!`;
+    $('info').textContent = `✅ Added to ${tr.icon} ${tr.name} (Today)!`;
   };
 
   $('capSeedBtn').onclick = () => {
@@ -2440,7 +2541,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     const tr = S.trees[capTreeIdx] || P();
     S.seeds.unshift({ id: Date.now(), treeId: tr.id, title: raw.replace(/^idea:\s*/i, ''), stage: 'beej', note: '', createdAt: today() });
     $('capInput').value = ''; save(); render(); tab('beej');
-    $('info').textContent = '🌰 Saved straight to Beej Vault!';
+    $('info').textContent = '🌰 Saved to Ideas!';
   };
 
   document.querySelectorAll('[data-tpl]').forEach(btn => {
@@ -2471,13 +2572,24 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
      7. RENDERING ALL 5 TABS (AAJ, FOCUS, KAAJ, BEEJ, LOG)
      ------------------------------------------------------------------------ */
   function tab(n) {
-    document.querySelectorAll('[data-view]').forEach(v => v.hidden = v.dataset.view !== n);
+    const order = [...document.querySelectorAll('[data-tab]')].map(b => b.dataset.tab);
+    const from = order.indexOf(document.querySelector('[data-tab][aria-pressed="true"]')?.dataset.tab), to = order.indexOf(n);
+    document.querySelectorAll('[data-view]').forEach(v => {
+      const on = v.dataset.view === n;
+      if (on && v.hidden) v.style.setProperty('--dx', to > from ? '30px' : '-30px');
+      v.hidden = !on;
+    });
     document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === n));
+    movePill();
+  }
+  function movePill() {
+    const b = document.querySelector('.tabs [aria-pressed="true"]');
+    if (b) { $('tabPill').style.width = b.offsetWidth + 'px'; $('tabPill').style.transform = `translateX(${b.offsetLeft}px)`; }
   }
 
   function renderAaj() {
     const p = P();
-    $('nextTreeLabel').textContent = `${p.icon} ${p.name} · ${p.limbs[activeDal] || 'Sob kaj'}`;
+    $('nextTreeLabel').textContent = `${p.icon} ${p.name} · ${p.limbs[activeDal] || 'General'}`;
     if (document.activeElement !== $('nextStepInput')) {
       $('nextStepInput').value = p.step || topTask(p)?.text || '';
     }
@@ -2506,11 +2618,11 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     $('radarBox').hidden = !radar.length;
     $('radarCount').textContent = radar.length;
     $('radarList').innerHTML = radar.map(({ tr, ti, t, d }) => {
-      const lbl = d < 0 ? 'Overdue' : d === 0 ? 'Aaj' : d === 1 ? 'Kalke' : `${d}d baki`;
+      const lbl = d < 0 ? 'Overdue' : d === 0 ? 'Today' : d === 1 ? 'Kalke' : `${d}d baki`;
       return `
         <li data-ti="${ti}" data-id="${t.id}">
           <input type="checkbox" data-a="done" aria-label="Complete">
-          <span>${tr.icon} ${link(t.text)} <span class="badge ${d <= 1 ? 'urgent' : 'soon'}">${lbl}</span><br><span class="mut">${esc(tr.limbs[t.b || 0] || 'Sob kaj')}</span></span>
+          <span>${tr.icon} ${link(t.text)} <span class="badge ${d <= 1 ? 'urgent' : 'soon'}">${lbl}</span><br><span class="mut">${esc(tr.limbs[t.b || 0] || 'General')}</span></span>
           <button data-a="go" title="Focus">▶</button>
         </li>
       `;
@@ -2531,16 +2643,16 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     $('aajWarn').textContent = nonFunCount > 3 ? `⚠️ ${nonFunCount} main tasks (3 ta rakha bhalo)` : `${aajItems.length} active`;
     $('aajList').innerHTML = aajItems.map(({ tr, ti, t }) => `
       <li data-ti="${ti}" data-id="${t.id}">
-        <input type="checkbox" data-a="done" aria-label="Shesh">
+        <input type="checkbox" data-a="done" aria-label="Done">
         <span>
           ${tr.icon} ${link(t.text)}<br>
-          <span class="mut">${esc(tr.limbs[t.b || 0] || 'Sob kaj')}${t.due ? ` · ${esc(t.due)}` : ''}${t.pomos ? ` · 🍅 ${t.pomos}` : ''}</span>
+          <span class="mut">${esc(tr.limbs[t.b || 0] || 'General')}${t.due ? ` · ${esc(t.due)}` : ''}${t.pomos ? ` · 🍅 ${t.pomos}` : ''}</span>
         </span>
         <button data-a="go" title="Focus">▶</button>
         <button data-a="fun" title="Fun">${t.fun ? '⭐' : '✩'}</button>
-        <button data-a="star" title="Remove from Aaj">★</button>
+        <button data-a="star" title="Remove from Today">★</button>
       </li>
-    `).join('') || `<li class="mut">Aaj khali! Oporer Quick Capture e ekta kaj likhe Enter de.</li>`;
+    `).join('') || `<li class="mut">Today khali! Oporer Quick Capture e ekta kaj likhe Enter de.</li>`;
   }
 
   function renderFocusStats() {
@@ -2549,12 +2661,12 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     const curTask = curTr.tasks.find(t => t.id === tm.task && !t.done) || topTask(p);
     $('pomoTreeBadge').textContent = curTr.icon;
     $('pomoTreeBadge').title = `Active Tree: ${curTr.name}`;
-    $('current').textContent = (p.step || '').trim() || (curTask ? curTask.text : 'Aaj ba Kaaj tab e ekta kaj select kor');
+    $('current').textContent = (p.step || '').trim() || (curTask ? curTask.text : 'Today ba Tasks tab theke ekta kaj nao');
 
     const allFocus = S.trees.flatMap(t => t.focus || []);
     const day = allFocus.filter(x => x.d === today());
     const week = allFocus.filter(x => x.d >= weekStart()).reduce((a, x) => a + x.m, 0);
-    $('fstats').textContent = `Aaj ${day.length} round (${day.reduce((a, x) => a + x.m, 0)} min) · Ei hofta ${Math.floor(week / 60)}h ${week % 60}m`;
+    $('fstats').textContent = `Today ${day.length} round (${day.reduce((a, x) => a + x.m, 0)} min) · Ei hofta ${Math.floor(week / 60)}h ${week % 60}m`;
     $('rings').innerHTML = day.slice(-8).map((_, i) =>
       `<circle cx="110" cy="110" r="${84 - i * 6.5}" fill="none" stroke="var(--p-muted)" stroke-width="1.5" opacity="0.2"/>`
     ).join('');
@@ -2567,7 +2679,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       <button type="button" class="dal-chip${i === activeDal ? ' active' : ''}${i === 0 ? ' sys' : ''}" data-dal="${i}">
         <span>${esc(name)}</span>${i > 0 ? `<span class="ed" data-ed="${i}" title="Rename">✏️</span>` : ''}
       </button>
-    `).join('') + (p.limbs.length < 6 ? `<button type="button" class="dal-chip" id="quickAddDal">+ Dal</button>` : '');
+    `).join('') + (p.limbs.length < 6 ? `<button type="button" class="dal-chip" id="quickAddDal">+ Category</button>` : '');
 
     $('dalPills').querySelectorAll('[data-dal]').forEach(btn => {
       btn.onclick = e => {
@@ -2593,16 +2705,16 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
 
     $('tasks').innerHTML = list.map(t => `
       <li data-ti="${S.cur}" data-id="${t.id}">
-        <input type="checkbox" data-a="done"${t.done ? ' checked' : ''} aria-label="Shesh">
+        <input type="checkbox" data-a="done"${t.done ? ' checked' : ''} aria-label="Done">
         <span>
           ${link(t.text)}<br>
-          <span class="mut">${esc(p.limbs[t.b || 0] || 'Sob kaj')}${t.due ? ` · ${esc(t.due)}` : ''}${t.pomos ? ` · 🍅 ${t.pomos}` : ''}</span>
+          <span class="mut">${esc(p.limbs[t.b || 0] || 'General')}${t.due ? ` · ${esc(t.due)}` : ''}${t.pomos ? ` · 🍅 ${t.pomos}` : ''}</span>
         </span>
         ${t.done ? '' : `
           <button data-a="go" title="Focus">▶</button>
-          <button data-a="star" title="Aaj">${t.star ? '★' : '☆'}</button>
+          <button data-a="star" title="Today">${t.star ? '★' : '☆'}</button>
           <button data-a="fun" title="Fun">${t.fun ? '⭐' : '✩'}</button>
-          <button data-a="later" title="Pore korbo">🕒</button>
+          <button data-a="later" title="Later">🕒</button>
         `}
         <button data-a="del" title="Muchi">✕</button>
       </li>
@@ -2634,14 +2746,14 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
             <div class="row">
               ${s.stage !== 'aam' && s.stage !== 'drop' ? `<button data-sa="next" data-ns="${SEED_STAGES[nextIdx].k}" style="padding:2px 6px;font-size:11.5px;">Next →</button>` : ''}
               <button data-sa="edit" style="padding:2px 6px;font-size:11.5px;">✏️</button>
-              <button data-sa="task" style="padding:2px 6px;font-size:11.5px;">→ Kaaj</button>
+              <button data-sa="task" style="padding:2px 6px;font-size:11.5px;">→ Task</button>
               <button data-sa="proof" style="padding:2px 6px;font-size:11.5px;">→ 🥭</button>
               <button data-sa="del" style="padding:2px 6px;font-size:11.5px;">✕</button>
             </div>
           </div>
         </div>
       `;
-    }).join('') || `<div class="box mut">Beej Vault khali. Notun business ba money idea ekhane safely rakho!</div>`;
+    }).join('') || `<div class="box mut">Idea khali. Notun business ba money idea ekhane rakho.</div>`;
   }
 
   function renderLogs() {
@@ -2654,16 +2766,258 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     [...L].reverse().forEach(l => {
       const k = l.d.slice(0, 7);
       if (k !== m) { h += (m ? '</ul>' : '') + `<div class="mut" style="margin-top:6px;">${MON[+k.slice(5) - 1]} ${k.slice(0, 4)}</div><ul>`; m = k; }
-      h += `<li>${ICON[l.t] || '🍃'}<span>${link(l.n)} <span class="mut">${+l.d.slice(8)} tarikh · ${esc(p.limbs[l.b || 0] || 'Sob kaj')}</span></span><button data-del="${l.id}" aria-label="Delete">✕</button></li>`;
+      h += `<li>${ICON[l.t] || '🍃'}<span>${link(l.n)} <span class="mut">${+l.d.slice(8)} tarikh · ${esc(p.limbs[l.b || 0] || 'General')}</span></span><button data-del="${l.id}" aria-label="Delete">✕</button></li>`;
     });
-    $('list').innerHTML = h ? h + '</ul>' : '<p class="mut">Khali. "Shuru" chapo ba "Purono kaj add" diye itihash jog kor.</p>';
+    $('list').innerHTML = h ? h + '</ul>' : '<p class="mut">Khali. "Start" chapo ba "Add past work" diye itihash jog kor.</p>';
     $('status').textContent = !canSave
       ? 'Ekhane data save hocche na. Page bondho korar age backup nao.'
       : S.trees.some(x => x.logs.length) && Date.now() - S.backup > 7 * 864e5
         ? '7 din er beshi backup nao nai.' : '';
   }
 
+  // ---------- Pomofocus-style tasks ----------
+  let pfNew = 0, editing = null;
+  function pfItems() {
+    return S.trees.flatMap((tr, ti) => isDormant(tr) ? [] : tr.tasks.filter(t => (t.star && !t.done && !t.later) || t.done === today()).map(t => ({ tr, ti, t })))
+      .sort((a, b) => (a.t.ord ?? a.t.id) - (b.t.ord ?? b.t.id));
+  }
+  function pfPick() {
+    const items = pfItems();
+    if (tm.mode !== 'f' || items.some(x => x.t.id === tm.task && !x.t.done)) return;
+    const c = items.find(x => !x.t.done);
+    if (c) { tm.task = c.t.id; tm.treeIdx = c.ti; }
+  }
+  function completeTask(tr, t) {
+    const log = { id: Date.now(), d: today(), t: 'w', n: `Done ✅ ${t.text}`, x: '', b: t.b || 0 };
+    tr.logs.push(log); t.done = today(); t.log = log.id;
+    if (tm.task === t.id) { tm.task = 0; tsave(); }
+    return log.id;
+  }
+  function logPartial() {
+    if (tm.mode !== 'f') return;
+    const m = Math.floor((dur('f') - secs()) / 60);
+    if (m >= 1) { const tr = S.trees[tm.treeIdx] || P(); tr.focus.push({ d: today(), m, t: tm.task, at: Date.now(), s: tm.st || 0, n: tr.tasks.find(x => x.id === tm.task)?.text || '' }); tm.st = 0; save(); }
+  }
+  function pfFoot() {
+    const items = pfItems(), est = items.reduce((a, x) => a + (x.t.est || 1), 0), did = items.reduce((a, x) => a + (x.t.pomos || 0), 0);
+    const rem = items.filter(x => !x.t.done).reduce((a, x) => a + Math.max(0, (x.t.est || 1) - (x.t.pomos || 0)), 0);
+    let mins = 0, r = tm.round;
+    if (rem && tm.mode !== 'f') { mins += secs() / 60; r = tm.mode === 'l' ? 1 : r + 1; }
+    for (let i = 0; i < rem; i++) {
+      mins += i === 0 && tm.mode === 'f' ? secs() / 60 : tm.f;
+      if (i < rem - 1) { if (r >= tm.r) { mins += tm.l; r = 1; } else { mins += tm.s; r++; } }
+    }
+    const at = new Date(Date.now() + mins * 6e4).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    $('pfFoot').innerHTML = `Pomos: <b>${did}</b> / ${est}` + (rem ? ` &nbsp; Finish At: <b>${at}</b> (${(mins / 60).toFixed(1)}h)` : '');
+  }
+  function renderPf() {
+    const items = pfItems(), cur = items.find(x => x.t.id === tm.task && !x.t.done) || items.find(x => !x.t.done);
+    $('pfList').innerHTML = items.map(({ tr, ti, t }) => `<li data-ti="${ti}" data-id="${t.id}" class="${t.done ? 'done' : ''}${cur && cur.t === t ? ' cur' : ''}${t.id === pfNew ? ' in' : ''}"><button type="button" data-p="check" aria-label="Done">✔</button><span>${tr.icon} ${link(t.text)}${t.note ? `<small>${esc(t.note)}</small>` : ''}</span><b>${t.pomos || 0}<small>/ ${t.est || 1}</small></b><button type="button" data-p="edit" aria-label="Edit">⋮</button></li>`).join('');
+    $('pfNow').innerHTML = cur ? `<small>#${(cur.t.pomos || 0) + 1}</small><b>${esc(cur.t.text)}</b>` : '';
+    pfNew = 0;
+    pfFoot();
+  }
+  function openCard(slot, tr, t) {
+    const f = $('taskForm');
+    f.parentElement.classList.remove('slot-open');
+    slot.append(f); slot.classList.add('slot-open'); f.hidden = false;
+    editing = t ? { tr, t } : null;
+    $('tlimb').innerHTML = (tr || P()).limbs.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+    $('tlimb').value = t ? t.b || 0 : activeDal;
+    $('tnew').value = t?.text || ''; $('test').value = t?.est || 1; $('tdue').value = t?.due || ''; $('tnote').value = t?.note || '';
+    $('tfun').checked = !!t?.fun; $('tlater').checked = !!t?.later;
+    $('tdel').hidden = !t; $('tdel').textContent = 'Delete';
+    $('tnew').focus();
+  }
+  function closeCard() { const f = $('taskForm'); f.hidden = true; f.parentElement.classList.remove('slot-open'); editing = null; }
+  $('pfList').onclick = e => {
+    const li = e.target.closest('li'); if (!li || e.target.closest('a')) return;
+    const tr = S.trees[+li.dataset.ti], t = tr.tasks.find(x => x.id === +li.dataset.id), a = e.target.closest('[data-p]')?.dataset.p;
+    if (a === 'check') {
+      if (!t.done) { li.classList.add('done'); flyLeaf(e.target); beep(880, 0.25, 0.12); setTimeout(() => { if (t.done) return; const id = completeTask(tr, t); save(); render(id); }, 600); }
+      else { tr.logs = tr.logs.filter(l => l.id !== t.log); t.done = ''; save(); render(); }
+    } else if (a === 'edit') openCard($('pfSlot'), tr, t);
+    else if (!t.done) { tm.task = t.id; tm.treeIdx = +li.dataset.ti; tsave(); render(); }
+  };
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => openCard(b.parentElement));
+  document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { $('test').value = Math.max(1, (+$('test').value || 1) + +b.dataset.step); });
+  $('tcancel').onclick = closeCard;
+  $('tdel').onclick = () => {
+    if (!editing) return;
+    if ($('tdel').textContent !== 'Pakka?') { $('tdel').textContent = 'Pakka?'; return; }
+    editing.tr.tasks = editing.tr.tasks.filter(x => x !== editing.t); closeCard(); save(); render();
+  };
+  $('taskForm').onsubmit = e => {
+    e.preventDefault(); recordActivity();
+    const v = $('tnew').value.trim(); if (!v) return;
+    const data = { text: v, est: Math.max(1, +$('test').value | 0), b: +$('tlimb').value, due: $('tdue').value, note: $('tnote').value.trim(), fun: $('tfun').checked ? 1 : 0, later: $('tlater').checked ? 1 : 0 };
+    if (editing) { Object.assign(editing.t, data); closeCard(); }
+    else {
+      pfNew = Date.now();
+      P().tasks.push({ id: pfNew, star: $('taskForm').parentElement.id === 'pfSlot' || filt === 'today' ? 1 : 0, done: '', pomos: 0, ...data });
+      $('tnew').value = $('tnote').value = ''; $('test').value = 1; $('tnew').focus();
+      if (filt === 'done') filt = 'open';
+    }
+    save(); render();
+  };
+  $('pfMenuBtn').onclick = () => { $('pfMenu').hidden = !$('pfMenu').hidden; };
+  $('pfMenu').onclick = e => {
+    const c = e.target.dataset.cmd; if (!c) return;
+    if (c === 'all' && e.target.textContent !== 'Pakka?') { e.target.textContent = 'Pakka?'; return; }
+    pfItems().forEach(({ tr, t }) => { if (c === 'act') t.pomos = 0; else if (c === 'all' || t.done) tr.tasks = tr.tasks.filter(x => x !== t); });
+    e.target.textContent = c === 'all' ? 'Clear all tasks' : e.target.textContent;
+    $('pfMenu').hidden = true; save(); render();
+  };
+  document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+    b.blur();
+    if (b.dataset.m === tm.mode) return;
+    logPartial(); tm.mode = b.dataset.m; tm.end = 0; tm.left = dur(tm.mode); tsave(); paint(); pfFoot();
+  });
+  function flyLeaf(from) {
+    const c = document.querySelector('.sheet canvas')?.getBoundingClientRect(); if (!c || !c.width) return;
+    const a = from.getBoundingClientRect(), x = c.left + c.width / 2 - a.left, y = c.top + c.height * 0.42 - a.top;
+    const leafEl = document.createElement('i'); leafEl.className = 'fly'; leafEl.style.left = a.left + 'px'; leafEl.style.top = a.top + 'px';
+    document.body.append(leafEl);
+    leafEl.animate([
+      { transform: 'translate(0,0) rotate(0deg)' },
+      { transform: `translate(${x * 0.45}px,${y - 130}px) scale(1.9) rotate(220deg)`, offset: 0.5 },
+      { transform: `translate(${x}px,${y}px) scale(.9) rotate(430deg)`, opacity: 0.85 }
+    ], { duration: 950, easing: 'cubic-bezier(.45,.05,.3,1)' }).onfinish = () => leafEl.remove();
+  }
+  $('styleBtn').onclick = () => { $('styleBtn').blur(); tm.style = tm.style === 'digits' ? 'ring' : 'digits'; tsave(); paint(); };
+  $('dimBtn').onclick = () => { $('dimBtn').blur(); tm.dim = tm.dim === false; tsave(); paint(); };
+  setInterval(pfFoot, 20000);
+  setTimeout(movePill, 80);
+  addEventListener('resize', movePill);
+
+  // ---------- Drag to reorder ----------
+  function sortable(ul) {
+    ul.addEventListener('pointerdown', e => {
+      const li = e.target.closest('li[data-id]');
+      if (!li || e.button || e.target.closest('button,a,input,select,textarea')) return;
+      const rows = [...ul.querySelectorAll(':scope > li[data-id]')], from = rows.indexOf(li), box = rows.map(x => x.getBoundingClientRect());
+      const h = box[from].height + (box.length > 1 ? Math.max(0, box[1].top - box[0].bottom) : 0), y0 = e.clientY;
+      let to = from, on = false;
+      const move = ev => {
+        const dy = ev.clientY - y0;
+        if (!on && Math.abs(dy) < 5) return;
+        on = true; li.classList.add('drag'); li.style.transform = `translateY(${dy}px) scale(1.02)`;
+        const mid = box[from].top + box[from].height / 2 + dy;
+        to = box.reduce((n, r, i) => (i !== from && mid > r.top + r.height / 2 ? n + 1 : n), 0);
+        rows.forEach((x, i) => { if (x !== li) x.style.transform = i > from && i <= to ? `translateY(${-h}px)` : i < from && i >= to ? `translateY(${h}px)` : ''; });
+      };
+      const up = () => {
+        removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+        if (!on) return;
+        ul.dataset.dragged = '1'; setTimeout(() => delete ul.dataset.dragged, 60);
+        li.classList.remove('drag'); li.style.transform = `translateY(${(to - from) * h}px)`;
+        setTimeout(() => {
+          const list = rows.map(x => S.trees[+x.dataset.ti].tasks.find(t => t.id === +x.dataset.id));
+          list.splice(to, 0, list.splice(from, 1)[0]);
+          list.forEach((t, i) => { if (t) t.ord = i; });
+          save(); render();
+        }, 200);
+      };
+      addEventListener('pointermove', move); addEventListener('pointerup', up);
+    });
+    ul.addEventListener('click', e => { if (ul.dataset.dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
+  sortable($('pfList')); sortable($('tasks'));
+
+  // ---------- Pomofocus-style report ----------
+  let rpTab = 'sum', rpMode = 'week', rpOff = 0, rpPage = 0, rpEdit = null;
+  const allFocus = () => S.trees.flatMap(tr => (tr.focus || []).map(f => ({ tr, f })));
+  const entries = () => allFocus().sort((a, b) => (b.f.at || Date.parse(b.f.d)) - (a.f.at || Date.parse(a.f.d)));
+  const nameOf = x => x.f.n || x.tr.tasks.find(t => t.id === x.f.t)?.text || 'Focus';
+  const hm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+  const dm = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ /g, '-');
+  const clk = ts => (ts ? new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
+  const startOf = f => f.s || (f.at ? f.at - f.m * 6e4 : 0);
+  const rpAddDays = (d, n) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + n); return iso(x); };
+  const two = n => String(n).padStart(2, '0');
+  function buckets() {
+    const now = new Date();
+    if (rpMode === 'week') {
+      const from = rpAddDays(weekStart(), rpOff * 7);
+      return { title: rpOff ? dm(from) : 'This Week', items: Array.from({ length: 7 }, (_, i) => { const d = rpAddDays(from, i); return { key: d, label: `${new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'short' })} ${+d.slice(8)}` }; }) };
+    }
+    if (rpMode === 'month') {
+      const first = new Date(now.getFullYear(), now.getMonth() + rpOff, 1), n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), pre = iso(first).slice(0, 8);
+      return { title: rpOff ? first.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'This Month', items: Array.from({ length: n }, (_, i) => ({ key: pre + two(i + 1), label: i % 5 ? '' : i + 1 })) };
+    }
+    const y = now.getFullYear() + rpOff;
+    return { title: rpOff ? String(y) : 'This Year', items: Array.from({ length: 12 }, (_, i) => ({ key: `${y}-${two(i + 1)}`, label: new Date(y, i, 1).toLocaleDateString('en-US', { month: 'short' }) })) };
+  }
+  function summaryHtml() {
+    const all = allFocus(), mins = all.reduce((a, x) => a + x.f.m, 0);
+    const seen = new Set(all.map(x => x.f.d).concat(S.trees.flatMap(t => t.logs.map(l => l.d))));
+    const fd = new Set(all.map(x => x.f.d));
+    let d = fd.has(today()) ? today() : rpAddDays(today(), -1), streak = 0;
+    while (fd.has(d)) { streak++; d = rpAddDays(d, -1); }
+    const b = buckets(), per = b.items.map(it => all.filter(x => x.f.d.startsWith(it.key)).reduce((a, x) => a + x.f.m, 0));
+    const top = Math.max(1, Math.ceil(Math.max(...per) / 60));
+    const rows = S.trees.map(tr => ({ tr, m: all.filter(x => x.tr === tr && b.items.some(it => x.f.d.startsWith(it.key))).reduce((a, x) => a + x.f.m, 0) })).filter(r => r.m);
+    const card = (icon, v, label) => `<div class="rp-stat"><span>${icon}</span><b>${v}</b><small>${label}</small></div>`;
+    return `<h3>Activity Summary</h3><div class="rp-stats">${card('🕒', Math.round(mins / 6) / 10, 'hours focused')}${card('📅', seen.size, 'days accessed')}${card('🔥', streak, 'day streak')}</div>
+<h3>Focus Hours</h3><div class="rp-ctl"><div class="rp-seg">${['week', 'month', 'year'].map(m => `<button data-rm="${m}" aria-pressed="${rpMode === m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div><div class="rp-seg"><button data-ro="-1" aria-label="Ager">‹</button><b>${b.title}</b><button data-ro="1" aria-label="Porer"${rpOff ? '' : ' disabled'}>›</button></div></div>
+<div class="rp-chart"><div class="rp-y"><span>${top}h</span><span>${top / 2}h</span><span>0</span></div><div class="rp-bars">${b.items.map((it, i) => `<div class="rp-col${it.key === today() ? ' now' : ''}" title="${it.key}: ${hm(per[i])}"><div><i style="height:${per[i] / 60 / top * 100}%"></i></div><small>${it.label}</small></div>`).join('')}</div></div>
+<table class="rp-table"><tr><th>PROJECT</th><th>TIME (HH:MM)</th></tr>${rows.map(r => `<tr><td>${r.tr.icon} ${esc(r.tr.name)}</td><td>${hm(r.m)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${hm(rows.reduce((a, r) => a + r.m, 0))}</b></td></tr></table>`;
+  }
+  function formHtml(x) {
+    const f = x ? x.f : { d: today(), m: tm.f, at: 0 };
+    return `<form class="rp-form"><label>Date<input name="d" type="date" required value="${f.d}"></label><label>Start Time<input name="s" type="time" value="${clk(startOf(f))}"></label><label>End Time<input name="e" type="time" value="${clk(f.at)}"></label>
+<label class="wide">Task Name<input name="n" required value="${x ? esc(nameOf(x)) : ''}"></label><label>Minutes<input name="m" type="number" min="1" required value="${f.m}"></label>
+${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) => `<option value="${i}"${i === S.cur ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>`}
+<div class="rp-form-foot">${x ? '<button type="button" data-rp="del">Delete</button>' : ''}<span style="flex:1"></span><button type="button" data-rp="cancel">Cancel</button><button class="go">Save</button></div></form>`;
+  }
+  function detailHtml() {
+    const all = entries(), pages = Math.max(1, Math.ceil(all.length / 10));
+    rpPage = Math.min(rpPage, pages - 1);
+    const rows = all.slice(rpPage * 10, rpPage * 10 + 10).map((x, i) => rpEdit === x.f ? formHtml(x) :
+      `<div class="rp-row"><div>${dm(x.f.d)}<small>${x.f.at ? `${clk(startOf(x.f))} ~ ${clk(x.f.at)}` : ''}</small></div><span class="rp-chip">${esc(x.tr.name)}</span><b>${esc(nameOf(x))}</b><span>${x.f.m}</span><button data-ed="${rpPage * 10 + i}" aria-label="Edit">⋮</button></div>`).join('');
+    return `<h3>Focus Time Detail</h3><div class="rp-ctl end"><button data-rp="ins">🕒 Insert</button><button data-rp="csv">⬇ Download</button></div>${rpEdit === 'new' ? formHtml() : ''}<div class="rp-row rp-head"><div>DATE</div><span>PROJECT</span><b>TASK</b><span>MIN</span><span></span></div>${rows || '<p class="mut">Ekhono kono focus session nai.</p>'}<div class="rp-pages"><button data-pg="-1"${rpPage ? '' : ' disabled'}>‹</button><b>${rpPage + 1}</b><button data-pg="1"${rpPage < pages - 1 ? '' : ' disabled'}>›</button></div>`;
+  }
+  function renderRp(anim) {
+    document.querySelectorAll('[data-rt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rt === rpTab));
+    $('rpBody').innerHTML = rpTab === 'sum' ? summaryHtml() : detailHtml();
+    if (anim) { $('rpBody').classList.remove('in'); void $('rpBody').offsetWidth; $('rpBody').classList.add('in'); }
+  }
+  $('rpOpen').onclick = () => { rpEdit = null; renderRp(true); $('rpDlg').showModal(); };
+  $('rpDlg').onclick = e => {
+    if (e.target === $('rpDlg')) return $('rpDlg').close();
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.rp === 'close') return $('rpDlg').close();
+    if (d.rt) { rpTab = d.rt; rpEdit = null; return renderRp(true); }
+    if (d.rm) { rpMode = d.rm; rpOff = 0; return renderRp(); }
+    if (d.ro) { rpOff = Math.min(0, rpOff + +d.ro); return renderRp(); }
+    if (d.pg) { rpPage += +d.pg; rpEdit = null; return renderRp(); }
+    if (d.ed !== undefined) { rpEdit = entries()[+d.ed].f; return renderRp(); }
+    if (d.rp === 'ins') { rpEdit = 'new'; return renderRp(); }
+    if (d.rp === 'cancel') { rpEdit = null; return renderRp(); }
+    if (d.rp === 'del') {
+      if (b.textContent !== 'Pakka?') { b.textContent = 'Pakka?'; return; }
+      S.trees.forEach(t => { t.focus = (t.focus || []).filter(f => f !== rpEdit); });
+      rpEdit = null; save(); render(); return renderRp();
+    }
+    if (d.rp === 'csv') {
+      const q = v => `"${String(v).replace(/"/g, '""')}"`;
+      const rows = [['date', 'project', 'task', 'start', 'end', 'minutes'], ...entries().map(x => [x.f.d, x.tr.name, nameOf(x), clk(startOf(x.f)), clk(x.f.at), x.f.m])];
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' }));
+      a.download = `gach-focus-${today()}.csv`; a.click();
+    }
+  };
+  $('rpDlg').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(e.target)), at = t => (t ? new Date(`${v.d}T${t}`).getTime() : 0);
+    const data = { d: v.d, m: Math.max(1, +v.m | 0), n: v.n.trim(), s: at(v.s), at: at(v.e) };
+    if (rpEdit === 'new') { const tr = S.trees[+v.tr]; (tr.focus = tr.focus || []).push({ t: 0, ...data }); } else Object.assign(rpEdit, data);
+    rpEdit = null; save(); render(); renderRp();
+  });
+
   function render(fresh) {
+    renderPf();
     clearInterval(replayT);
     $('proj').innerHTML = S.trees.map((t, i) => `<option value="${i}"${i === S.cur ? ' selected' : ''}>${t.icon} ${esc(t.name)}</option>`).join('');
     $('vTree').setAttribute('aria-pressed', S.view === 'tree');
@@ -2695,10 +3049,9 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   $('btnShuru').onclick = () => {
     recordActivity();
     const p = P(), step = ($('nextStepInput').value || '').trim() || 'Focus session';
-    const log = { id: Date.now(), d: today(), t: 'w', n: `${hhmm()} shuru — ${step}`, x: '', b: activeDal };
-    p.logs.push(log); p.step = step; tm.treeIdx = S.cur; save(); render(log.id);
+    p.step = step; tm.treeIdx = S.cur; save(); render();
     if (!tm.end) { if (tm.mode !== 'f') { tm.mode = 'f'; tm.left = dur('f'); } toggle(); }
-    $('info').textContent = `🔴 ${hhmm()} shuru logged on ${p.name}!`;
+    $('info').textContent = `🔴 ${hhmm()} shuru: ${step}`;
   };
 
   $('btnKorsi').onclick = () => { $('korsiBar').hidden = !$('korsiBar').hidden; if (!$('korsiBar').hidden) $('korsiNext').focus(); };
@@ -2706,7 +3059,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   $('korsiConfirm').onclick = () => {
     const p = P(), step = ($('nextStepInput').value || '').trim() || 'Completed step';
     const isProof = $('korsiProof').checked, nextVal = $('korsiNext').value.trim();
-    const log = { id: Date.now(), d: today(), t: isProof ? 'f' : 'w', n: `Korsi ✅ ${step}`, x: nextVal, b: activeDal };
+    const log = { id: Date.now(), d: today(), t: isProof ? 'f' : 'w', n: `Done ✅ ${step}`, x: nextVal, b: activeDal };
     p.logs.push(log);
     if (nextVal) p.step = nextVal;
     $('korsiProof').checked = false; $('korsiNext').value = ''; $('korsiBar').hidden = true;
@@ -2721,7 +3074,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     if (!what || !step) return;
     P().blockers.push({ id: Date.now(), b: activeDal, what, step, resolved: false, d: today() });
     P().step = step; save(); $('atkaDlg').close(); render();
-    $('info').textContent = `🐛 Atka logged & 2-min step pinned!`;
+    $('info').textContent = `🐛 Blocker saved & 2-min step pinned!`;
   };
 
   $('atkaList').onclick = e => {
@@ -2741,7 +3094,8 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     if (!t) return;
     if (a === 'done') {
       if (!t.done) {
-        const log = { id: Date.now(), d: today(), t: 'w', n: `Korsi ✅ ${t.text}`, x: '', b: t.b || 0 };
+        flyLeaf(el);
+        const log = { id: Date.now(), d: today(), t: 'w', n: `Done ✅ ${t.text}`, x: '', b: t.b || 0 };
         tr.logs.push(log); t.done = today(); t.log = log.id;
         if (tm.task === id) { tm.task = 0; tsave(); }
         save(); render(log.id);
@@ -2763,18 +3117,6 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   $('radarList').onclick = handleTaskClick;
   $('tasks').onclick = handleTaskClick;
 
-  $('taskForm').onsubmit = e => {
-    e.preventDefault(); recordActivity();
-    const v = $('tnew').value.trim(); if (!v) return;
-    P().tasks.push({
-      id: Date.now(), text: v, b: +$('tlimb').value, due: $('tdue').value,
-      star: filt === 'today' ? 1 : 0, fun: $('tfun').checked ? 1 : 0, later: $('tlater').checked ? 1 : 0, done: ''
-    });
-    $('tnew').value = $('tdue').value = ''; $('tfun').checked = $('tlater').checked = false;
-    if (filt === 'done') filt = 'open';
-    save(); render();
-  };
-
   $('seedForm').onsubmit = e => {
     e.preventDefault(); recordActivity();
     const title = $('sTitle').value.trim(); if (!title) return;
@@ -2791,7 +3133,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     else if (a === 'task') {
       const tr = S.trees.find(t => t.id === s.treeId) || P();
       tr.tasks.push({ id: Date.now(), text: s.title, b: 0, due: '', star: 1, fun: 1, later: 0, done: '' });
-      save(); render(); $('info').textContent = `✅ Promoted "${s.title}" to ${tr.name} Kaaj!`;
+      save(); render(); $('info').textContent = `✅ Promoted "${s.title}" to ${tr.name} tasks!`;
     } else if (a === 'proof') {
       const tr = S.trees.find(t => t.kind === 'money') || P();
       const log = { id: Date.now(), d: today(), t: 'f', n: `🥭 Validated: ${s.title}`, x: '', b: 0 };
@@ -2827,8 +3169,8 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       <div class="row" style="margin-bottom:10px;">
         <span class="badge">🍃 ${totLeaves} Leaves</span>
         <span class="badge">🥭 ${totProofs} Proofs</span>
-        <span class="badge">🐛 ${openBlks} Open Atka</span>
-        <span class="badge">🌰 ${S.seeds.length} Beej</span>
+        <span class="badge">🐛 ${openBlks} blockers</span>
+        <span class="badge">🌰 ${S.seeds.length} ideas</span>
       </div>
       ${rows.map(r => `
         <div class="bar-row">
@@ -2839,8 +3181,8 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
       `).join('')}
     `;
 
-    lastWeeklyMd = `# Gach · Bagan Weekly Snapshot (${cutoff} → ${today()})\n` +
-      `- 🍃 Leaves: ${totLeaves} | 🥭 Proofs: ${totProofs} | 🐛 Open Atka: ${openBlks} | 🌰 Beej Vault: ${S.seeds.length}\n\n` +
+    lastWeeklyMd = `# Gach Weekly Snapshot (${cutoff} → ${today()})\n` +
+      `- 🍃 Leaves: ${totLeaves} | 🥭 Proofs: ${totProofs} | 🐛 Blockers: ${openBlks} | 🌰 Ideas: ${S.seeds.length}\n\n` +
       rows.map(r => `- ${r.tr.icon} **${r.tr.name}**: ${r.mins} min focus, ${r.lvs} leaves, ${r.prs} proofs`).join('\n');
     $('weeklyDlg').showModal();
   };
@@ -2885,8 +3227,8 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   $('lowBtn').onclick = () => {
     const L = sorted(), back = [...L].reverse(), win = back.find(l => l.t === 'f') || L[0];
     $('lowBox').innerHTML = L.length
-      ? `<h3>🌿 Low lagtese?</h3><p class="big">${days(L)} din er jatray ${L.length} ta kaj.</p><p>Eta tui korsili (${win.d}): ${link(win.n)}</p><p><strong>Ekhon shudhu eita:</strong> ${esc(P().step || topTask()?.text || '10 minute er ekta choto kaj bech ne.')}</p>`
-      : `<h3>🌱 Shuru ta choto hok</h3><p>Ekhono log nai. Ajker ekta 2-minute er kaj diye Shuru chapo.</p>`;
+      ? `<h3>🌿 Motivation dorkar?</h3><p class="big">${days(L)} din er jatray ${L.length} ta kaj.</p><p>Eta tui korsili (${win.d}): ${link(win.n)}</p><p><strong>Ekhon shudhu eita:</strong> ${esc(P().step || topTask()?.text || '10 minute er ekta choto kaj bech ne.')}</p>`
+      : `<h3>🌱 Choto kore shuru koro</h3><p>Ekhono log nai. Ajker ekta 2-minute er kaj diye Start chapo.</p>`;
     $('lowDlg').showModal();
   };
 
@@ -2902,13 +3244,13 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
   $('proj').onchange = e => { S.cur = +e.target.value; capTreeIdx = S.cur; activeDal = 0; save(); hint(); render(); };
   const openName = (m, v) => {
     modeDlg = m;
-    $('nameDlgTitle').textContent = m === 'limb' ? 'Notun Dal' : m === 'lren' ? 'Dal er naam' : m === 'author' ? 'Drawn by' : 'Tree er naam';
+    $('nameDlgTitle').textContent = m === 'limb' ? 'New category' : m === 'lren' ? 'Category name' : m === 'author' ? 'Drawn by' : 'Project name';
     $('pname').value = v; $('nameDlg').showModal();
   };
   $('add').onclick = () => { if (S.trees.length >= 5) { $('info').textContent = '5 tar beshi tree hobe na.'; return; } openName('add', ''); };
   $('ren').onclick = () => openName('ren', P().name);
-  $('limbAdd').onclick = () => { if (P().limbs.length >= 6) { $('info').textContent = '5 tar beshi custom dal hobe na.'; return; } openName('limb', ''); };
-  $('limbRen').onclick = () => { const idx = +$('limb').value; if (idx === 0) { $('info').textContent = 'Sob kaj protected branch.'; return; } openName('lren', P().limbs[idx]); };
+  $('limbAdd').onclick = () => { if (P().limbs.length >= 6) { $('info').textContent = '5 tar beshi custom category hobe na.'; return; } openName('limb', ''); };
+  $('limbRen').onclick = () => { const idx = +$('limb').value; if (idx === 0) { $('info').textContent = 'General protected branch.'; return; } openName('lren', P().limbs[idx]); };
 
   $('nameForm').onsubmit = e => {
     e.preventDefault();
@@ -2917,7 +3259,7 @@ dialog .field label { display: block; font-size: 12px; font-weight: 700; color: 
     else if (modeDlg === 'limb') { P().limbs.push(n); activeDal = P().limbs.length - 1; }
     else if (modeDlg === 'lren') P().limbs[activeDal || +$('limb').value] = n;
     else if (modeDlg === 'ren') P().name = n;
-    else { S.trees.push(normalizeTree({ name: n, icon: '🌳', kind: 'life', limbs: ['Sob kaj'] }, S.trees.length)); S.cur = S.trees.length - 1; activeDal = 0; }
+    else { S.trees.push(normalizeTree({ name: n, icon: '🌳', kind: 'life', limbs: ['General'] }, S.trees.length)); S.cur = S.trees.length - 1; activeDal = 0; }
     save(); $('nameDlg').close(); hint(); render();
   };
 
