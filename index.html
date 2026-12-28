@@ -1217,6 +1217,40 @@ body.dim::after{content:"";position:fixed;inset:-40px;pointer-events:none;z-inde
 @keyframes jonaki{35%{transform:translate(16px,-20px);opacity:.35}70%{transform:translate(-14px,-8px);opacity:1}to{transform:translate(8px,-34px);opacity:.55}}
 body.dim #zenDone,body.dim #zenExit{color:#cdeed7;border-color:rgba(140,220,165,.25);background:rgba(10,30,19,.75)}
 @media (prefers-reduced-motion:reduce){body.dim::after{animation:none}}
+
+/* polish + motion */
+:root{--ease:cubic-bezier(.22,1,.36,1)}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+*{scrollbar-width:thin;scrollbar-color:rgba(120,180,140,.35) transparent}
+.pomo-face b,#zenTime{font-variant-numeric:tabular-nums}
+:where(button,select,input,textarea,#pfList li){transition:transform .35s var(--ease),box-shadow .35s var(--ease),background-color .3s,border-color .3s,color .3s,filter .3s,opacity .3s}
+:where(button:not(:disabled)):hover{filter:brightness(1.12)}
+button:not(:disabled):active{transform:scale(.96);transition-duration:.08s}
+#pfList li:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.22)}
+:is(input,select,textarea):focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 35%,transparent)}
+dialog[open]{animation:popIn .42s var(--ease)}
+dialog[open]::backdrop{animation:fadeIn .42s ease;backdrop-filter:blur(6px)}
+.rp-col{animation:riseBar .7s var(--ease) backwards}
+body.zen #zenBar,body.zen #zenTime{animation:riseIn .6s var(--ease) backwards}
+#pomoCard,#pfNow{animation:riseIn .55s var(--ease) backwards}
+@keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes riseBar{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(-30% 0 0 0)}}
+#ambDock{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;color:#e6f7ea}
+#ambDock button{border:1px solid rgba(140,220,165,.22);background:rgba(12,34,22,.88);color:inherit;border-radius:12px;padding:9px 13px;font-weight:600}
+#ambBtn{display:flex;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);backdrop-filter:blur(10px)}
+#ambBtn span{display:flex;gap:2px;align-items:flex-end;height:12px}
+#ambBtn i{width:3px;height:5px;border-radius:2px;background:#7ee2a2}
+#ambDock.playing i{animation:eq .9s ease-in-out infinite alternate}#ambDock.playing i:nth-child(2){animation-delay:-.6s}#ambDock.playing i:nth-child(3){animation-delay:-.3s}
+@keyframes eq{to{height:12px}}
+#ambPanel{width:270px;padding:14px;border-radius:20px;background:rgba(8,24,15,.93);border:1px solid rgba(140,220,165,.2);box-shadow:0 24px 60px rgba(0,0,0,.55);backdrop-filter:blur(14px);display:grid;gap:10px;animation:popIn .35s var(--ease)}
+#ambPanel[hidden]{display:none}
+.amb-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ambDock button[aria-pressed="true"]{background:linear-gradient(180deg,#3f9d66,#27704a);border-color:#8ff0b2}
+#ambPanel label{display:flex;gap:10px;align-items:center}#ambVol{flex:1;accent-color:#6fe09a}
+body.dim #ambBtn,body.zen #ambBtn{opacity:.6}body.dim #ambBtn:hover,body.zen #ambBtn:hover{opacity:1}
+@media (max-width:600px){body.dim #ambDock,body.zen #ambDock{bottom:84px}}
 </style>
 </head>
 <body>
@@ -3586,6 +3620,64 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
   $('zenDone').onclick = () => leaveFocus(true);
   $('zenExit').onclick = () => leaveFocus(false);
   addEventListener('keydown', e => { if (e.key === 'Escape' && tm.hold && !document.querySelector('dialog[open]')) leaveFocus(false); });
+  // Ambience (synthesized, no files) + 60fps timer ring
+  {
+    const KEY = 'gach-amb', st = { on: [], vol: 0.5 };
+    try { Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+    const W = () => Math.random() * 2 - 1;
+    const br = () => { let b = 0; return () => (b = (b + 0.02 * W()) / 1.02) * 3.5; };
+    const pk = () => { let a = 0, b = 0, c = 0; return () => { const w = W(); a = .99765 * a + w * .099; b = .963 * b + w * .2965; c = .57 * c + w * 1.0526; return (a + b + c + w * .1848) * .11; }; };
+    const fill = (d, f) => { for (let i = 0; i < d.length; i++) d[i] = f(i); };
+    const hits = (d, sr, n, sec, make) => { for (let k = 0; k < n; k++) { const f = make(), len = sec * sr | 0, at = Math.random() * (d.length - len) | 0; for (let i = 0; i < len; i++) d[at + i] += f(i / sr); } };
+    const click = (amp, decay) => () => { const a = amp * Math.random(); return t => W() * a * Math.exp(-t * decay); };
+    const SND = {
+      brown: ['Brown noise', d => { const n = br(); fill(d, () => n() * .5); }],
+      pink: ['Pink noise', d => { const n = pk(); fill(d, () => n()); }],
+      rain: ['Rain', (d, sr) => { const n = pk(); fill(d, () => n() * .6 + W() * .05); hits(d, sr, 1100, .012, click(.3, 500)); }],
+      waves: ['Ocean', (d, sr) => { const n = br(); fill(d, i => n() * (.12 + .7 * Math.sin(Math.PI * i / sr / 8) ** 2)); }],
+      wind: ['Wind', (d, sr) => { let y = 0; fill(d, i => { const x = Math.sin(2 * Math.PI * i / sr / 8); y += (.025 + .018 * x) * (W() - y); return y * (2 + x); }); }],
+      fire: ['Campfire', (d, sr) => { const n = br(); fill(d, () => n() * .3); hits(d, sr, 280, .02, click(.7, 300)); }],
+      birds: ['Jungle birds', (d, sr) => { const n = pk(); fill(d, () => n() * .12); hits(d, sr, 28, .13, () => { const f = 2200 + Math.random() * 2000; return t => Math.sin(2 * Math.PI * (f * t + 5000 * t * t)) * Math.sin(Math.PI * t / .13) * .09; }); }],
+      night: ['Night', (d, sr) => { const n = br(); fill(d, i => { const t = i / sr; return n() * .08 + (t % 1 < .35 && t * 22 % 1 < .5 ? Math.sin(2 * Math.PI * 4300 * t) * .05 : 0); }); }]
+    };
+    const dock = document.createElement('div');
+    dock.id = 'ambDock';
+    dock.innerHTML = `<div id="ambPanel" hidden><b>Ambience (mix korte paro)</b><div class="amb-grid">${Object.entries(SND).map(([id, [n]]) => `<button type="button" data-a="${id}">${n}</button>`).join('')}</div><label>Volume <input type="range" id="ambVol" min="0" max="1" step="0.01"></label><button type="button" data-a="off">All off</button></div><button type="button" id="ambBtn" aria-label="Ambience sounds"><span><i></i><i></i><i></i></span>Sound</button>`;
+    document.body.appendChild(dock);
+    const panel = dock.querySelector('#ambPanel'), vol = dock.querySelector('#ambVol'), live = {};
+    let ac, out, until = 0;
+    const sync = () => {
+      const play = st.on.length > 0 && (Date.now() < until || (!!tm.end && tm.mode === 'f'));
+      dock.classList.toggle('playing', play);
+      dock.querySelectorAll('[data-a]').forEach(b => b.setAttribute('aria-pressed', st.on.includes(b.dataset.a)));
+      if (!ac) { if (!play) return; ac = new AudioContext(); out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination); }
+      if (play && ac.state === 'suspended') ac.resume();
+      out.gain.setTargetAtTime(play ? st.vol : 0, ac.currentTime, .5);
+      Object.entries(SND).forEach(([id, [, gen]]) => {
+        const want = st.on.includes(id);
+        if (want && !live[id]) {
+          const sr = ac.sampleRate, len = sr * 16, fade = sr / 2, raw = new Float32Array(len + fade);
+          gen(raw, sr);
+          for (let i = 0; i < fade; i++) raw[i] = raw[i] * Math.sqrt(i / fade) + raw[len + i] * Math.sqrt(1 - i / fade);
+          const buf = ac.createBuffer(1, len, sr); buf.copyToChannel(raw.subarray(0, len), 0);
+          const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(out); src.start(); live[id] = src;
+        } else if (!want && live[id]) { live[id].stop(); delete live[id]; }
+      });
+    };
+    const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+    vol.value = st.vol;
+    vol.oninput = () => { st.vol = +vol.value; until = Date.now() + 3000; keep(); sync(); };
+    dock.onclick = e => {
+      if (e.target.closest('#ambBtn')) { panel.hidden = !panel.hidden; return; }
+      const id = e.target.closest('[data-a]')?.dataset.a; if (!id) return;
+      st.on = id === 'off' ? [] : st.on.includes(id) ? st.on.filter(x => x !== id) : [...st.on, id];
+      until = Date.now() + 5000; keep(); sync();
+    };
+    addEventListener('pointerdown', e => { if (!dock.contains(e.target)) panel.hidden = true; if (ac?.state === 'suspended') ac.resume(); });
+    setInterval(sync, 400); sync();
+    const ring = () => { if (tm.end) paintArc(); requestAnimationFrame(ring); };
+    requestAnimationFrame(ring);
+  }
   // Bootstrap
   if (!tm.end) tm.hold = 0;
   $('date').value = today();
