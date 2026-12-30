@@ -4082,7 +4082,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     function setTimer(v) {
       if (v.end && v.end < now() - 6e4) { v.end = 0; v.left = dur(v.mode); }
       Object.assign(tm, v); if (tm.end) { tm.hold = 1; tm.seen = today(); }
-      tsave(); last = timerStr(); paint(); if (tm.end) startPomoRaf();
+      tsave(); last = timerStr(); fill(); paint(); if (tm.end) startPomoRaf();
     }
     function push() {
       if (!col || !live || !st.joined || !navigator.onLine) return;
