@@ -2371,6 +2371,9 @@ body.aod #toast{display:none}#toast{width:max-content;max-width:92vw}
   const SVG_VOL_ON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
   const SVG_VOL_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
 
+  // server time = local clock + offset, so every device counts the same timer alike (per device, not synced)
+  let clockOff = +localStorage.getItem('gach-off') || 0;
+  const now = () => Date.now() + clockOff;
   let tm = {
     f: 30, s: 10, l: 30, r: 4,
     autoWork: false, autoBreak: false, tick: false, notify: true, mute: false,
@@ -2390,7 +2393,7 @@ body.aod #toast{display:none}#toast{width:max-content;max-width:92vw}
   } catch (e) {}
 
   const dur = m => (m === 'f' ? tm.f : m === 's' ? tm.s : tm.l) * 60;
-  if (tm.end && tm.end < Date.now() - 6e4) { tm.end = 0; tm.left = dur(tm.mode); }
+  if (tm.end && tm.end < now() - 6e4) { tm.end = 0; tm.left = dur(tm.mode); }
   const tsave = () => { try { localStorage.setItem(TKEY, JSON.stringify(tm)); } catch (e) {} };
 
   const isToday = t => !!(t.star || (t.due && t.due <= today()));
@@ -2486,7 +2489,7 @@ body.aod #toast{display:none}#toast{width:max-content;max-width:92vw}
     } catch (e) {}
   }
 
-  const secs = () => tm.end ? Math.max(0, Math.ceil((tm.end - Date.now()) / 1000)) : tm.left;
+  const secs = () => tm.end ? Math.max(0, Math.ceil((tm.end - now()) / 1000)) : tm.left;
 
   function applyPomoTheme(id) {
     tm.theme = POMO_THEMES.some(x => x.id === id) ? id : 'pomotroid';
@@ -2517,7 +2520,7 @@ body.aod #toast{display:none}#toast{width:max-content;max-width:92vw}
 
   function paintArc() {
     const totalMs = Math.max(1000, dur(tm.mode) * 1000);
-    const remMs = tm.end ? Math.max(0, tm.end - Date.now()) : tm.left * 1000;
+    const remMs = tm.end ? Math.max(0, tm.end - now()) : tm.left * 1000;
     const ratio = Math.min(1, Math.max(0, remMs / totalMs));
     $('arc').style.strokeDashoffset = (POMO_CIRC * (1 - ratio)).toFixed(2);
   }
@@ -2578,7 +2581,7 @@ body.aod #toast{display:none}#toast{width:max-content;max-width:92vw}
     } else {
       pfPick();
       if (tm.mode === 'f' && tm.left === dur('f')) tm.st = Date.now();
-      tm.end = Date.now() + tm.left * 1000;
+      tm.end = now() + tm.left * 1000;
       tm.hold = 1; tm.seen = today();
       $('guardrail').hidden = true;
       playStart();
@@ -2614,7 +2617,7 @@ body.aod #toast{display:none}#toast{width:max-content;max-width:92vw}
     else { tm.round = tm.mode === 'l' ? 1 : tm.round + 1; tm.mode = 'f'; }
     tm.left = dur(tm.mode);
     const shouldAuto = done && (tm.mode === 'f' ? tm.autoWork : tm.autoBreak);
-    tm.end = shouldAuto ? (Date.now() - tm.end < 5000 ? tm.end : Date.now()) + tm.left * 1000 : 0;
+    tm.end = shouldAuto ? (now() - tm.end < 5000 ? tm.end : now()) + tm.left * 1000 : 0;
     if (done) {
       if (!fxAlarm()) { if (wasF) playFocusDone(); else playBreakDone(); }
       if (tm.notify) {
@@ -3865,7 +3868,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       cool = tm.mode === 'f' ? 0 : 1;
       tint = themeTint();
       document.body.style.setProperty('--leaf', tint);
-      const rem = tm.end ? Math.max(0, tm.end - Date.now()) : tm.left * 1000, p = clamp(1 - rem / Math.max(1000, dur(tm.mode) * 1000));
+      const rem = tm.end ? Math.max(0, tm.end - now()) : tm.left * 1000, p = clamp(1 - rem / Math.max(1000, dur(tm.mode) * 1000));
       bg.classList.toggle('rest', !tm.end && p > 0);
       const amount = Math.round((cool ? 1 - p : p) * 800) / 800;   // break: the light drains back to the stem
       const key = `${amount} ${k} ${tint} ${W} ${H}`;
@@ -4077,7 +4080,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       save(); render();
     }
     function setTimer(v) {
-      if (v.end && v.end < Date.now() - 6e4) { v.end = 0; v.left = dur(v.mode); }
+      if (v.end && v.end < now() - 6e4) { v.end = 0; v.left = dur(v.mode); }
       Object.assign(tm, v); if (tm.end) { tm.hold = 1; tm.seen = today(); }
       tsave(); last = timerStr(); paint(); if (tm.end) startPomoRaf();
     }
@@ -4112,7 +4115,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       keep(); say('Sync hoye ache'); push();
     }
     function onUser(u) {
-      stop?.(); stop = col = null; live = false; R = {};
+      stop?.(); stop = col = null; live = false; R = {}; let clocked = false;
       btn.textContent = u ? 'Sign out' : 'Sign in with Google';
       if (!u) return say('Sign in korle PC ar phone sync hobe');
       if (st.uid !== u.uid) {
@@ -4124,8 +4127,19 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       stop = col.onSnapshot({ includeMetadataChanges: true }, snap => {
         R = {}; snap.forEach(d => Object.assign(R, d.data().i || {}));
         live = !snap.metadata.fromCache;
+        if (live && !clocked) { clocked = true; syncClock(col.doc('clock')); }
         if (live) apply(); else say('Offline, net ashle sync hobe');
       }, e => say('Sync error: ' + e.code));
+    }
+    async function syncClock(ref) {
+      try {
+        const by = Math.random(), t0 = Date.now();
+        await ref.set({ t: firebase.firestore.FieldValue.serverTimestamp(), by });
+        const t1 = Date.now(), d = (await ref.get({ source: 'server' })).data();
+        const off = Math.round(d.t.toMillis() - (t0 + t1) / 2);
+        if (d.by !== by || Math.abs(off - clockOff) < 500) return;
+        clockOff = off; localStorage.setItem('gach-off', off); paint();
+      } catch (e) {}
     }
     async function boot() {
       if (ready) return;
@@ -4149,7 +4163,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     syncDone = run => {
       if (!st.uid || !canSave) return run();
       const at = tm.end;
-      if (Date.now() - at > 3000 && navigator.onLine) { // just woke up: give the cloud a moment first
+      if (now() - at > 3000 && navigator.onLine) { // just woke up: give the cloud a moment first
         if (late[0] !== at) late = [at, Date.now()];
         if (Date.now() - late[1] < 8000) return;
       }
