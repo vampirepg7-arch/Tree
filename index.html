@@ -2,7 +2,9 @@
 <html lang="bn-Latn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Gach · Bagan OS</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
@@ -1083,8 +1085,8 @@ dialog.rp[open]{animation:cardIn .34s cubic-bezier(.25,1.2,.4,1)}dialog.rp::back
 :root[data-theme="dark"] #pfList li.done [data-p=check]{background:#2f9e5f;color:#fff}
 :root[data-theme="dark"] #pfList [data-p=edit]{background:transparent;border-color:#262626;color:#999}
 :root[data-theme="dark"] #pomoCard[data-pomo-theme="pomofocus"]{--p-bg:#0b0b0b;--p-surface:#141414;--p-accent:#ededed;--p-track:#222;--p-border:#1f1f1f;--p-muted:#8f8f8f;--p-text:#ededed;--p-focus:#ededed;--p-short:#4cc2a0;--p-long:#5aa9e6;background:#0b0b0b;border:1px solid #1f1f1f}
-:root[data-theme="dark"] #pomoCard[data-pomo-theme="pomofocus"][data-pomo-phase="s"]{--p-bg:#0b0b0b;--p-surface:#141414;--p-accent:#4cc2a0}
-:root[data-theme="dark"] #pomoCard[data-pomo-theme="pomofocus"][data-pomo-phase="l"]{--p-bg:#0b0b0b;--p-surface:#141414;--p-accent:#5aa9e6}
+:root[data-theme="dark"] body:not(.dim) #pomoCard[data-pomo-theme="pomofocus"][data-pomo-phase="s"]{--p-bg:#0b0b0b;--p-surface:#141414;--p-accent:#4cc2a0}
+:root[data-theme="dark"] body:not(.dim) #pomoCard[data-pomo-theme="pomofocus"][data-pomo-phase="l"]{--p-bg:#0b0b0b;--p-surface:#141414;--p-accent:#5aa9e6}
 :root[data-theme="dark"] #pomoCard[data-pomo-theme="pomofocus"] .pomo-play{background:#e8e8e8;color:#000}
 
 /* polish */
@@ -1122,7 +1124,7 @@ body.zen aside,body.zen .sheet-head,body.zen #info{display:none!important}
 body.zen .sheet{border-color:transparent!important;background:transparent!important;box-shadow:none;padding-bottom:150px}
 /* jungle skin */
 :root[data-theme="dark"]{--grid:#0d1710}
-:root[data-theme="dark"] body:not(.zen){background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%235fae72' fill-opacity='.13'><g transform='rotate(180 50 50)'><path d='M100 0C72 20 52 46 44 92' fill='none' stroke='%235fae72' stroke-opacity='.22'/><path d='M82 14q-22-8-30 8q20 9 30-8zM68 29q0 22 22 24q1-21-22-24zM56 47q-24-3-29 16q22 7 29-16zM49 63q8 20 27 15q-6-19-27-15z'/></g></svg>") left -20px bottom -20px/320px no-repeat fixed,url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%235fae72' fill-opacity='.13'><path d='M100 0C72 20 52 46 44 92' fill='none' stroke='%235fae72' stroke-opacity='.22'/><path d='M82 14q-22-8-30 8q20 9 30-8zM68 29q0 22 22 24q1-21-22-24zM56 47q-24-3-29 16q22 7 29-16zM49 63q8 20 27 15q-6-19-27-15z'/></svg>") right -20px top -20px/240px no-repeat fixed,#000}
+:root[data-theme="dark"] body:not(.zen):not(.dim){background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%235fae72' fill-opacity='.13'><g transform='rotate(180 50 50)'><path d='M100 0C72 20 52 46 44 92' fill='none' stroke='%235fae72' stroke-opacity='.22'/><path d='M82 14q-22-8-30 8q20 9 30-8zM68 29q0 22 22 24q1-21-22-24zM56 47q-24-3-29 16q22 7 29-16zM49 63q8 20 27 15q-6-19-27-15z'/></g></svg>") left -20px bottom -20px/320px no-repeat fixed,url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%235fae72' fill-opacity='.13'><path d='M100 0C72 20 52 46 44 92' fill='none' stroke='%235fae72' stroke-opacity='.22'/><path d='M82 14q-22-8-30 8q20 9 30-8zM68 29q0 22 22 24q1-21-22-24zM56 47q-24-3-29 16q22 7 29-16zM49 63q8 20 27 15q-6-19-27-15z'/></svg>") right -20px top -20px/240px no-repeat fixed,#000}
 :root[data-theme="dark"] :where(body:not(.zen)) :where(.box,.capture-box,.tabs,dialog){border:1px solid transparent!important;border-radius:16px;background:linear-gradient(165deg,#0d150f,#080b09 65%) padding-box,linear-gradient(150deg,rgba(128,196,136,.4),rgba(255,255,255,.05) 38%,rgba(255,255,255,.04) 70%,rgba(184,134,88,.34)) border-box!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 28px rgba(0,0,0,.55)}
 :root[data-theme="dark"] :where(body:not(.zen)) :where(.box,.capture-box){background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%235fae72' fill-opacity='.13'><path d='M100 0C72 20 52 46 44 92' fill='none' stroke='%235fae72' stroke-opacity='.22'/><path d='M82 14q-22-8-30 8q20 9 30-8zM68 29q0 22 22 24q1-21-22-24zM56 47q-24-3-29 16q22 7 29-16zM49 63q8 20 27 15q-6-19-27-15z'/></svg>") top right/88px no-repeat padding-box,linear-gradient(165deg,#0d150f,#080b09 65%) padding-box,linear-gradient(150deg,rgba(128,196,136,.4),rgba(255,255,255,.05) 38%,rgba(255,255,255,.04) 70%,rgba(184,134,88,.34)) border-box!important}
 :root[data-theme="dark"] :where(body:not(.zen)) :where(.sheet){border:1px solid transparent!important;border-radius:18px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' fill='%235fae72' fill-opacity='.07'><path d='M0 120V78q20-30 40 0q10-45 45-10q25-50 55 0q15-20 35 5q30-55 60-5q20-25 40 5q25-40 50 0q20-30 45 0q15-15 30 5v47z'/></svg>") left bottom/500px 150px repeat-x padding-box,url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%235fae72' fill-opacity='.13'><path d='M100 0C72 20 52 46 44 92' fill='none' stroke='%235fae72' stroke-opacity='.22'/><path d='M82 14q-22-8-30 8q20 9 30-8zM68 29q0 22 22 24q1-21-22-24zM56 47q-24-3-29 16q22 7 29-16zM49 63q8 20 27 15q-6-19-27-15z'/></svg>") top right/170px no-repeat padding-box,linear-gradient(165deg,#0d150f,#080b09 65%) padding-box,linear-gradient(150deg,rgba(128,196,136,.4),rgba(255,255,255,.05) 38%,rgba(255,255,255,.04) 70%,rgba(184,134,88,.34)) border-box!important}
@@ -1171,6 +1173,23 @@ body.zen::before{content:"● FOCUS";position:fixed;top:18px;left:0;right:0;text
 .pf-menu{position:absolute;top:100%;right:0;z-index:20;box-shadow:0 14px 36px rgba(0,0,0,.7)}
 .pf-menu button{background-image:none!important;box-shadow:none!important}
 li.grp{pointer-events:none;font-weight:800;font-size:12px;color:var(--pri);letter-spacing:.04em}
+/* dim focus: one large leaf behind the card */
+#leafBg{display:none;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(60% 65% at 50% 40%,rgba(80,170,112,.13),transparent 70%),linear-gradient(#06170e,#010603)}
+body.dim #leafBg{display:block}
+/* sway, pulse and fireflies are CSS transform/opacity only, so they cost almost no CPU */
+#leafSway{position:absolute;inset:0;transform-origin:8% 92%;transition:opacity .6s;animation:leafSway 7s ease-in-out infinite alternate}
+@keyframes leafSway{from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}
+#leafCv{position:absolute;left:-60px;top:-60px;width:calc(100% + 120px);height:calc(100% + 120px);transform-origin:8% 92%;animation:leafBreathe 4.6s ease-in-out infinite alternate}
+@keyframes leafBreathe{from{transform:skewX(-.3deg) scale(.996)}to{transform:skewX(.3deg) scale(1.008)}}
+#leafBg.rest #leafSway{opacity:.55}
+#leafBg .ff{position:absolute;width:16px;height:16px;border-radius:50%;opacity:.08;background:radial-gradient(circle closest-side,rgb(233,255,170),rgba(233,255,170,.35) 30%,transparent);animation:ffDrift var(--d) ease-in-out var(--o) infinite alternate,ffGlow 10.5s ease-in-out var(--o) infinite}
+@keyframes ffDrift{from{transform:translate(-34px,26px)}to{transform:translate(34px,-26px)}}
+@keyframes ffGlow{0%,100%{opacity:.08}50%{opacity:.38}}
+@media(prefers-reduced-motion:reduce){#leafSway,#leafCv,#leafBg .ff{animation:none}}
+body.dim .app{position:relative;z-index:1}
+body.dim aside{overflow:visible}
+#zenLeaf{padding:7px 14px;border-radius:99px;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--ink)}
+@media(max-width:600px){body.dim #pomoCard[data-pomo-theme][data-pomo-phase]{background:linear-gradient(170deg,rgba(17,44,29,.76),rgba(4,14,9,.84))}}
 #pfList li.cur,:root[data-theme] #pfList li.cur{border-left:6px solid var(--pri)!important;box-shadow:0 0 0 2px var(--pri)!important}
 #tact{width:70px}
 #zenBar .zen-row{flex-wrap:wrap;justify-content:center}
@@ -1186,7 +1205,7 @@ body.zen:not([data-ph="f"])::after{box-shadow:inset 0 0 140px 14px rgba(90,170,2
 html body.dim{background-color:#051009}
 html body.dim .app{background:transparent}
 body.dim #pomoCard[data-pomo-theme][data-pomo-phase]{--p-bg:transparent;--p-surface:rgba(34,82,52,.45);--p-accent:#6fe09a;--p-text:#eafff0;--p-muted:#93b8a0;--p-track:rgba(130,210,160,.13);--p-border:rgba(140,220,165,.2);color:#eafff0;
- background:radial-gradient(120% 70% at 50% 0,rgba(72,160,100,.22),transparent 60%),linear-gradient(170deg,rgba(17,44,29,.88),rgba(4,14,9,.94));border:1px solid rgba(150,230,175,.22);border-radius:28px;box-shadow:0 34px 90px rgba(0,0,0,.65),0 0 70px rgba(70,200,120,.14),inset 0 1px 0 rgba(210,255,220,.14);backdrop-filter:blur(10px)}
+ background:radial-gradient(120% 70% at 50% 0,rgba(72,160,100,.22),transparent 60%),linear-gradient(170deg,rgba(17,44,29,.88),rgba(4,14,9,.94));border:1px solid rgba(150,230,175,.22);border-radius:28px;box-shadow:0 34px 90px rgba(0,0,0,.65),0 0 70px rgba(70,200,120,.14),inset 0 1px 0 rgba(210,255,220,.14)}
 body.dim #pomoCard[data-pomo-theme]:not([data-pomo-phase="f"]){--p-accent:#8fdccb}
 body.dim #pomoCard .pomo-dial{filter:drop-shadow(0 0 16px rgba(111,224,154,.28))}
 body.dim #pomoCard .pomo-face b{text-shadow:0 0 34px rgba(111,224,154,.35)}
@@ -1194,10 +1213,7 @@ body.dim #pomoCard .pomo-play{color:#04140b!important;background:linear-gradient
 body.dim #pfNow{color:#eafff0}body.dim #pfNow small{color:#84ad92}
 body.dim::before{color:#8ff0b2;text-shadow:0 0 18px rgba(111,224,154,.6)}
 body.dim:not([data-ph="f"])::before{color:#a5e8da}
-body.dim::after{content:"";position:fixed;inset:-40px;pointer-events:none;z-index:40;background:radial-gradient(circle at 9% 70%,rgba(233,255,170,.95) 0 1.5px,rgba(170,255,120,.22) 4px,transparent 11px),radial-gradient(circle at 17% 28%,rgba(233,255,170,.95) 0 1.5px,rgba(170,255,120,.22) 4px,transparent 11px),radial-gradient(circle at 27% 86%,rgba(233,255,170,.95) 0 1.5px,rgba(170,255,120,.22) 4px,transparent 11px),radial-gradient(circle at 34% 14%,rgba(233,255,170,.95) 0 1.5px,rgba(170,255,120,.22) 4px,transparent 11px),radial-gradient(circle at 68% 18%,rgba(233,255,170,.95) 0 1.5px,rgba(170,255,120,.22) 4px,transparent 11px),radial-gradient(circle at 76% 81%,rgba(233,255,170,.95) 0 1.5px,rgba(170,255,120,.22) 4px,transparent 11px),radial-gradient(circle at 85% 38%,rgba(233,255,170,.95) 0 1.5px,rgba(170,255,120,.22) 4px,transparent 11px),radial-gradient(circle at 93% 64%,rgba(233,255,170,.95) 0 1.5px,rgba(170,255,120,.22) 4px,transparent 11px);animation:jonaki 18s ease-in-out infinite alternate}
-@keyframes jonaki{35%{transform:translate(16px,-20px);opacity:.35}70%{transform:translate(-14px,-8px);opacity:1}to{transform:translate(8px,-34px);opacity:.55}}
 body.dim #zenDone,body.dim #zenExit{color:#cdeed7;border-color:rgba(140,220,165,.25);background:rgba(10,30,19,.75)}
-@media (prefers-reduced-motion:reduce){body.dim::after{animation:none}}
 
 /* polish + motion */
 :root{--ease:cubic-bezier(.22,1,.36,1)}
@@ -1218,20 +1234,14 @@ body.zen #zenBar,body.zen #zenTime{animation:riseIn .6s var(--ease) backwards}
 @keyframes fadeIn{from{opacity:0}}
 @keyframes riseIn{from{opacity:0;transform:translateY(14px)}}
 @keyframes riseBar{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(-30% 0 0 0)}}
-#ambDock{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;color:#e6f7ea}
-#ambDock button{border:1px solid rgba(140,220,165,.22);background:rgba(12,34,22,.88);color:inherit;border-radius:12px;padding:9px 13px;font-weight:600}
-#ambBtn{display:flex;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);backdrop-filter:blur(10px)}
-#ambBtn span{display:flex;gap:2px;align-items:flex-end;height:12px}
-#ambBtn i{width:3px;height:5px;border-radius:2px;background:#7ee2a2}
-#ambDock.playing i{animation:eq .9s ease-in-out infinite alternate}#ambDock.playing i:nth-child(2){animation-delay:-.6s}#ambDock.playing i:nth-child(3){animation-delay:-.3s}
-@keyframes eq{to{height:12px}}
-#ambPanel{width:270px;padding:14px;border-radius:20px;background:rgba(8,24,15,.93);border:1px solid rgba(140,220,165,.2);box-shadow:0 24px 60px rgba(0,0,0,.55);backdrop-filter:blur(14px);display:grid;gap:10px;animation:popIn .35s var(--ease)}
-#ambPanel[hidden]{display:none}
+#ambPanel{display:grid;gap:10px;margin-bottom:12px}
+#ambPanel button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:9px 12px;font-weight:600}
 .amb-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#ambDock button[aria-pressed="true"]{background:linear-gradient(180deg,#3f9d66,#27704a);border-color:#8ff0b2}
+#ambPanel button[aria-pressed="true"]{background:#2f7d53;border-color:#8ff0b2;color:#fff}
 #ambPanel label{display:flex;gap:10px;align-items:center}#ambVol{flex:1;accent-color:#6fe09a}
-body.dim #ambBtn,body.zen #ambBtn{opacity:.6}body.dim #ambBtn:hover,body.zen #ambBtn:hover{opacity:1}
-@media (max-width:600px){body.dim #ambDock,body.zen #ambDock{bottom:84px}}
+body.dim #toast{bottom:80px}body.zen #toast{bottom:auto;top:56px}
+.rp-stat b{white-space:nowrap}
+@media(max-width:600px){.rp-stats{gap:8px}.rp-stat{padding:10px 8px}.rp-stat span{float:none;display:block;text-align:left;font-size:18px}.rp-stat b{font-size:23px}}
 #toast{position:fixed;left:50%;bottom:24px;z-index:80;display:flex;gap:14px;align-items:center;padding:10px 12px 10px 18px;border-radius:14px;background:#0c2216;color:#e6f7ea;border:1px solid rgba(140,220,165,.3);box-shadow:0 16px 40px rgba(0,0,0,.45);transform:translate(-50%,20px);opacity:0;visibility:hidden;transition:.35s var(--ease)}
 #toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
 #toast button,#helpDlg button,#goalDlg button{background:#2f7d53;color:#fff;border:0;border-radius:9px;padding:7px 14px;font-weight:700}
@@ -1253,16 +1263,50 @@ body.zen #goalPill,body.dim #goalPill{display:none}
 .pf-col:hover i,.pf-col:focus i{background:color-mix(in srgb,var(--c) 52%,transparent)}
 .pf-col small{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%) rotate(-18deg);white-space:nowrap;font-size:11px;color:var(--mut)}
 .pf-col.now small{color:var(--ink);font-weight:800}
-.pf-tip{position:absolute;top:8px;left:50%;transform:translate(-50%,6px);z-index:5;padding:8px 12px;border-radius:8px;background:rgba(0,0,0,.88);color:#fff;font-size:12px;white-space:nowrap;pointer-events:none;opacity:0;transition:.25s var(--ease)}
-.pf-col:hover .pf-tip,.pf-col:focus .pf-tip{opacity:1;transform:translate(-50%,0)}
-.pf-col:first-child .pf-tip{left:0;transform:none}.pf-col:nth-last-child(-n+2) .pf-tip{left:auto;right:0;transform:none}
+/* hover/tap data replaces the legend above the plot, so it never covers a bar */
+.pf-read{display:grid;justify-items:center;align-items:center;margin:10px 0}
+.pf-read>*{grid-area:1/1}
+.pf-read .pf-legend{margin:0}
+.pf-read.has .pf-legend{visibility:hidden}
+.pf-tip{visibility:hidden;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 14px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;font-size:13px;pointer-events:none}
+.pf-tip.on{visibility:visible}
+.pf-tip i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;background:var(--c)}
+.pf-col.sel{background:color-mix(in srgb,currentColor 7%,transparent)}
+.pf-col.sel i{background:color-mix(in srgb,var(--c) 52%,transparent)}
 .pf-vs{font-size:13px;color:var(--mut);text-align:center}
 @keyframes pfGrow{from{transform:scaleY(0)}}
 body[data-ph="f"] #zenSkip{display:none}
 #zenSkip{padding:8px 18px;border-radius:99px;background:#2f7d53;color:#fff;border:0;font-weight:700}
+/* dim colours all come from --leaf, set from the Pomodoro theme and phase */
+body.dim{--lf:var(--leaf,143,240,178)}
+body.dim #leafBg{background:radial-gradient(60% 65% at 50% 40%,rgba(var(--lf),.14),transparent 70%),linear-gradient(color-mix(in srgb,rgb(var(--lf)) 9%,#010203),color-mix(in srgb,rgb(var(--lf)) 2%,#010203))}
+body.dim #leafBg .ff{background:radial-gradient(circle closest-side,rgb(var(--lf)),rgba(var(--lf),.35) 30%,transparent)}
+body.dim #pomoCard[data-pomo-theme][data-pomo-phase]{--p-surface:rgba(var(--lf),.14);--p-accent:rgb(var(--lf));--p-text:#f4f8f6;--p-muted:color-mix(in srgb,rgb(var(--lf)) 45%,#9aa);--p-track:rgba(var(--lf),.14);--p-border:rgba(var(--lf),.2);color:#f4f8f6;background:radial-gradient(120% 70% at 50% 0,rgba(var(--lf),.2),transparent 60%),linear-gradient(170deg,color-mix(in srgb,rgb(var(--lf)) 15%,rgba(3,7,9,.9)),rgba(3,6,8,.94));border-color:rgba(var(--lf),.24);box-shadow:0 34px 90px rgba(0,0,0,.65),0 0 70px rgba(var(--lf),.14),inset 0 1px 0 rgba(255,255,255,.12)}
+@media(max-width:600px){body.dim #pomoCard[data-pomo-theme][data-pomo-phase]{background:linear-gradient(170deg,color-mix(in srgb,rgb(var(--lf)) 15%,rgba(3,7,9,.76)),rgba(3,6,8,.84))}}
+body.dim #pomoCard .pomo-dial{filter:drop-shadow(0 0 16px rgba(var(--lf),.3))}
+body.dim #pomoCard .pomo-face b{text-shadow:0 0 34px rgba(var(--lf),.36)}
+body.dim #pomoCard .pomo-play{color:#05100c!important;background:linear-gradient(180deg,color-mix(in srgb,rgb(var(--lf)) 65%,#fff),color-mix(in srgb,rgb(var(--lf)) 78%,#000))!important;box-shadow:0 10px 30px rgba(var(--lf),.32),inset 0 1px 0 rgba(255,255,255,.55)}
+body.dim::before,body.dim[data-ph]::before{color:color-mix(in srgb,rgb(var(--lf)) 80%,#fff);text-shadow:0 0 18px rgba(var(--lf),.6)}
+body.dim #zenDone,body.dim #zenExit{color:#eef6f3;border-color:rgba(var(--lf),.3);background:color-mix(in srgb,rgb(var(--lf)) 10%,rgba(5,10,12,.8))}
+body.dim #zenSkip{background:color-mix(in srgb,rgb(var(--lf)) 45%,#000)}
+#idleDim{position:fixed;inset:0;z-index:90;background:#000;opacity:0;pointer-events:none;transition:opacity .4s}
+#idleDim.on{opacity:.35;transition:opacity 2.5s}
+#aod{display:none;position:fixed;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:6vmin;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);color:#f4f8f6;text-align:center;touch-action:manipulation}
+body.aod{overflow:hidden}body.aod #aod{display:flex}
+body.aod .app,body.aod #zenBar{visibility:hidden}body.aod.dim::before{display:none}
+#aodPhase{font-size:14px;font-weight:800;letter-spacing:.35em;color:rgb(var(--lf))}
+#aodTime{font-size:min(29vw,30vh);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;text-shadow:0 0 40px rgba(var(--lf),.45)}
+.a-bar{height:4px;border-radius:4px;background:rgba(var(--lf),.18)}.a-bar i{display:block;height:100%;border-radius:4px;background:rgb(var(--lf))}
+.a-side{display:grid;justify-items:center;gap:16px}
+#aodTask{max-width:80vw;font-size:18px;opacity:.75;overflow-wrap:anywhere}
+#aodPlay{min-width:170px;padding:15px 30px;border-radius:99px;border:1px solid rgba(var(--lf),.45);background:rgba(var(--lf),.16);color:inherit;font-weight:800;font-size:17px;letter-spacing:.12em}
+#aodNote{max-width:260px;font-size:12px;opacity:.7}
+#aodExit{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;padding:10px 16px;border:0;border-radius:99px;background:rgba(255,255,255,.08);color:inherit;opacity:.65}
+@media(orientation:landscape){#aod{flex-direction:row;gap:6vw}#aodTime{font-size:min(21vw,48vh)}.a-side{max-width:30vw}#aodTask{max-width:28vw}}
 </style>
 </head>
 <body>
+<div id="leafBg" aria-hidden="true"><div id="leafSway"><canvas id="leafCv"></canvas></div><i class="ff" style="left:22%;top:12%;--d:23s;--o:-3s"></i><i class="ff" style="left:79%;top:49%;--d:29s;--o:-11s"></i><i class="ff" style="left:14%;top:26%;--d:19s;--o:-7s"></i><i class="ff" style="left:68%;top:63%;--d:26s;--o:-1s"></i><i class="ff" style="left:31%;top:73%;--d:31s;--o:-15s"></i><i class="ff" style="left:86%;top:17%;--d:21s;--o:-9s"></i><i class="ff" style="left:9%;top:54%;--d:27s;--o:-5s"></i></div>
 <div class="app">
   <!-- ==================== LEFT: ARCHITECTURAL BLUEPRINT CANVAS ==================== -->
   <section class="sheet">
@@ -1708,7 +1752,7 @@ body[data-ph="f"] #zenSkip{display:none}
   </form>
 </dialog>
 
-<div id="zenBar"><div id="zenTask"></div><b id="zenTime"></b><div class="zen-row"><button type="button" id="zenPause">Pause</button><button type="button" id="zenDim">🌙 Dim</button><button type="button" id="zenSkip">⏭ Focus shuru</button><button type="button" id="zenDone">✔ Task done</button><button type="button" id="zenExit">✕ Exit</button></div></div>
+<div id="zenBar"><div id="zenTask"></div><b id="zenTime"></b><div class="zen-row"><button type="button" id="zenPause">Pause</button><button type="button" id="zenDim">🌙 Dim</button><button type="button" id="zenLeaf" title="Leaf glow strength"></button><button type="button" id="zenSkip">⏭ Focus shuru</button><button type="button" id="zenDone">✔ Task done</button><button type="button" id="zenExit">✕ Exit</button></div></div>
 <script>
 (() => {
   'use strict';
@@ -2479,7 +2523,7 @@ body[data-ph="f"] #zenSkip{display:none}
     $('play').textContent = tm.end ? 'PAUSE' : 'START';
     $('play').classList.toggle('on', !!tm.end);
     if (tm.end && tm.mode === 'f') tm.hold = 1;
-    const dimNow = !!tm.hold && tm.dimOn === true;
+    const dimNow = document.body.classList.contains('aod') || (!!tm.hold && tm.dimOn === true);
     if (dimNow && !document.body.classList.contains('dim')) tab('focus');
     document.body.classList.toggle('dim', dimNow);
     const z = !!tm.hold && !dimNow;
@@ -3154,8 +3198,8 @@ body[data-ph="f"] #zenSkip{display:none}
     const card = (icon, v, label) => `<div class="rp-stat"><span>${icon}</span><b>${v}</b><small>${label}</small></div>`;
     return `<h3>Activity Summary</h3><div class="rp-stats">${card('🕒', Math.round(mins / 6) / 10, 'hours focused')}${card('📅', seen.size, 'days accessed')}${card('🔥', streak, 'day streak')}</div>
 <h3>Focus Hours</h3><div class="rp-ctl"><div class="rp-seg">${['week', 'month', 'year'].map(m => `<button data-rm="${m}" aria-pressed="${rpMode === m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div><div class="rp-seg"><button data-ro="-1" aria-label="Ager">‹</button><b>${b.title}</b><button data-ro="1" aria-label="Porer"${rpOff ? '' : ' disabled'}>›</button></div></div>
-<div class="pf-legend">${used.map(u => `<span><i style="--c:${u.c}"></i>${esc(u.tr.name)}</span>`).join('')}</div>
-<div class="pf-chart"><div class="pf-y">${Array.from({ length: ticks + 1 }, (_, i) => `<span style="bottom:${i / ticks * 100}%">${+(i * step).toFixed(1)}</span>`).join('')}</div><div class="pf-plot" style="--g:${100 / ticks}%">${b.items.map((it, i) => { const t = data[i].reduce((a, n) => a + n, 0); return `<div class="pf-col${(it.keys || []).includes(today()) ? ' now' : ''}" tabindex="0">${data[i].map((m, j) => m ? `<i style="--c:${used[j].c};height:${m / 60 / top * 100}%"></i>` : '').join('')}<small>${it.label}</small><div class="pf-tip"><b>${it.label}</b>${data[i].map((m, j) => m ? `<div>${esc(used[j].tr.name)}: ${hm(m)}</div>` : '').join('')}<b>TOTAL: ${hm(t)}</b></div></div>`; }).join('')}</div></div>${vs}
+<div class="pf-read"><div class="pf-legend">${used.map(u => `<span><i style="--c:${u.c}"></i>${esc(u.tr.name)}</span>`).join('')}</div>${b.items.map((it, i) => `<div class="pf-tip"><b>${it.label}</b>${data[i].map((m, j) => m ? `<span><i style="--c:${used[j].c}"></i>${esc(used[j].tr.name)}: ${hm(m)}</span>` : '').join('')}<b>Total: ${hm(data[i].reduce((a, n) => a + n, 0))}</b></div>`).join('')}</div>
+<div class="pf-chart"><div class="pf-y">${Array.from({ length: ticks + 1 }, (_, i) => `<span style="bottom:${i / ticks * 100}%">${+(i * step).toFixed(1)}</span>`).join('')}</div><div class="pf-plot" style="--g:${100 / ticks}%">${b.items.map((it, i) => { const t = data[i].reduce((a, n) => a + n, 0); return `<div class="pf-col${(it.keys || []).includes(today()) ? ' now' : ''}" tabindex="0" aria-label="${it.label}, total ${hm(t)}">${data[i].map((m, j) => m ? `<i style="--c:${used[j].c};height:${m / 60 / top * 100}%"></i>` : '').join('')}<small>${it.label}</small></div>`; }).join('')}</div></div>${vs}
 <table class="rp-table"><tr><th>PROJECT</th><th>TIME (HH:MM)</th></tr>${used.map((u, j) => `<tr><td><span class="pf-legend"><span><i style="--c:${u.c}"></i>${esc(u.tr.name)}</span></span></td><td>${hm(data.reduce((a, v) => a + v[j], 0))}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${hm(data.flat().reduce((a, n) => a + n, 0))}</b></td></tr></table>`;
   }
   function formHtml(x) {
@@ -3178,6 +3222,19 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     if (anim) { $('rpBody').classList.remove('in'); void $('rpBody').offsetWidth; $('rpBody').classList.add('in'); }
   }
   $('rpOpen').onclick = () => { rpEdit = null; renderRp(true); $('rpDlg').showModal(); };
+  const rpPick = col => {
+    const box = $('rpBody').querySelector('.pf-read'); if (!box) return;
+    const i = col ? [...col.parentNode.children].indexOf(col) : -1;
+    box.classList.toggle('has', i >= 0);
+    box.querySelectorAll('.pf-tip').forEach((t, n) => t.classList.toggle('on', n === i));
+    $('rpBody').querySelectorAll('.pf-col').forEach((c, n) => c.classList.toggle('sel', n === i));
+  };
+  const rpCol = e => e.target.closest?.('.pf-col');
+  $('rpBody').addEventListener('pointerover', e => rpPick(rpCol(e)));
+  $('rpBody').addEventListener('click', e => { if (rpCol(e)) rpPick(rpCol(e)); });
+  $('rpBody').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') rpPick(null); });
+  $('rpBody').addEventListener('focusin', e => rpPick(rpCol(e)));
+  $('rpBody').addEventListener('focusout', e => { if (!e.relatedTarget?.closest?.('.pf-col')) rpPick(null); });
   $('rpDlg').onclick = e => {
     if (e.target === $('rpDlg')) return $('rpDlg').close();
     const b = e.target.closest('button'); if (!b) return;
@@ -3582,6 +3639,11 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
   });
   $('setBtn').onclick = () => setDlg.showModal();
   $('setX').onclick = () => setDlg.close();
+  // the backdrop and the box padding share a target, so compare coordinates; a slider drag that ends outside must not close it
+  const outside = e => { const r = setDlg.getBoundingClientRect(); return e.target === setDlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
+  let pressedOut = false;
+  setDlg.addEventListener('pointerdown', e => { pressedOut = outside(e); });
+  setDlg.addEventListener('click', e => { if (pressedOut && outside(e)) setDlg.close(); });
 
   $('zenPause').onclick = () => { $('zenPause').blur(); $('play').click(); };
 
@@ -3665,16 +3727,15 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     };
     if (tm.snd) { if (!st.on.includes(tm.snd)) st.on.push(tm.snd); st.vol = (tm.vol ?? 30) / 100; tm.snd = ''; tsave(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
     [$('fxSnd').previousElementSibling, $('fxSnd'), $('fxVol')].forEach(x => x && (x.hidden = true));
-    const dock = document.createElement('div');
-    dock.id = 'ambDock';
-    dock.innerHTML = `<div id="ambPanel" hidden><b>Ambience (mix korte paro)</b><div class="amb-grid">${Object.entries(SND).map(([id, [n]]) => `<button type="button" data-a="${id}">${n}</button>`).join('')}</div><label>Volume <input type="range" id="ambVol" min="0" max="1" step="0.01"></label><button type="button" data-a="off">All off</button></div><button type="button" id="ambBtn" aria-label="Ambience sounds"><span><i></i><i></i><i></i></span>Sound</button>`;
-    document.body.appendChild(dock);
-    const panel = dock.querySelector('#ambPanel'), vol = dock.querySelector('#ambVol'), live = {};
+    const panel = document.createElement('div');
+    panel.id = 'ambPanel';
+    panel.innerHTML = `<b>Ambience (mix korte paro)</b><div class="amb-grid">${Object.entries(SND).map(([id, [n]]) => `<button type="button" data-a="${id}">${n}</button>`).join('')}</div><label>Volume <input type="range" id="ambVol" min="0" max="1" step="0.01"></label><button type="button" data-a="off">All off</button>`;
+    $('fxBox').before(panel);
+    const vol = panel.querySelector('#ambVol'), live = {};
     let ac, out, until = 0;
     const sync = () => {
       const play = st.on.length > 0 && (Date.now() < until || (!!tm.end && tm.mode === 'f'));
-      dock.classList.toggle('playing', play);
-      dock.querySelectorAll('[data-a]').forEach(b => b.setAttribute('aria-pressed', st.on.includes(b.dataset.a)));
+      panel.querySelectorAll('[data-a]').forEach(b => b.setAttribute('aria-pressed', st.on.includes(b.dataset.a)));
       if (!ac) { if (!play) return; ac = new AudioContext(); out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination); }
       if (play && ac.state === 'suspended') ac.resume();
       out.gain.setTargetAtTime(play ? st.vol : 0, ac.currentTime, .5);
@@ -3692,16 +3753,138 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
     vol.value = st.vol;
     vol.oninput = () => { st.vol = +vol.value; until = Date.now() + 3000; keep(); sync(); };
-    dock.onclick = e => {
-      if (e.target.closest('#ambBtn')) { panel.hidden = !panel.hidden; return; }
+    panel.onclick = e => {
       const id = e.target.closest('[data-a]')?.dataset.a; if (!id) return;
       st.on = id === 'off' ? [] : st.on.includes(id) ? st.on.filter(x => x !== id) : [...st.on, id];
       until = Date.now() + 5000; keep(); sync();
     };
-    addEventListener('pointerdown', e => { if (!dock.contains(e.target)) panel.hidden = true; if (ac?.state === 'suspended') ac.resume(); });
+    addEventListener('pointerdown', () => { if (ac?.state === 'suspended') ac.resume(); });
     setInterval(sync, 400); sync();
     const ring = () => { if (tm.end) paintArc(); requestAnimationFrame(ring); };
     requestAnimationFrame(ring);
+  }
+  // Dim focus: one large, faint leaf behind the card. Light moves stem to tip with session progress.
+  {
+    const cv = $('leafCv'), g = cv.getContext('2d'), btn = $('zenLeaf'), bg = $('leafBg');
+    const LEVELS = [['Off', 0], ['Low', 0.7], ['Medium', 1], ['High', 1.35]];
+    const level = () => LEVELS[tm.leaf] ? tm.leaf : 2;
+    const dimC = document.createElement('canvas'), litC = document.createElement('canvas'), tmpC = document.createElement('canvas');
+    const SOFT = 0.28, PAD = 60;   // width of the fade between lit and unlit
+    let W = 0, H = 0, dpr = 1, leaf, cool = 0, drawn = '', made = '';
+    const clamp = v => Math.max(0, Math.min(1, v)), mix = (a, b, t) => a + (b - a) * t;
+    let tint = '143,240,178';
+    const tone = al => `rgba(${tint},${Math.min(0.95, al)})`;
+    // Pomofocus uses slate/white for focus, which looks grey on a dark leaf, so it gets its own set.
+    const PF = ['#8ff0b2', '#2fd6c3', '#5c8dff'];
+    // same hue as the theme colour, lifted so it reads on a dark background
+    const lift = hex => {
+      const [r, g2, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+      const hi = Math.max(r, g2, b), lo = Math.min(r, g2, b), d = hi - lo, l0 = (hi + lo) / 2;
+      const h = !d ? 0 : hi === r ? ((g2 - b) / d + 6) % 6 : hi === g2 ? (b - r) / d + 2 : (r - g2) / d + 4;
+      const sat = d ? d / (1 - Math.abs(2 * l0 - 1)) : 0, L = 0.72, a = Math.min(1, Math.max(sat, 0.55)) * Math.min(L, 1 - L);
+      return [0, 8, 4].map(n => { const k = (n + h * 2) % 12; return Math.round(255 * (L - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }).join(',');
+    };
+    const themeTint = () => {
+      const i = tm.mode === 'f' ? 0 : tm.mode === 's' ? 1 : 2;
+      return lift(tm.theme === 'pomofocus' ? PF[i] : (POMO_THEMES.find(x => x.id === tm.theme) || POMO_THEMES[1]).dots[i + 1]);
+    };
+    const bez = (a, c, b) => Array.from({ length: 25 }, (_, i) => { const t = i / 24, u = 1 - t; return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y }; });
+    // local space: stem end (0,0), tip (0,-L). Seeded random keeps the same leaf on every resize.
+    function build() {
+      let seed = 11;
+      const rnd = (a = 0, b = 1) => a + (b - a) * ((seed = seed * 16807 % 2147483647) / 2147483647);
+      const base = { x: W * 0.08, y: H * 0.92 }, tip = { x: W * 0.96, y: H * 0.06 };
+      const L = Math.hypot(tip.x - base.x, tip.y - base.y), half = Math.min(L * 0.31, Math.max(W, H) * 0.31);
+      const rib = t => ({ x: Math.sin(t * Math.PI * 1.6) * half * 0.07 + t * t * half * 0.1, y: -L * t });
+      const wid = t => half * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(t, 0.74))), 0.92) * (1 - 0.1 * t);
+      const edge = (t, s) => ({ x: rib(t).x + s * wid(t) * (s < 0 ? 1 : 0.93), y: rib(t).y });
+      const wavy = (pts, amp) => { const f = rnd(0.35, 0.8), ph = rnd(0, 6); return pts.map((p, i) => { const e = Math.sin(Math.PI * i / 24) * amp; return { x: p.x + Math.sin(i * f + ph) * e, y: p.y + Math.cos(i * f * 1.7 + ph) * e }; }); };
+      const outline = [];
+      for (let i = 0; i <= 60; i++) outline.push(edge(i / 60, -1));
+      for (let i = 60; i >= 0; i--) outline.push(edge(i / 60, 1));
+      const veins = [], twigs = [], cross = [];
+      for (const s of [-1, 1]) {
+        let prev;
+        for (let t0 = rnd(0.04, 0.09); t0 < 0.87; t0 += rnd(0.06, 0.135)) {
+          const a = rib(t0), e = edge(Math.min(0.97, t0 + rnd(0.1, 0.23)), s), r = rnd(0.72, 0.97);
+          const end = { x: mix(a.x, e.x, r), y: mix(a.y, e.y, r) };
+          const f = 0.4 + 0.6 * wid(t0) / half;
+          const pts = wavy(bez(a, { x: mix(a.x, end.x, rnd(0.4, 0.7)), y: mix(a.y, end.y, rnd(0.1, 0.48)) }, end), half * 0.016 * f);
+          veins.push({ pts, w: rnd(2, 3.4) * f });
+          for (let n = rnd(1.5, 4.5) | 0, j = 0; j < n; j++) {
+            const p = pts[rnd(4, 21) | 0], len = half * rnd(0.06, 0.17) * f;
+            twigs.push(wavy(bez(p, { x: p.x + s * len * 0.6, y: p.y - len * rnd(-0.1, 0.4) }, { x: p.x + s * len, y: p.y - len * rnd(-0.2, 1) }), half * 0.006));
+          }
+          if (prev) for (let j = 0; j < 3; j++) {
+            const p = prev[rnd(5, 22) | 0], q = pts[rnd(3, 20) | 0];
+            cross.push(wavy(bez(p, { x: (p.x + q.x) / 2 + rnd(-0.04, 0.04) * half, y: (p.y + q.y) / 2 }, q), half * 0.012));
+          }
+          prev = pts;
+        }
+      }
+      leaf = { base, angle: Math.atan2(tip.x - base.x, base.y - tip.y), L, outline, veins, twigs, cross,
+        rib: Array.from({ length: 25 }, (_, i) => rib(i / 24 * 0.985)),
+        stalk: bez({ x: -L * 0.025, y: L * 0.06 }, { x: -2, y: L * 0.025 }, { x: 0, y: 0 }) };
+    }
+    const place = x => { x.setTransform(dpr, 0, 0, dpr, 0, 0); x.translate(PAD + leaf.base.x, PAD + leaf.base.y); x.rotate(leaf.angle); };
+    const path = (x, pts) => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)); };
+    // a vein that is thick at its root and thins toward its end
+    const taper = (x, pts, w, al) => {
+      const n = pts.length - 1, side = [[], []];
+      pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], d = Math.hypot(b.x - a.x, b.y - a.y) || 1, h = w * (1 - 0.85 * i / n) / 2, nx = -(b.y - a.y) / d * h, ny = (b.x - a.x) / d * h; side[0].push({ x: p.x + nx, y: p.y + ny }); side[1].push({ x: p.x - nx, y: p.y - ny }); });
+      path(x, side[0].concat(side[1].reverse())); x.fillStyle = tone(al); x.fill();
+    };
+    function layer(c, o) {
+      c.width = cv.width; c.height = cv.height;
+      const x = c.getContext('2d'); place(x); x.lineCap = x.lineJoin = 'round';
+      path(x, leaf.outline); x.closePath(); x.fillStyle = tone(o.fill); x.fill(); x.lineWidth = 1.2; x.strokeStyle = tone(o.edge); x.stroke();
+      const thin = (list, w, al) => { x.lineWidth = w; x.strokeStyle = tone(al); list.forEach(p => { path(x, p); x.stroke(); }); };
+      thin(leaf.cross, 0.8, o.cross); thin(leaf.twigs, 1, o.twig);
+      x.shadowColor = tone(o.glow); x.shadowBlur = o.glow ? 14 * dpr : 0;
+      leaf.veins.forEach(v => taper(x, v.pts, v.w, o.vein));
+      taper(x, leaf.rib, 6, o.rib); thin([leaf.stalk], 4, o.rib);
+    }
+    // Redraw only when something you can see has changed.
+    const frame = () => {
+      if (!document.body.classList.contains('dim')) return;
+      const d = Math.min(1.5, devicePixelRatio || 1), k = LEVELS[level()][1];
+      if (W !== innerWidth || H !== innerHeight || d !== dpr || !leaf) {
+        W = innerWidth; H = innerHeight; dpr = d; cv.width = Math.round((W + 2 * PAD) * d); cv.height = Math.round((H + 2 * PAD) * d); build(); made = drawn = '';
+      }
+      cool = tm.mode === 'f' ? 0 : 1;
+      tint = themeTint();
+      document.body.style.setProperty('--leaf', tint);
+      const rem = tm.end ? Math.max(0, tm.end - Date.now()) : tm.left * 1000, p = clamp(1 - rem / Math.max(1000, dur(tm.mode) * 1000));
+      bg.classList.toggle('rest', !tm.end && p > 0);
+      const amount = Math.round((cool ? 1 - p : p) * 800) / 800;   // break: the light drains back to the stem
+      const key = `${amount} ${k} ${tint} ${W} ${H}`;
+      if (key === drawn) return;
+      drawn = key;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      if (!k) return;
+      if (made !== `${k} ${tint}`) {
+        made = `${k} ${tint}`;
+        const q = k;
+        layer(dimC, { fill: 0.012, edge: 0.04, cross: 0.018, twig: 0.028, vein: 0.045, rib: 0.065, glow: 0 });
+        layer(litC, { fill: 0.11 * q, edge: 0.3 * q, cross: 0.13 * q, twig: 0.24 * q, vein: 0.42 * q, rib: 0.6 * q, glow: 0.7 * q });
+      }
+      g.drawImage(dimC, 0, 0);
+      if (!amount) return;
+      tmpC.width = cv.width; tmpC.height = cv.height;
+      const t = tmpC.getContext('2d'); t.drawImage(litC, 0, 0);
+      place(t); t.globalCompositeOperation = 'destination-in';
+      const fade = t.createRadialGradient(0, 0, 0, 0, 0, leaf.L), front = amount * (1 + SOFT);
+      for (let i = 0; i <= 32; i++) { const v = clamp((i / 32 - front + SOFT) / SOFT); fade.addColorStop(i / 32, `rgba(0,0,0,${1 - v * v * (3 - 2 * v)})`); }
+      t.fillStyle = fade; t.fillRect(-2 * W, -2 * H, 4 * W, 4 * H);
+      g.drawImage(tmpC, 0, 0);
+    };
+    const label = () => { btn.textContent = `🍃 ${LEVELS[level()][0]}`; };
+    const row = document.createElement('div'); row.className = 'set-row'; row.append('Dim mode leaf', btn); setDlg.querySelector('h4').before(row);
+    btn.onclick = () => { btn.blur(); tm.leaf = (level() + 1) % LEVELS.length; tsave(); label(); frame(); };
+    label();
+    setInterval(frame, 200);
+    addEventListener('resize', frame);
+    new MutationObserver(frame).observe(document.body, { attributeFilter: ['class'] });
   }
   // Undo, shortcuts, daily goal + heatmap, backup reminder
   {
@@ -3755,6 +3938,49 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     if (!+get('gach-lastbak', 0)) put('gach-lastbak', Date.now() - 8 * 864e5);
     if (Date.now() - +get('gach-lastbak', 0) > 7 * 864e5) setTimeout(() => show('7 din backup nao nai', 'Backup', () => $('exp').click()), 1500);
   }
+  // Always on display (phone as a desk timer) + soft dim after 45 s without input
+  {
+    const body = document.body;
+    body.insertAdjacentHTML('beforeend', '<div id="aod"><button type="button" id="aodExit">✕ Exit</button><div><div id="aodPhase"></div><div id="aodTime"></div><div class="a-bar"><i id="aodBar"></i></div></div><div class="a-side"><div id="aodTask"></div><button type="button" id="aodPlay"></button><small id="aodNote"></small></div></div><div id="idleDim"></div>');
+    $('dimBtn').insertAdjacentHTML('afterend', '<button type="button" id="aodBtn" class="pomo-icon-btn" title="Always on display" aria-label="Always on display">⛶</button>');
+    let lock = null, idleT;
+    const on = () => body.classList.contains('aod');
+    const keepOn = async () => {
+      if (!on() || lock || document.visibilityState !== 'visible') return;
+      try {
+        const got = await navigator.wakeLock.request('screen');
+        if (!on()) return got.release();
+        lock = got; lock.onrelease = () => { lock = null; }; $('aodNote').textContent = '';
+      } catch (e) { $('aodNote').textContent = 'Screen jagiye rakha gelo na. Phone er screen timeout barao.'; }
+    };
+    const update = () => {
+      if (!on()) return;
+      for (const [to, from] of [['aodTime', 'clock'], ['aodPhase', 'phase'], ['aodPlay', 'play']]) $(to).textContent = $(from).textContent;
+      $('aodTask').textContent = (S.trees[tm.treeIdx] || P()).tasks.find(x => x.id === tm.task)?.text || P().name;
+      $('aodBar').style.width = `${Math.max(0, Math.min(100, 100 * (1 - secs() / dur(tm.mode))))}%`;
+    };
+    const leave = () => {
+      body.classList.remove('aod'); lock?.release(); lock = null;
+      if (document.fullscreenElement) document.exitFullscreen();
+      paint();
+    };
+    $('aodBtn').onclick = () => {
+      body.classList.add('aod'); paint(); update();
+      document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+      keepOn();
+    };
+    $('aodExit').onclick = leave;
+    $('aodPlay').onclick = () => { $('play').click(); update(); };
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && on()) leave(); });
+    document.addEventListener('visibilitychange', keepOn);
+    setInterval(update, 250);
+    // shift a few pixels each minute so an OLED screen does not burn in
+    setInterval(() => { const d = () => Math.round(Math.random() * 14 - 7); for (const el of $('aod').children) if (el.id !== 'aodExit') el.style.translate = `${d()}px ${d()}px`; }, 60000);
+    const wake = () => { $('idleDim').classList.remove('on'); clearTimeout(idleT); idleT = setTimeout(() => $('idleDim').classList.add('on'), 45000); };
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(n => addEventListener(n, wake, { capture: true, passive: true }));
+    wake();
+  }
+
   // Task search
   {
     const list = $('pfList'), q = document.createElement('input');
