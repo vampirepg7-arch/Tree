@@ -1303,6 +1303,16 @@ body.aod .app,body.aod #zenBar{visibility:hidden}body.aod.dim::before{display:no
 #aodNote{max-width:260px;font-size:12px;opacity:.7}
 #aodExit{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;padding:10px 16px;border:0;border-radius:99px;background:rgba(255,255,255,.08);color:inherit;opacity:.65}
 @media(orientation:landscape){#aod{flex-direction:row;gap:6vw}#aodTime{font-size:min(21vw,48vh)}.a-side{max-width:30vw}#aodTask{max-width:28vw}}
+#aodFace{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:14px;padding:10px 16px;border:0;border-radius:99px;background:rgba(255,255,255,.08);color:inherit;opacity:.75;font-weight:700}
+.a-clock svg{display:none}
+#aod.ring .a-clock{--d:min(86vw,54vh);position:relative;width:var(--d);height:var(--d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin}
+#aod.ring .a-clock svg{display:block;position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.a-clock circle{fill:none;stroke-width:5;stroke:rgba(var(--lf),.16)}
+.a-clock #aodArc{stroke:rgb(var(--lf));stroke-linecap:round;stroke-dasharray:100}
+#aod.ring #aodTime{font-size:calc(var(--d)*.26)}#aod.ring .a-bar{display:none}
+@media(orientation:landscape){#aod.ring .a-clock{--d:min(84vh,54vw)}}
+@media(max-width:600px){.app>.sheet{order:2}}
+body.aod #toast{display:none}#toast{width:max-content;max-width:92vw}
 </style>
 </head>
 <body>
@@ -2589,10 +2599,10 @@ body.aod .app,body.aod #zenBar{visibility:hidden}body.aod.dim::before{display:no
 
   function water() {
     const tr = S.trees[tm.treeIdx] || P();
-    tr.focus.push({ d: today(), m: tm.f, t: tm.task, at: Date.now(), s: tm.st || 0, n: tr.tasks.find(x => x.id === tm.task)?.text || '' }); tm.st = 0;
+    tr.focus.push({ d: today(), m: tm.f, t: tm.task, at: tm.end || Date.now(), s: tm.st || 0, n: tr.tasks.find(x => x.id === tm.task)?.text || '' }); tm.st = 0;
     const k = tr.tasks.find(x => x.id === tm.task);
     if (k) k.pomos = (k.pomos || 0) + 1;
-    if (k && !k.done && k.est && k.pomos >= k.est) completeTask(tr, k);
+    if (k && !k.done && k.est && k.pomos >= k.est) { completeTask(tr, k); const g = tr.logs.find(l => l.id === k.log); if (g && tm.end) g.id = k.log = tm.end; }
     for (let i = 0; i < 32; i++) drops.push({ x: 450 + (Math.random() - 0.5) * 320, y: G - 140 - Math.random() * 240, v: 0 });
     save(); render();
   }
@@ -2604,7 +2614,7 @@ body.aod .app,body.aod #zenBar{visibility:hidden}body.aod.dim::before{display:no
     else { tm.round = tm.mode === 'l' ? 1 : tm.round + 1; tm.mode = 'f'; }
     tm.left = dur(tm.mode);
     const shouldAuto = done && (tm.mode === 'f' ? tm.autoWork : tm.autoBreak);
-    tm.end = shouldAuto ? Date.now() + tm.left * 1000 : 0;
+    tm.end = shouldAuto ? (Date.now() - tm.end < 5000 ? tm.end : Date.now()) + tm.left * 1000 : 0;
     if (done) {
       if (!fxAlarm()) { if (wasF) playFocusDone(); else playBreakDone(); }
       if (tm.notify) {
@@ -2615,10 +2625,11 @@ body.aod .app,body.aod #zenBar{visibility:hidden}body.aod.dim::before{display:no
     if (tm.end) startPomoRaf();
   }
 
+  let syncDone = run => run();
   function onTick() {
     if (!tm.end) return;
     const left = secs();
-    if (!left) return nextPhase(true);
+    if (!left) return syncDone(() => nextPhase(true));
     if (left === 120 && tm.mode === 'f' && left !== lastSec) {
       beep(520, 0.35, 0.14);
       try { if (tm.notify && Notification.permission === 'granted') new Notification('Ar 2 minute, bro.'); } catch (e) {}
@@ -3941,7 +3952,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
   // Always on display (phone as a desk timer) + soft dim after 45 s without input
   {
     const body = document.body;
-    body.insertAdjacentHTML('beforeend', '<div id="aod"><button type="button" id="aodExit">✕ Exit</button><div><div id="aodPhase"></div><div id="aodTime"></div><div class="a-bar"><i id="aodBar"></i></div></div><div class="a-side"><div id="aodTask"></div><button type="button" id="aodPlay"></button><small id="aodNote"></small></div></div><div id="idleDim"></div>');
+    body.insertAdjacentHTML('beforeend', '<div id="aod"><button type="button" id="aodExit">✕ Exit</button><button type="button" id="aodFace"></button><div class="a-clock"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94"/><circle id="aodArc" cx="100" cy="100" r="94" pathLength="100"/></svg><div id="aodPhase"></div><div id="aodTime"></div><div class="a-bar"><i id="aodBar"></i></div></div><div class="a-side"><div id="aodTask"></div><button type="button" id="aodPlay"></button><small id="aodNote"></small></div></div><div id="idleDim"></div>');
     $('dimBtn').insertAdjacentHTML('afterend', '<button type="button" id="aodBtn" class="pomo-icon-btn" title="Always on display" aria-label="Always on display">⛶</button>');
     let lock = null, idleT;
     const on = () => body.classList.contains('aod');
@@ -3957,25 +3968,36 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       if (!on()) return;
       for (const [to, from] of [['aodTime', 'clock'], ['aodPhase', 'phase'], ['aodPlay', 'play']]) $(to).textContent = $(from).textContent;
       $('aodTask').textContent = (S.trees[tm.treeIdx] || P()).tasks.find(x => x.id === tm.task)?.text || P().name;
-      $('aodBar').style.width = `${Math.max(0, Math.min(100, 100 * (1 - secs() / dur(tm.mode))))}%`;
+      const gone = Math.max(0, Math.min(100, 100 * (1 - secs() / dur(tm.mode)))), digits = tm.style === 'digits';
+      $('aodBar').style.width = `${gone}%`; $('aodArc').style.strokeDashoffset = gone;
+      $('aod').classList.toggle('ring', !digits); $('aodFace').textContent = digits ? '◯ Circle' : '123 Digital';
     };
     const leave = () => {
-      body.classList.remove('aod'); lock?.release(); lock = null;
+      body.classList.remove('aod'); lock?.release(); lock = null; auto = false;
       if (document.fullscreenElement) document.exitFullscreen();
       paint();
     };
-    $('aodBtn').onclick = () => {
-      body.classList.add('aod'); paint(); update();
-      document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
-      keepOn();
-    };
+    // phone: Start opens this view, and so does turning the phone sideways
+    let auto = false;
+    const phone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+    const full = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {}); };
+    const enter = () => { body.classList.add('aod'); paint(); update(); keepOn(); };
+    $('aodBtn').onclick = () => { enter(); full(); };
+    $('play').addEventListener('click', () => { if (phone() && tm.end && !on()) { enter(); full(); } });
+    screen.orientation?.addEventListener('change', () => {
+      const wide = screen.orientation.type.startsWith('landscape');
+      if (wide && phone() && !on() && (tm.hold || $('pomoCard').offsetParent) && !document.querySelector('dialog[open]')) { enter(); auto = true; }
+      else if (!wide && auto) leave();
+    });
+    $('aod').addEventListener('click', e => { if (!e.target.closest('button')) full(); });
+    $('aodFace').onclick = () => { $('styleBtn').click(); update(); };
     $('aodExit').onclick = leave;
     $('aodPlay').onclick = () => { $('play').click(); update(); };
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && on()) leave(); });
     document.addEventListener('visibilitychange', keepOn);
     setInterval(update, 250);
     // shift a few pixels each minute so an OLED screen does not burn in
-    setInterval(() => { const d = () => Math.round(Math.random() * 14 - 7); for (const el of $('aod').children) if (el.id !== 'aodExit') el.style.translate = `${d()}px ${d()}px`; }, 60000);
+    setInterval(() => { const d = () => Math.round(Math.random() * 14 - 7); for (const el of $('aod').children) if (el.tagName !== 'BUTTON') el.style.translate = `${d()}px ${d()}px`; }, 60000);
     const wake = () => { $('idleDim').classList.remove('on'); clearTimeout(idleT); idleT = setTimeout(() => $('idleDim').classList.add('on'), 45000); };
     ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(n => addEventListener(n, wake, { capture: true, passive: true }));
     wake();
@@ -4000,6 +4022,145 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
   if (tm.end) startPomoRaf();
   if (!still) requestAnimationFrame(frame);
   addEventListener('resize', () => still && requestAnimationFrame(frame));
+  // ---------- Cloud sync (Firebase) ----------
+  {
+    const CFG = { apiKey: 'AIzaSyAK6jSuhOEviWOcHdlH-IfFwDg13QhAiVc', authDomain: 'tree-sync-3d09e.firebaseapp.com', projectId: 'tree-sync-3d09e', storageBucket: 'tree-sync-3d09e.firebasestorage.app', messagingSenderId: '172731622946', appId: '1:172731622946:web:6dc165dbfd354d445f4c7b' };
+    const SK = 'gach-sync', LISTS = ['tasks', 'logs', 'focus', 'blockers'], J = JSON.stringify;
+    const TF = ['f', 's', 'l', 'r', 'autoWork', 'autoBreak', 'mode', 'round', 'left', 'end', 'st', 'task', 'treeIdx'];
+    let st = { uid: '', joined: 0, m: {} }, R = {}, db, col, stop, live = false, ready = false, wait = 0;
+    try { Object.assign(st, JSON.parse(localStorage.getItem(SK)) || {}); } catch (e) {}
+    setDlg.insertAdjacentHTML('beforeend', '<h4>Sync</h4><div id="syncBox" style="display:grid;gap:8px"><button type="button" id="syncBtn" style="padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer">Sign in with Google</button><small id="syncMsg" role="status"></small></div>');
+    const btn = setDlg.querySelector('#syncBtn'), say = t => { setDlg.querySelector('#syncMsg').textContent = t; };
+    const keep = () => { try { localStorage.setItem(SK, J(st)); } catch (e) { say('Storage full, sync save hocche na'); } };
+    const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; };
+    const timerStr = () => J(Object.fromEntries(TF.filter(k => tm[k] !== undefined).map(k => [k, tm[k]])));
+    let last = timerStr();
+    // every task, leaf, session etc. becomes its own entry: key -> [edit time, value or null]
+    function flat() {
+      const o = {}, add = (pre, list) => { const n = {}; for (const x of list) { const s = J(x), id = x.id ?? x.at ?? hash(s), c = n[id] = (n[id] || 0) + 1; o[pre + id + (c > 1 ? '#' + c : '')] = s; } };
+      for (const t of S.trees) {
+        const meta = { ...t };
+        LISTS.forEach(k => { delete meta[k]; add(k + '|' + t.id + '|', t[k] || []); });
+        o['tree|' + t.id] = J(meta); o['ord|' + t.id] = J(t.tasks.map(x => x.id));
+      }
+      o['ord|trees'] = J(S.trees.map(t => t.id)); add('seeds|', S.seeds);
+      o.timer = timerStr();
+      const g = localStorage.getItem('gach-goal'); if (g) o.goal = J(g);
+      return o;
+    }
+    function scan(at) {
+      const c = flat(); let changed = false;
+      const put = (k, v) => { st.m[k] = [st.joined ? Math.max(at || Date.now(), (st.m[k]?.[0] || 0) + 1) : 1, v]; changed = true; };
+      for (const k in c) {
+        if (k === 'timer') { if (!st.m.timer || (c[k] !== last && st.m.timer[1] !== c[k])) put(k, c[k]); last = c[k]; }
+        else if (st.m[k]?.[1] !== c[k]) put(k, c[k]);
+      }
+      for (const k in st.m) if (st.m[k][1] !== null && !(k in c)) put(k, null);
+      return changed;
+    }
+    function build() {
+      const by = {}, trees = {}, ord = {}, seeds = [];
+      for (const k in st.m) {
+        const v = st.m[k][1]; if (v === null || k === 'timer') continue;
+        const x = JSON.parse(v), p = k.split('|');
+        if (p[0] === 'tree') trees[p[1]] = x; else if (p[0] === 'ord') ord[p[1]] = x; else if (p[0] === 'seeds') seeds.push(x);
+        else if (k === 'goal') localStorage.setItem('gach-goal', x);
+        else ((by[p[1]] ||= {})[p[0]] ||= []).push(x);
+      }
+      const rank = (a, o = []) => a.sort((x, y) => (o.indexOf(x.id) + 1 || 1e9) - (o.indexOf(y.id) + 1 || 1e9));
+      const num = (a = [], f) => a.sort((x, y) => (x[f] || 0) - (y[f] || 0));
+      const list = rank(Object.values(trees), ord.trees).map((t, i) => { const c = by[t.id] || {}; return normalizeTree({ ...t, tasks: rank(c.tasks || [], ord[t.id]), logs: num(c.logs, 'id'), focus: num(c.focus, 'at'), blockers: num(c.blockers, 'id') }, i); });
+      if (!list.length) return;
+      const cur = P().id;
+      S.trees = list; S.seeds = seeds.sort((a, b) => b.id - a.id); S.cur = Math.max(0, list.findIndex(t => t.id === cur));
+      document.getElementById('toast')?.classList.remove('on');
+      save(); render();
+    }
+    function setTimer(v) {
+      if (v.end && v.end < Date.now() - 6e4) { v.end = 0; v.left = dur(v.mode); }
+      Object.assign(tm, v); if (tm.end) { tm.hold = 1; tm.seen = today(); }
+      tsave(); last = timerStr(); paint(); if (tm.end) startPomoRaf();
+    }
+    function push() {
+      if (!col || !live || !st.joined || !navigator.onLine) return;
+      const part = {}; let n = 0;
+      for (const k in st.m) if (!R[k] || st.m[k][0] > R[k][0]) { (part[hash(k) % 16] ||= {})[k] = R[k] = st.m[k]; n++; }
+      if (!n) return;
+      const b = db.batch();
+      for (const i in part) b.set(col.doc('s' + i), { i: part[i] }, { merge: true });
+      say('Upload hocche...');
+      b.commit().then(() => say('Sync hoye ache'), e => say('Sync error: ' + e.code));
+    }
+    function apply() {
+      clearTimeout(wait);
+      if (!live || !canSave) return;
+      if (!$('taskForm').hidden || document.activeElement?.matches('textarea,input[type=text],input:not([type])')) {
+        const r = R.timer;
+        if (st.joined && r && r[0] > (st.m.timer?.[0] || 0)) { st.m.timer = [r[0], r[1]]; setTimer(JSON.parse(r[1])); keep(); }
+        wait = setTimeout(apply, 2000); return;
+      }
+      scan();
+      let hit = false, timer = null;
+      if (!st.joined && Object.keys(R).length) for (const t of S.trees) if (!R['tree|' + t.id] && LISTS.every(k => !(t[k] || []).length)) { delete st.m['tree|' + t.id]; delete st.m['ord|' + t.id]; hit = true; }
+      for (const k in R) {
+        const r = R[k], l = st.m[k];
+        if (!l || r[0] > l[0] || (r[0] === l[0] && r[1] !== l[1])) { st.m[k] = [r[0], r[1]]; if (k === 'timer') timer = r[1]; else hit = true; }
+      }
+      st.joined = 1;
+      if (hit) build();
+      if (timer) setTimer(JSON.parse(timer));
+      keep(); say('Sync hoye ache'); push();
+    }
+    function onUser(u) {
+      stop?.(); stop = col = null; live = false; R = {};
+      btn.textContent = u ? 'Sign out' : 'Sign in with Google';
+      if (!u) return say('Sign in korle PC ar phone sync hobe');
+      if (st.uid !== u.uid) {
+        st = { uid: u.uid, joined: 0, m: {} }; keep();
+        try { localStorage.setItem('gach-presync', J(S)); } catch (e) {}
+        $('exp').click(); // safety backup before the first merge
+      }
+      col = db.collection('users').doc(u.uid).collection('s');
+      stop = col.onSnapshot({ includeMetadataChanges: true }, snap => {
+        R = {}; snap.forEach(d => Object.assign(R, d.data().i || {}));
+        live = !snap.metadata.fromCache;
+        if (live) apply(); else say('Offline, net ashle sync hobe');
+      }, e => say('Sync error: ' + e.code));
+    }
+    async function boot() {
+      if (ready) return;
+      try {
+        for (const p of ['app', 'auth', 'firestore']) {
+          if (p === 'app' ? window.firebase : window.firebase[p]) continue;
+          await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `https://www.gstatic.com/firebasejs/13.4.0/firebase-${p}-compat.js`; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.append(s); });
+        }
+        if (ready) return;
+        firebase.initializeApp(CFG); db = firebase.firestore(); ready = true;
+        firebase.auth().onAuthStateChanged(onUser);
+      } catch (e) { say('Sync load hoyni, net check koro'); }
+    }
+    btn.onclick = async () => {
+      await boot(); if (!ready) return;
+      const a = firebase.auth();
+      if (a.currentUser) a.signOut();
+      else a.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => say('Login hoyni: ' + e.code));
+    };
+    let late = [0, 0];
+    syncDone = run => {
+      if (!st.uid || !canSave) return run();
+      const at = tm.end;
+      if (Date.now() - at > 3000 && navigator.onLine) { // just woke up: give the cloud a moment first
+        if (late[0] !== at) late = [at, Date.now()];
+        if (Date.now() - late[1] < 8000) return;
+      }
+      scan(); run(); scan(at); keep(); push(); // automatic changes are dated at the timer's end
+    };
+    const tick = () => { if (!st.uid || !canSave) return; if (scan()) keep(); push(); };
+    setInterval(tick, 2000);
+    document.addEventListener('visibilitychange', tick);
+    addEventListener('online', () => { boot(); });
+    boot();
+  }
 })();
 </script>
 </body>
