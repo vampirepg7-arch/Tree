@@ -6,6 +6,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
 <title>Gach · Bagan OS</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
@@ -1965,6 +1967,7 @@ button{touch-action:manipulation}
   }
 
   let S = defaultState(), canSave = true, type = 'w', modeDlg = 'add', replayT, shown = [];
+  let flush = () => {}, goalPaint = () => {}; // filled in by cloud sync and the daily goal
   let activeDal = 0, capTreeIdx = 0, filt = 'today', seedFilt = 'all', editSeedId = 0;
 
   try {
@@ -1982,6 +1985,7 @@ button{touch-action:manipulation}
   function save() {
     if (!canSave) return;
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { $('info').textContent = '⚠️ Save hocche na! Ekhoni backup namiye rakh.'; }
+    flush();
   }
 
   const P = () => S.trees[S.cur] || S.trees[0];
@@ -2499,7 +2503,7 @@ button{touch-action:manipulation}
   const dur = m => (m === 'f' ? tm.f : m === 's' ? tm.s : tm.l) * 60;
   // Phones drop background tabs. A timer that ran out in the last 12 h while the app was closed is still finished by onTick.
   if (tm.end && tm.end < now() - 6e4) { if (tm.end < now() - 432e5) { tm.end = 0; tm.left = dur(tm.mode); } else lateEnd = tm.end; }
-  const tsave = () => { try { localStorage.setItem(TKEY, JSON.stringify(tm)); } catch (e) {} };
+  const tsave = () => { try { localStorage.setItem(TKEY, JSON.stringify(tm)); } catch (e) {} flush(); };
 
   const isToday = t => !!(t.star || (t.due && t.due <= today()));
   const byDue = (a, b) => (a.ord ?? 1e15) - (b.ord ?? 1e15) || (a.due || '9').localeCompare(b.due || '9') || a.id - b.id;
@@ -3408,7 +3412,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     const v = Object.fromEntries(new FormData(e.target)), at = t => (t ? new Date(`${v.d}T${t}`).getTime() : 0);
     const data = { d: v.d, m: Math.max(1, +v.m | 0), n: v.n.trim(), s: at(v.s), at: at(v.e) };
     if (data.s && data.at && data.at < data.s) data.s -= 864e5;
-    if (rpEdit === 'new') { const tr = S.trees[+v.tr]; (tr.focus = tr.focus || []).push({ t: 0, ...data }); } else Object.assign(rpEdit, data);
+    if (rpEdit === 'new') { const tr = S.trees[+v.tr]; (tr.focus = tr.focus || []).push({ id: Date.now(), t: 0, ...data }); } else Object.assign(rpEdit, data);
     rpEdit = null; save(); render(); renderRp();
   });
 
@@ -4077,7 +4081,8 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       }).join('');
       dlg.showModal();
     };
-    dlg.querySelector('#goalIn').onchange = e => { put('gach-goal', e.target.value); paintGoal(); };
+    dlg.querySelector('#goalIn').onchange = e => { put('gach-goal', e.target.value); paintGoal(); flush(); };
+    goalPaint = paintGoal;
     setInterval(paintGoal, 3000); paintGoal();
     $('exp').addEventListener('click', () => put('gach-lastbak', Date.now()));
     if (!+get('gach-lastbak', 0)) put('gach-lastbak', Date.now() - 8 * 864e5);
@@ -4173,7 +4178,10 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     const SK = 'gach-sync', LISTS = ['tasks', 'logs', 'focus', 'blockers'], J = JSON.stringify;
     const TF = ['f', 's', 'l', 'r', 'autoWork', 'autoBreak', 'mode', 'round', 'left', 'end', 'st', 'task', 'treeIdx', 'owed', 'seen'];
     let st = { uid: '', joined: 0, m: {} }, R = {}, db, col, stop, live = false, ready = false, wait = 0;
+    let fresh = 0, clocked = false, applying = false, soon = 0, lastOut = 0, lastRe = 0, holdUntil = 0, loading = null, bootTries = 0, listenTries = 0;
     try { Object.assign(st, JSON.parse(localStorage.getItem(SK)) || {}); } catch (e) {}
+    // local data was cleared but the sync record survived: join again, or the empty app would wipe the cloud
+    if (!localStorage.getItem(KEY) && !localStorage.getItem(LEGACY_KEY)) st = { uid: '', joined: 0, m: {} };
     setDlg.insertAdjacentHTML('beforeend', '<h4>Sync</h4><div id="syncBox" style="display:grid;gap:8px"><button type="button" id="syncBtn" style="padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer">Sign in with Google</button><small id="syncMsg" role="status"></small></div>');
     const btn = setDlg.querySelector('#syncBtn'), say = t => { setDlg.querySelector('#syncMsg').textContent = t; };
     const keep = () => { try { localStorage.setItem(SK, J(st)); } catch (e) { say('Storage full, sync save hocche na'); } };
@@ -4193,9 +4201,10 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       const g = localStorage.getItem('gach-goal'); if (g) o.goal = J(g);
       return o;
     }
-    function scan(at) {
+    // `old` marks the first look after opening: what differs then was not edited just now, so a newer cloud value must win
+    function scan(at, old) {
       const c = flat(); let changed = false;
-      const put = (k, v) => { st.m[k] = [st.joined ? Math.max(at || Date.now(), (st.m[k]?.[0] || 0) + 1) : 1, v]; changed = true; };
+      const put = (k, v) => { const prev = st.m[k]?.[0] || 0; st.m[k] = [!st.joined ? 1 : old && prev ? prev + 1 : Math.max(at || now(), prev + 1), v]; changed = true; };
       for (const k in c) {
         if (k === 'timer') { if (!st.m.timer || (c[k] !== last && st.m.timer[1] !== c[k])) put(k, c[k]); last = c[k]; }
         else if (st.m[k]?.[1] !== c[k]) put(k, c[k]);
@@ -4216,33 +4225,47 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       const num = (a = [], f) => a.sort((x, y) => (x[f] || 0) - (y[f] || 0));
       const list = rank(Object.values(trees), ord.trees).map((t, i) => { const c = by[t.id] || {}; return normalizeTree({ ...t, tasks: rank(c.tasks || [], ord[t.id]), logs: num(c.logs, 'id'), focus: num(c.focus, 'at'), blockers: num(c.blockers, 'id') }, i); });
       if (!list.length) return;
-      const cur = P().id;
+      const cur = P().id, picked = ['limb', 'sTree'].map(id => [id, $(id).value]);
       S.trees = list; S.seeds = seeds.sort((a, b) => b.id - a.id); S.cur = Math.max(0, list.findIndex(t => t.id === cur));
       document.getElementById('toast')?.classList.remove('on');
-      save(); render();
+      applying = true;
+      try { save(); render(); } finally { applying = false; }
+      for (const [id, v] of picked) if ([...$(id).options].some(o => o.value === v)) $(id).value = v; // keep half-filled forms
+      if ($('rpDlg').open) renderRp();
+      goalPaint(); paint();
     }
     function setTimer(v) {
-      if (v.end && v.end < now() - 6e4) { v.end = 0; v.left = dur(v.mode); }
-      Object.assign(tm, v); if (tm.end) { tm.hold = 1; tm.seen = today(); }
+      const was = tm.treeIdx + ':' + tm.task, late = v.end && v.end < now() - 6e4;
+      // a session that ran out before any device closed it is finished here (12 h limit), not thrown away
+      if (late) { if (v.end < now() - 432e5) { v.end = 0; v.left = dur(v.mode); } else lateEnd = v.end; }
+      Object.assign(tm, v); if (tm.end) { tm.hold = 1; if (!late) tm.seen = today(); }
       tsave(); last = timerStr(); fill(); paint(); if (tm.end) startPomoRaf();
+      if (was !== tm.treeIdx + ':' + tm.task && $('taskForm').hidden) { renderPf(); paint(); }
     }
     function push() {
-      if (!col || !live || !st.joined || !navigator.onLine) return;
-      const part = {}; let n = 0;
-      for (const k in st.m) if (!R[k] || st.m[k][0] > R[k][0]) { (part[hash(k) % 16] ||= {})[k] = R[k] = st.m[k]; n++; }
-      if (!n) return;
+      if (!col || !live || !st.joined || !navigator.onLine || Date.now() < holdUntil) return 0;
+      const part = {}, sent = [];
+      for (const k in st.m) if (!R[k] || st.m[k][0] > R[k][0]) { sent.push([k, R[k], st.m[k]]); (part[hash(k) % 16] ||= {})[k] = R[k] = st.m[k]; }
+      if (!sent.length) return 0;
       const b = db.batch();
       for (const i in part) b.set(col.doc('s' + i), { i: part[i] }, { merge: true });
       say('Upload hocche...');
-      b.commit().then(() => say('Sync hoye ache'), e => say('Sync error: ' + e.code));
+      b.commit().then(() => say('Sync hoye ache'), e => {
+        // forget that these were sent, and try again a little later
+        for (const [k, was, mine] of sent) if (R[k] === mine) { if (was) R[k] = was; else delete R[k]; }
+        holdUntil = Date.now() + 15000; say('Sync error: ' + e.code);
+      });
+      return sent.length;
     }
+    // only wait when rebuilding the screen would throw away something half done
+    const busy = () => !$('taskForm').hidden || ($('rpDlg').open && rpEdit !== null) || !!document.querySelector('[data-holding], li.drag');
     function apply() {
       clearTimeout(wait);
       if (!live || !canSave) return;
-      if (!$('taskForm').hidden || document.activeElement?.matches('textarea,input[type=text],input:not([type])')) {
+      if (busy()) {
         const r = R.timer;
         if (st.joined && r && r[0] > (st.m.timer?.[0] || 0)) { st.m.timer = [r[0], r[1]]; setTimer(JSON.parse(r[1])); keep(); }
-        wait = setTimeout(apply, 2000); return;
+        wait = setTimeout(apply, 400); return;
       }
       scan();
       let hit = false, timer = null;
@@ -4257,7 +4280,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       keep(); say('Sync hoye ache'); push();
     }
     function onUser(u) {
-      stop?.(); stop = col = null; live = false; R = {}; let clocked = false;
+      stop?.(); stop = col = null; live = false; R = {}; clocked = false; fresh = 0;
       btn.textContent = u ? 'Sign out' : 'Sign in with Google';
       if (!u) return say('Sign in korle PC ar phone sync hobe');
       if (st.uid !== u.uid) {
@@ -4266,12 +4289,27 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
         $('exp').click(); // safety backup before the first merge
       }
       col = db.collection('users').doc(u.uid).collection('s');
-      stop = col.onSnapshot({ includeMetadataChanges: true }, snap => {
+      lastRe = Date.now(); // a brand new listener needs no reconnect
+      listen(col);
+    }
+    function listen(c) {
+      stop = c.onSnapshot({ includeMetadataChanges: true }, snap => {
         R = {}; snap.forEach(d => Object.assign(R, d.data().i || {}));
-        live = !snap.metadata.fromCache;
-        if (live && !clocked) { clocked = true; syncClock(col.doc('clock')); }
+        live = !snap.metadata.fromCache; listenTries = 0;
+        if (live && !snap.metadata.hasPendingWrites) fresh = Date.now();
+        if (live && !clocked) { clocked = true; syncClock(c.doc('clock')); }
         if (live) apply(); else say('Offline, net ashle sync hobe');
-      }, e => say('Sync error: ' + e.code));
+      }, e => {
+        // a listener that failed stays dead, so start a new one
+        say('Sync error: ' + e.code); live = false;
+        setTimeout(() => { if (col === c) listen(c); }, Math.min(300000, 10000 * 2 ** listenTries++));
+      });
+    }
+    // a connection that slept is often dead without knowing it: dropping it makes the server answer at once
+    function reconnect() {
+      if (!db || !col || Date.now() - lastRe < 5000) return;
+      lastRe = Date.now(); fresh = 0;
+      db.disableNetwork().then(() => db.enableNetwork()).catch(() => {});
     }
     async function syncClock(ref) {
       try {
@@ -4283,17 +4321,21 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
         clockOff = off; localStorage.setItem('gach-off', off); paint();
       } catch (e) {}
     }
-    async function boot() {
-      if (ready) return;
-      try {
-        for (const p of ['app', 'auth', 'firestore']) {
-          if (p === 'app' ? window.firebase : window.firebase[p]) continue;
-          await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `https://www.gstatic.com/firebasejs/13.4.0/firebase-${p}-compat.js`; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.append(s); });
+    const script = p => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `https://www.gstatic.com/firebasejs/13.4.0/firebase-${p}-compat.js`; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.append(s); });
+    function boot() {
+      if (ready) return Promise.resolve();
+      return loading ||= (async () => {
+        try {
+          if (!window.firebase) await script('app');
+          await Promise.all(['auth', 'firestore'].filter(p => !window.firebase[p]).map(script)); // side by side: one wait less on a phone
+          firebase.initializeApp(CFG); db = firebase.firestore(); ready = true;
+          firebase.auth().onAuthStateChanged(onUser);
+        } catch (e) {
+          say('Sync load hoyni, abar try hobe');
+          setTimeout(boot, Math.min(60000, 3000 * 2 ** bootTries++));
         }
-        if (ready) return;
-        firebase.initializeApp(CFG); db = firebase.firestore(); ready = true;
-        firebase.auth().onAuthStateChanged(onUser);
-      } catch (e) { say('Sync load hoyni, net check koro'); }
+        loading = null;
+      })();
     }
     btn.onclick = async () => {
       await boot(); if (!ready) return;
@@ -4305,16 +4347,31 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     syncDone = run => {
       if (!st.uid || !canSave) return run();
       const at = tm.end;
-      if (now() - at > 3000 && navigator.onLine) { // just woke up: give the cloud a moment first
-        if (late[0] !== at) late = [at, Date.now()];
-        if (Date.now() - late[1] < (live ? 8000 : 20000)) return; // a cold start needs longer to reach the cloud
+      if (now() - at > 3000 && navigator.onLine) { // just woke up: let the cloud speak first
+        if (late[0] !== at) { late = [at, Date.now()]; reconnect(); }
+        // go as soon as the server has answered, give up waiting after a while
+        if (!fresh && Date.now() - late[1] < (live ? 8000 : 20000)) return;
       }
       scan(); run(); scan(at); keep(); push(); // automatic changes are dated at the timer's end
     };
-    const tick = () => { if (!st.uid || !canSave) return; if (scan()) keep(); push(); };
-    setInterval(tick, 2000);
-    document.addEventListener('visibilitychange', tick);
-    addEventListener('online', () => { boot(); });
+    const tick = () => { if (!st.uid || !canSave) return 0; if (scan()) keep(); return push(); };
+    if (st.uid && canSave && scan(0, true)) keep();
+    // a tap is sent at once; a burst (typing, dragging a slider) goes out in one upload per 0.7 s
+    flush = () => {
+      if (applying || soon || !st.uid) return;
+      soon = setTimeout(() => { soon = 0; if (tick()) lastOut = Date.now(); }, Math.max(30, 700 - (Date.now() - lastOut)));
+    };
+    setInterval(tick, 2000); // safety net
+    let hiddenAt = 0, beat = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 20000) reconnect();
+      tick();
+    });
+    // a PC waking from sleep gets no visibility event, but a long gap between beats gives it away
+    setInterval(() => { const gap = Date.now() - beat; beat = Date.now(); if (gap > 90000 && document.visibilityState === 'visible') reconnect(); }, 5000);
+    addEventListener('pageshow', e => { if (e.persisted) reconnect(); });
+    addEventListener('online', () => { boot(); reconnect(); tick(); });
     boot();
   }
 })();
