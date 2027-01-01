@@ -1242,6 +1242,7 @@ body.zen #zenBar,body.zen #zenTime{animation:riseIn .6s var(--ease) backwards}
 .amb-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #ambPanel button[aria-pressed="true"]{background:#2f7d53;border-color:#8ff0b2;color:#fff}
 #ambPanel label{display:flex;gap:10px;align-items:center}#ambVol{flex:1;accent-color:#6fe09a}
+#ambDepth{flex:1;accent-color:#6fe09a}#ambPanel label{justify-content:space-between}#ambPanel small{opacity:.75;font-size:12px;line-height:1.4}
 body.dim #toast{bottom:80px}body.zen #toast{bottom:auto;top:56px}
 .rp-stat b{white-space:nowrap}
 @media(max-width:600px){.rp-stats{gap:8px}.rp-stat{padding:10px 8px}.rp-stat span{float:none;display:block;text-align:left;font-size:18px}.rp-stat b{font-size:23px}}
@@ -4161,56 +4162,237 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
   {
     const KEY = 'gach-amb', st = { on: [], vol: 0.5 };
     try { Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
-    const W = () => Math.random() * 2 - 1;
-    const br = () => { let b = 0; return () => (b = (b + 0.02 * W()) / 1.02) * 3.5; };
-    const pk = () => { let a = 0, b = 0, c = 0; return () => { const w = W(); a = .99765 * a + w * .099; b = .963 * b + w * .2965; c = .57 * c + w * 1.0526; return (a + b + c + w * .1848) * .11; }; };
-    const fill = (d, f) => { for (let i = 0; i < d.length; i++) d[i] = f(i); };
-    const hits = (d, sr, n, sec, make) => { for (let k = 0; k < n; k++) { const f = make(), len = sec * sr | 0, at = Math.random() * (d.length - len) | 0; for (let i = 0; i < len; i++) d[at + i] += f(i / sr); } };
-    const click = (amp, decay) => () => { const a = amp * Math.random(); return t => W() * a * Math.exp(-t * decay); };
-    const SND = {
-      tick: ['Ticking', (d, sr) => fill(d, i => { const t = i / sr % 1; return t < .03 ? Math.sin(2 * Math.PI * 1800 * t) * Math.exp(-t * 200) * .5 : 0; })],
-      white: ['White noise', d => fill(d, () => W() * .25)],
-      brown: ['Brown noise', d => { const n = br(); fill(d, () => n() * .5); }],
-      pink: ['Pink noise', d => { const n = pk(); fill(d, () => n()); }],
-      rain: ['Rain', (d, sr) => { const n = pk(); fill(d, () => n() * .6 + W() * .05); hits(d, sr, 1100, .012, click(.3, 500)); }],
-      waves: ['Ocean', (d, sr) => { const n = br(); fill(d, i => n() * (.12 + .7 * Math.sin(Math.PI * i / sr / 8) ** 2)); }],
-      wind: ['Wind', (d, sr) => { let y = 0; fill(d, i => { const x = Math.sin(2 * Math.PI * i / sr / 8); y += (.025 + .018 * x) * (W() - y); return y * (2 + x); }); }],
-      fire: ['Campfire', (d, sr) => { const n = br(); fill(d, () => n() * .3); hits(d, sr, 280, .02, click(.7, 300)); }],
-      birds: ['Jungle birds', (d, sr) => { const n = pk(); fill(d, () => n() * .12); hits(d, sr, 28, .13, () => { const f = 2200 + Math.random() * 2000; return t => Math.sin(2 * Math.PI * (f * t + 5000 * t * t)) * Math.sin(Math.PI * t / .13) * .09; }); }],
-      night: ['Night', (d, sr) => { const n = br(); fill(d, i => { const t = i / sr; return n() * .08 + (t % 1 < .35 && t * 22 % 1 < .5 ? Math.sin(2 * Math.PI * 4300 * t) * .05 : 0); }); }]
-    };
+    // SYNTH-START: every sound is computed here as a seamless 32 s stereo loop (no audio files)
+    const SYNTH = (() => {
+      const SR = 32000, SEC = 32, N = SR * SEC, FADE = SR, TAU = Math.PI * 2;
+      const rnd = (a, b) => a + Math.random() * (b - a), logRnd = (a, b) => a * Math.pow(b / a, Math.random());
+      const white = m => { const d = new Float32Array(m); for (let i = 0; i < m; i++) d[i] = Math.random() * 2 - 1; return d; };
+      const pink = m => { const d = new Float32Array(m); let a = 0, b = 0, c = 0; for (let i = 0; i < m; i++) { const w = Math.random() * 2 - 1; a = .99765 * a + w * .099; b = .963 * b + w * .2965; c = .57 * c + w * 1.0526; d[i] = (a + b + c + w * .1848) * .11; } return d; };
+      const brown = m => { const d = new Float32Array(m); let l = 0; for (let i = 0; i < m; i++) { l = (l + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5; } return d; };
+      // second order filter, in place: 'lp' | 'hp' | 'bp'
+      const bq = (d, type, f, q = .707) => {
+        const w = TAU * f / SR, al = Math.sin(w) / (2 * q), c = Math.cos(w), a0 = 1 + al;
+        const [b0, b1, b2] = type === 'lp' ? [(1 - c) / 2, 1 - c, (1 - c) / 2] : type === 'hp' ? [(1 + c) / 2, -1 - c, (1 + c) / 2] : [al, 0, -al];
+        let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+        for (let i = 0; i < d.length; i++) { const x = d[i], y = (b0 * x + b1 * x1 + b2 * x2 + 2 * c * y1 - (1 - al) * y2) / a0; x2 = x1; x1 = x; y2 = y1; y1 = y; d[i] = y; }
+        return d;
+      };
+      const add = (to, from, g = 1) => { for (let i = 0; i < to.length; i++) to[i] += from[i] * g; return to; };
+      // slow random movement that joins up with itself at the loop point
+      const curve = (step, lo, hi) => {
+        const k = Math.max(2, Math.round(SEC / step)), p = Array.from({ length: k }, () => rnd(lo, hi));
+        return i => { const t = (i % N) / N * k, j = t | 0, u = (1 - Math.cos((t - j) * Math.PI)) / 2; return p[j % k] * (1 - u) + p[(j + 1) % k] * u; };
+      };
+      const shape = (d, f) => { for (let i = 0; i < d.length; i++) d[i] *= f(i); return d; };
+      // continuous layer, made one second long and folded back so the loop has no seam
+      const bed = make => { const raw = make(N + FADE); for (let i = 0; i < FADE; i++) raw[i] = raw[i] * Math.sqrt(i / FADE) + raw[N + i] * Math.sqrt(1 - i / FADE); return raw.slice(0, N); };
+      const stereo = make => [bed(make), bed(make)];
+      // one-off sound at a time (seconds) and position (-1 left .. 1 right)
+      const ev = (ch, at, len, fn, pan = rnd(-.8, .8)) => {
+        const gl = Math.cos((pan + 1) * Math.PI / 4), gr = Math.sin((pan + 1) * Math.PI / 4), s = at * SR | 0, m = len * SR | 0;
+        for (let i = 0; i < m; i++) { const v = fn(i / SR), j = (s + i) % N; ch[0][j] += v * gl; ch[1][j] += v * gr; }
+      };
+      const many = (n, fn) => { for (let k = 0; k < n; k++) fn(k); };
+      const burst = (amp, decay) => t => (Math.random() * 2 - 1) * amp * Math.exp(-t * decay);
+      // tone whose pitch glides from f0 to f1 with a soft start and end
+      const glide = (f0, f1, len, amp, harm = 0) => { let ph = 0; return t => { ph += TAU * (f0 + (f1 - f0) * t / len) / SR; return (Math.sin(ph) + harm * Math.sin(ph * 2)) * amp * Math.sin(Math.PI * t / len); }; };
+      const tones = (ch, list) => { for (const [c, f, a] of list) for (let i = 0; i < N; i++) ch[c][i] += a * Math.sin(TAU * f * i / SR); return ch; };
+      const binaural = (l, r) => () => tones([new Float32Array(N), new Float32Array(N)], [[0, l, .3], [1, r, .3]]);
+      const drops = (ch, n, amp) => many(n, () => ev(ch, rnd(0, SEC), .012, burst(amp * Math.random() ** 2, rnd(300, 700))));
+
+      const MAKE = {
+        // shaped like road traffic: heavy lows, filled mids, little hiss, completely steady
+        shield: () => stereo(m => { const x = bq(brown(m), 'lp', 300); add(x, bq(bq(pink(m), 'hp', 150), 'lp', 1200), 2.2); add(x, bq(bq(pink(m), 'hp', 1200), 'lp', 3000), 1.1); return bq(x, 'hp', 35); }),
+        falls: () => stereo(m => { const x = bq(brown(m), 'lp', 600); add(x, bq(pink(m), 'lp', 7000), 2.6); add(x, bq(white(m), 'hp', 2500), .16); return shape(x, curve(.12, .82, 1.15)); }),
+        downpour: () => {
+          const ch = stereo(m => { const x = bq(bq(white(m), 'hp', 900), 'lp', 8000); shape(x, () => .2); add(x, bq(pink(m), 'hp', 250), 1.3); add(x, bq(brown(m), 'lp', 160), .35); return shape(x, curve(3, .85, 1.1)); });
+          drops(ch, 7000, .7); return ch;
+        },
+        rain: () => {
+          const ch = stereo(m => bq(bq(pink(m), 'lp', 1500), 'hp', 140));
+          shape(ch[0], () => .45); shape(ch[1], () => .45);
+          many(650, () => { const f = logRnd(900, 3800), a = .04 + .4 * Math.random() ** 3, d = rnd(220, 500); ev(ch, rnd(0, SEC), .02, t => Math.sin(TAU * f * t) * a * Math.exp(-t * d)); });
+          many(36, () => { const f = rnd(420, 800); ev(ch, rnd(0, SEC), .09, glide(f, f * 2.1, .09, rnd(.1, .25)), rnd(-.5, .5)); });
+          return ch;
+        },
+        thunder: () => {
+          const ch = stereo(m => { const x = bq(pink(m), 'lp', 4000); add(x, bq(white(m), 'hp', 3500), .04); return shape(x, curve(4, .7, 1.1)); });
+          drops(ch, 2500, .35);
+          for (const [at, size] of [[3, 1], [19.5, .7]]) {
+            ev(ch, at, .7, t => (Math.random() * 2 - 1) * .5 * size * Math.exp(-t * 7) * (Math.random() < .3 ? 1 : .25), rnd(-.4, .4));
+            for (const side of [-.7, .7]) {
+              const r = bq(bq(brown(SR * 9), 'lp', 130), 'lp', 220), roll = curve(.35, .35, 1);
+              ev(ch, at + rnd(.1, .35), 9, t => r[t * SR | 0] * 3.2 * size * Math.min(1, t * 3) * Math.exp(-t * .48) * roll(t * SR * 3 | 0) * Math.min(1, (9 - t) * 2), side);
+            }
+          }
+          return ch;
+        },
+        waves: () => {
+          const ch = stereo(m => bq(brown(m), 'lp', 170)); shape(ch[0], () => .3); shape(ch[1], () => .3);
+          for (const [at, size] of [[0, 1], [8.5, .7], [16, .9], [25, .6]]) for (const side of [-.6, .6]) {
+            let y = 0, h = 0;
+            ev(ch, at + rnd(0, .5), 10, t => {
+              const w = Math.random() * 2 - 1, up = t < 3 ? t / 3 : 1, fall = Math.max(0, t - 3);
+              const cut = t < 3 ? 180 + up ** 3 * 2000 : 280 + 1900 * Math.exp(-fall / 2);
+              y += (1 - Math.exp(-TAU * cut / SR)) * (w - y); h += .5 * (w - h);
+              const amp = (t < 3 ? up ** 2 : Math.exp(-fall / 2.1)) * Math.min(1, (10 - t) / 2);
+              const foam = t > 3.2 ? (w - h) * .1 * Math.exp(-(t - 3.2) / 1.6) * Math.min(1, (10 - t) / 2) : 0;
+              return (y * 2.4 * amp + foam) * size;
+            }, side);
+          }
+          return ch;
+        },
+        stream: () => {
+          const ch = stereo(m => bq(pink(m), 'bp', 700, .5)); shape(ch[0], () => .55); shape(ch[1], () => .55);
+          many(3800, () => { const f = logRnd(320, 2400), len = rnd(.018, .06); ev(ch, rnd(0, SEC), len, glide(f, f * rnd(1.15, 1.9), len, .13 * Math.random() ** 2 + .008)); });
+          return ch;
+        },
+        wind: () => {
+          const gust = curve(3.6, 0, 1), gust2 = curve(5.3, 0, 1);
+          return [gust, gust2].map((g, c) => bed(m => {
+            const x = white(m), low = bq(brown(m), 'lp', 120);
+            let l1 = 0, b1 = 0, l2 = 0, b2 = 0, k1 = 0, k2 = 0, a = 0;
+            for (let i = 0; i < m; i++) {
+              if (!(i & 63)) { const s = (g(i) + gust(i)) / 2; k1 = 2 * Math.sin(Math.PI * (150 + 650 * s ** 1.6) / SR); k2 = 2 * Math.sin(Math.PI * (700 + 500 * s + c * 90) / SR); a = s; }
+              l1 += k1 * b1; b1 += k1 * (x[i] - l1 - .55 * b1);
+              l2 += k2 * b2; b2 += k2 * (x[i] - l2 - .07 * b2);
+              x[i] = b1 * (.12 + .75 * a * a) + b2 * .05 * a ** 4 + low[i] * .5 * a;
+            }
+            return x;
+          }));
+        },
+        fire: () => {
+          const ch = stereo(m => { const x = bq(brown(m), 'lp', 260); add(x, bq(pink(m), 'bp', 450, .7), .5); return shape(x, curve(.2, .55, 1.15)); });
+          shape(ch[0], () => .5); shape(ch[1], () => .5);
+          many(240, () => { const at = rnd(0, SEC), pan = rnd(-.6, .6), a = .06 + .8 * Math.random() ** 4; many(1 + (Math.random() * 5 | 0), () => ev(ch, at + rnd(0, .12), .006, burst(a * rnd(.3, 1), rnd(700, 2200)), pan)); });
+          many(34, () => { const f = rnd(160, 420), a = rnd(.15, .5); ev(ch, rnd(0, SEC), .08, t => (Math.sin(TAU * f * t) + (Math.random() - .5)) * a * Math.exp(-t * 75), rnd(-.5, .5)); });
+          return ch;
+        },
+        birds: () => {
+          const ch = stereo(m => { const x = bq(white(m), 'bp', 3500, .6); shape(x, curve(1.7, .01, .08)); add(x, bq(bq(pink(m), 'lp', 450), 'hp', 120), .15); return x; });
+          many(11, () => { const at = rnd(0, SEC), pan = rnd(-.9, .9), a = rnd(.04, .14); many(3 + (Math.random() * 4 | 0), k => ev(ch, at + k * .13, .065, glide(rnd(4200, 5000), rnd(2800, 3300), .065, a), pan)); });
+          many(6, () => { const f = rnd(2600, 3300), a = rnd(.03, .09); let ph = 0; ev(ch, rnd(0, SEC), .7, t => { ph += TAU * (f + 260 * Math.sin(TAU * 27 * t)) / SR; return Math.sin(ph) * a * Math.sin(Math.PI * t / .7); }); });
+          for (const at of [5, 21]) many(4, k => { const f = 850 * 1.07 ** k, a = .09 + k * .02; ev(ch, at + k * .95, .17, glide(f, f * 1.08, .17, a, .18), -.35); ev(ch, at + k * .95 + .24, .36, glide(f * 1.22, f * 1.55, .36, a * 1.2, .18), -.35); });
+          many(8, () => ev(ch, rnd(0, SEC), .32, glide(rnd(1900, 2300), rnd(2500, 2900), .32, rnd(.03, .08))));
+          return ch;
+        },
+        night: () => {
+          const ch = stereo(m => bq(bq(brown(m), 'lp', 220), 'hp', 60)); shape(ch[0], () => .08); shape(ch[1], () => .08);
+          for (const [f, every, pan, a] of [[4150, .8, -.7, .07], [4700, 1.15, .6, .05], [3600, 1.6, .15, .03]])
+            for (let at = rnd(0, every); at < SEC; at += every * rnd(.93, 1.1)) many(4, k => ev(ch, at + k * .032, .02, t => Math.sin(TAU * f * t) * a * Math.sin(Math.PI * t / .02), pan));
+          many(7, () => { const at = rnd(0, SEC), f = rnd(420, 620), pan = rnd(-.8, .8); many(2, k => ev(ch, at + k * .34, .22, t => Math.sin(TAU * f * t) * Math.max(0, Math.sin(TAU * 38 * t)) ** 2 * .17 * Math.sin(Math.PI * t / .22), pan)); });
+          return ch;
+        },
+        cabin: () => tones(stereo(m => { const x = bq(brown(m), 'lp', 280); shape(x, () => 1.3); add(x, bq(pink(m), 'bp', 480, .6), 1.5); add(x, bq(white(m), 'hp', 4500), .012); return x; }),
+          [[0, 84, .07], [1, 84, .07], [0, 168, .03], [1, 169, .03], [0, 85, .04], [1, 85, .04]]),
+        fan: () => {
+          const ch = stereo(m => { const x = bq(pink(m), 'lp', 1400); shape(x, () => 2); add(x, bq(brown(m), 'lp', 200), .4); return shape(x, i => 1 + .22 * Math.sin(TAU * 17 * (i % N) / SR)); });
+          return tones(ch, [[0, 50, .03], [1, 50, .03], [0, 100, .045], [1, 100, .045]]);
+        },
+        train: () => {
+          const sway = curve(2.6, .75, 1.15);
+          const ch = stereo(m => { const x = bq(brown(m), 'lp', 220); add(x, bq(pink(m), 'bp', 650, .6), .8); return shape(x, sway); });
+          shape(ch[0], () => .7); shape(ch[1], () => .7);
+          for (let at = 0; at < SEC; at += 1.6) for (const [off, a] of [[0, 1], [.17, .7], [.6, .85], [.77, .6]]) {
+            const click = bq(white(SR * .08 | 0), 'bp', 1700, 1.5);
+            ev(ch, at + off, .08, t => Math.sin(TAU * 105 * t) * .8 * a * Math.exp(-t * 42) + click[t * SR | 0] * 2.2 * a * Math.exp(-t * 70), .1);
+          }
+          return ch;
+        },
+        white: () => stereo(white),
+        pink: () => stereo(m => bq(pink(m), 'hp', 30)),
+        brown: () => stereo(m => bq(brown(m), 'hp', 25)),
+        green: () => stereo(m => bq(bq(white(m), 'bp', 500, .9), 'lp', 2500)),
+        tick: () => {
+          const ch = [new Float32Array(N), new Float32Array(N)];
+          many(SEC, k => { const f = k % 2 ? 1600 : 2150; ev(ch, k + .05, .07, t => Math.sin(TAU * f * t) * .3 * Math.exp(-t * 230) + Math.sin(TAU * f * .29 * t) * .25 * Math.exp(-t * 90), 0); });
+          return ch;
+        },
+        pulse: () => {
+          const ch = [new Float32Array(N), new Float32Array(N)];
+          const voices = [[110, 1], [165, .6], [220, .7], [277, .32], [330, .3], [440, .12]];
+          ch.forEach((d, c) => voices.forEach(([f, a], v) => { const k = 2 + v, p = v * 1.7 + c * 2.2; for (let i = 0; i < N; i++) d[i] += a * .16 * (1 + .35 * Math.sin(TAU * k * i / N + p)) * Math.sin(TAU * f * i / SR); }));
+          ch.forEach(d => { add(d, bed(m => bq(pink(m), 'lp', 900)), .4); shape(d, i => 1 + .5 * Math.cos(TAU * 16 * i / SR)); });
+          return ch;
+        },
+        alpha: binaural(395, 405), beta: binaural(392, 408), gamma: binaural(380, 420)
+      };
+      // matched loudness, so switching sounds does not jump: measured mostly above 250 Hz, where ears are sharper
+      const LEVEL = { shield: .11, falls: .11, downpour: .105, thunder: .09, cabin: .1, fan: .095, train: .085, rain: .065, waves: .09, stream: .08, wind: .08, fire: .065, birds: .045, night: .045, white: .065, pink: .085, brown: .085, green: .085, tick: .02, pulse: .085, alpha: .055, beta: .055, gamma: .055 };
+      return {
+        SR, N,
+        make(id) {
+          const ch = MAKE[id](), k = Math.exp(-TAU * 250 / SR);
+          let all = 0, high = 0, peak = 0;
+          for (const d of ch) { let y = 0, px = 0; for (let i = 0; i < N; i++) { const x = d[i]; y = k * (y + x - px); px = x; all += x * x; high += y * y; if (Math.abs(x) > peak) peak = Math.abs(x); } }
+          const g = Math.min(LEVEL[id] / Math.sqrt((.7 * high + .3 * all) / (2 * N)), 1.3 / peak);
+          for (const d of ch) for (let i = 0; i < N; i++) d[i] *= g;
+          return ch;
+        }
+      };
+    })();
+    // SYNTH-END
     if (tm.snd) { if (!st.on.includes(tm.snd)) st.on.push(tm.snd); st.vol = (tm.vol ?? 30) / 100; tm.snd = ''; tsave(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
     [$('fxSnd').previousElementSibling, $('fxSnd'), $('fxVol')].forEach(x => x && (x.hidden = true));
+    const GROUPS = [
+      ['Block road noise', { shield: 'Traffic Shield', falls: 'Waterfall', downpour: 'Heavy Rain', cabin: 'Airplane Cabin', fan: 'Fan', train: 'Train Ride' }],
+      ['Noise colours', { white: 'White noise', pink: 'Pink noise', brown: 'Brown noise', green: 'Green noise' }],
+      ['Nature', { rain: 'Rain on Window', thunder: 'Thunderstorm', waves: 'Ocean', stream: 'Stream', wind: 'Wind', fire: 'Campfire', birds: 'Jungle birds', night: 'Night' }],
+      ['Focus tones', { pulse: 'Focus Pulse 16 Hz', beta: 'Binaural Beta 16 Hz', gamma: 'Binaural Gamma 40 Hz', alpha: 'Binaural Alpha 10 Hz', tick: 'Ticking' }]
+    ];
+    const IDS = GROUPS.flatMap(g => Object.keys(g[1]));
+    const MIXES = { road: ['Road Block', ['shield', 'falls'], .65], roadfocus: ['Road Block + Focus', ['shield', 'pulse'], .6] };
     const panel = document.createElement('div');
     panel.id = 'ambPanel';
-    panel.innerHTML = `<b>Ambience (mix korte paro)</b><div class="amb-grid">${Object.entries(SND).map(([id, [n]]) => `<button type="button" data-a="${id}">${n}</button>`).join('')}</div><label>Volume <input type="range" id="ambVol" min="0" max="1" step="0.01"></label><button type="button" data-a="off">All off</button>`;
+    panel.innerHTML = `<b>Ambience (mix korte paro)</b><div class="amb-grid">${Object.entries(MIXES).map(([k, [n]]) => `<button type="button" data-mix="${k}">${n}</button>`).join('')}</div>`
+      + GROUPS.map(([t, list]) => `<small>${t}</small><div class="amb-grid">${Object.entries(list).map(([id, n]) => `<button type="button" data-a="${id}">${n}</button>`).join('')}</div>`).join('')
+      + `<small>Binaural tone shudhu stereo earphone e kaj kore. Volume kom rakho: pashe keu kotha bolle jeno shona jay.</small><label>Depth <input type="range" id="ambDepth" min="0" max="1" step="0.01"></label><label>Volume <input type="range" id="ambVol" min="0" max="1" step="0.01"></label><button type="button" data-a="off">All off</button>`;
     $('fxBox').before(panel);
-    const vol = panel.querySelector('#ambVol'), live = {};
-    let ac, out, until = 0;
+    const vol = panel.querySelector('#ambVol'), depth = panel.querySelector('#ambDepth'), live = {};
+    let ac, out, low, high, until = 0, busy = false;
+    const graph = () => {
+      ac = new AudioContext();
+      low = ac.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 200;
+      high = ac.createBiquadFilter(); high.type = 'highshelf'; high.frequency.value = 2800;
+      const limit = ac.createDynamicsCompressor(); limit.threshold.value = -8; limit.ratio.value = 12; limit.attack.value = .005;
+      out = ac.createGain(); out.gain.value = 0;
+      low.connect(high).connect(limit).connect(out).connect(ac.destination);
+    };
+    const start = id => {
+      const ch = SYNTH.make(id), buf = ac.createBuffer(2, SYNTH.N, SYNTH.SR);
+      ch.forEach((d, c) => buf.copyToChannel(d, c));
+      const src = ac.createBufferSource(), g = ac.createGain();
+      src.buffer = buf; src.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(1, ac.currentTime, .3);
+      src.connect(g).connect(low); src.start(); live[id] = { src, g };
+    };
+    const stop = id => { const { src, g } = live[id]; g.gain.setTargetAtTime(0, ac.currentTime, .12); src.stop(ac.currentTime + .8); delete live[id]; };
     const sync = () => {
       const play = st.on.length > 0 && (Date.now() < until || (!!tm.end && tm.mode === 'f'));
       panel.querySelectorAll('[data-a]').forEach(b => b.setAttribute('aria-pressed', st.on.includes(b.dataset.a)));
-      if (!ac) { if (!play) return; ac = new AudioContext(); out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination); }
+      panel.querySelectorAll('[data-mix]').forEach(b => b.setAttribute('aria-pressed', MIXES[b.dataset.mix][1].join() === st.on.join()));
+      if (!ac) { if (!play) return; graph(); }
       if (play && ac.state === 'suspended') ac.resume();
-      out.gain.setTargetAtTime(play ? st.vol : 0, ac.currentTime, .5);
-      Object.entries(SND).forEach(([id, [, gen]]) => {
-        const want = st.on.includes(id);
-        if (want && !live[id]) {
-          const sr = ac.sampleRate, len = sr * 16, fade = sr / 2, raw = new Float32Array(len + fade);
-          gen(raw, sr);
-          for (let i = 0; i < fade; i++) raw[i] = raw[i] * Math.sqrt(i / fade) + raw[len + i] * Math.sqrt(1 - i / fade);
-          const buf = ac.createBuffer(1, len, sr); buf.copyToChannel(raw.subarray(0, len), 0);
-          const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(out); src.start(); live[id] = src;
-        } else if (!want && live[id]) { live[id].stop(); delete live[id]; }
-      });
+      const now = ac.currentTime, d = (st.depth ?? .5) - .5;
+      low.gain.setTargetAtTime(d * 22, now, .1); high.gain.setTargetAtTime(-d * 18, now, .1);
+      out.gain.setTargetAtTime(play ? st.vol : 0, now, .4);
+      Object.keys(live).forEach(id => { if (!st.on.includes(id)) stop(id); });
+      // one sound is computed per turn, so the screen does not freeze when several are switched on
+      const next = st.on.find(id => IDS.includes(id) && !live[id]);
+      if (next && !busy) {
+        busy = true;
+        setTimeout(() => { try { if (st.on.includes(next) && !live[next]) start(next); } finally { busy = false; } sync(); }, 30);
+      }
     };
     const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
-    vol.value = st.vol;
-    vol.oninput = () => { st.vol = +vol.value; until = Date.now() + 3000; keep(); sync(); };
+    vol.value = st.vol; depth.value = st.depth ?? .5;
+    vol.oninput = () => { st.vol = +vol.value; until = Date.now() + 6000; keep(); sync(); };
+    depth.oninput = () => { st.depth = +depth.value; until = Date.now() + 6000; keep(); sync(); };
     panel.onclick = e => {
-      const id = e.target.closest('[data-a]')?.dataset.a; if (!id) return;
-      st.on = id === 'off' ? [] : st.on.includes(id) ? st.on.filter(x => x !== id) : [...st.on, id];
-      until = Date.now() + 5000; keep(); sync();
+      const b = e.target.closest('[data-a],[data-mix]'); if (!b) return;
+      const id = b.dataset.a, mix = MIXES[b.dataset.mix];
+      if (mix) { const same = mix[1].join() === st.on.join(); st.on = same ? [] : [...mix[1]]; if (!same) { st.depth = mix[2]; depth.value = mix[2]; } }
+      else st.on = id === 'off' ? [] : st.on.includes(id) ? st.on.filter(x => x !== id) : [...st.on, id];
+      until = Date.now() + 15000; keep(); sync();
     };
     addEventListener('pointerdown', () => { if (ac?.state === 'suspended') ac.resume(); });
     setInterval(sync, 400); sync();
