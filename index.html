@@ -1691,6 +1691,8 @@ body:not(#_):not(#__):not(.dim) #pomoCard[data-pomo-theme="blood"] .pomo-stage .
 body:not(#_):not(#__):not(.dim) #pomoCard:is([data-pomo-theme="titanium"],[data-pomo-theme="velvet"]){position:relative;isolation:isolate}
 body:not(#_):not(#__):not(.dim) #pomoCard:is([data-pomo-theme="titanium"],[data-pomo-theme="velvet"]) .sig-fx{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:-1}
 body:not(#_):not(#__):not(#___):not(.dim) #pomoCard:is([data-pomo-theme="titanium"],[data-pomo-theme="velvet"]) :is(.pomo-top,.pomo-foot){background:transparent;border-color:transparent}
+/* keep the slow full-screen layers on the GPU while they are stepped */
+body.dim #leafSway,body.dim #leafCv,body.dim #leafBg .ff,body.zen::after{will-change:transform,opacity}
 </style>
 </head>
 <body>
@@ -2146,6 +2148,10 @@ body:not(#_):not(#__):not(#___):not(.dim) #pomoCard:is([data-pomo-theme="titaniu
   'use strict';
   const $ = id => document.getElementById(id);
   const TOUCH = matchMedia('(pointer: coarse)').matches, PHONE = TOUCH && Math.min(screen.width, screen.height) < 600;
+  // Frame pacing: loops asking for the same gap (ms) paint on the same screen frames, so the screen is composited less often.
+  // 13 = up to ~60 fps (quick motion), 30 = ~30 fps (slow drift), 62 = ~15 fps (behind a blurred dialog).
+  const beats = {};
+  const due = (ms, gap) => { if (ms !== beats[gap] && ms - (beats[gap] || 0) < gap) return false; beats[gap] = ms; return true; };
   const KEY = 'gach-v2', LEGACY_KEY = 'gach-v1', TKEY = 'gach-timer', THEME_KEY = 'gach-theme';
   const ICON = { r: '🔍', w: '🔨', f: '🥭' };
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -2470,12 +2476,22 @@ body:not(#_):not(#__):not(#___):not(.dim) #pomoCard:is([data-pomo-theme="titaniu
     text('ALL PROJECTS — click any tree to zoom in', 450, 34, 'center', 800, 15);
   }
 
-  let painted = 0;
+  const under = document.createElement('canvas');
   function frame(ms) {
-    if (TOUCH && !still) { // phone battery: skip while hidden or off screen, 30 fps otherwise
+    if (!still) { // draw only while it can be seen; 60 fps for rain and hover, 30 for the slow sway
       const r = cv.getBoundingClientRect();
-      if (!r.width || r.bottom < 0 || r.top > innerHeight || document.body.classList.contains('aod') || ms - painted < 32) return requestAnimationFrame(frame);
-      painted = ms;
+      const quick = !TOUCH && (over || drops.length || (tm.end && tm.mode === 'f'));
+      const gap = document.querySelector('dialog[open]') && !quick ? 62 : quick ? 13 : 30;
+      if (!r.width || r.bottom < 0 || r.top > innerHeight || document.body.classList.contains('aod') || !due(ms, gap)) return requestAnimationFrame(frame);
+    }
+    const raining = !still && !TOUCH && tm.end && tm.mode === 'f';
+    if (raining && !over && !drops.length && under.width === cv.width && under.height === cv.height
+        && cv.width === Math.round(cv.clientWidth * (devicePixelRatio || 1)) && cv.height === Math.round(cv.clientHeight * (devicePixelRatio || 1)) && !due(ms, 30)) {
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(under, 0, 0);
+      const d = devicePixelRatio || 1;
+      g.setTransform(d, 0, 0, d, 0, 0); g.translate(view.x, view.y); g.scale(view.s, view.s); g.lineCap = 'round';
+      fxRain(ms / 1000);
+      return requestAnimationFrame(frame);
     }
     const t = ms / 1000, dt = Math.min(0.05, Math.max(0, t - last));
     last = t;
@@ -2693,6 +2709,10 @@ body:not(#_):not(#__):not(#___):not(.dim) #pomoCard:is([data-pomo-theme="titaniu
       g.restore();
     }
 
+    if (raining) { // keep the finished tree (without rain) for the frames in between
+      if (under.width !== cv.width || under.height !== cv.height) { under.width = cv.width; under.height = cv.height; }
+      const u = under.getContext('2d'); u.clearRect(0, 0, under.width, under.height); u.drawImage(cv, 0, 0);
+    } else if (under.width) under.width = 0;
     fxRain(t);
     if (!still) requestAnimationFrame(frame);
   }
@@ -2925,11 +2945,13 @@ body:not(#_):not(#__):not(#___):not(.dim) #pomoCard:is([data-pomo-theme="titaniu
     if (btn) applyPomoTheme(btn.dataset.ptheme);
   };
 
+  let arcAt = '';
   function paintArc() {
     const totalMs = Math.max(1000, dur(tm.mode) * 1000);
     const remMs = tm.end ? Math.max(0, tm.end - now()) : tm.left * 1000;
     const ratio = Math.min(1, Math.max(0, remMs / totalMs));
-    $('arc').style.strokeDashoffset = (POMO_CIRC * (1 - ratio)).toFixed(2);
+    const v = (POMO_CIRC * (1 - ratio)).toFixed(1);
+    if (v !== arcAt) $('arc').style.strokeDashoffset = arcAt = v;
   }
 
   function paint() {
@@ -4037,6 +4059,15 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     $(id).value = tm[k] ?? def;
     $(id).onchange = e => { tm[k] = typeof def === 'number' ? +e.target.value : e.target.value; tsave(); if (k === 'alarm' || k === 'avol') fxAlarm(); };
   });
+  let glowMade = null, glowR = 0;
+  function glowSprite(r) {
+    if (glowMade && Math.abs(r - glowR) < .01) return glowMade;
+    glowR = r; glowMade = document.createElement('canvas');
+    const half = Math.ceil(r + 32); glowMade.width = glowMade.height = half * 2;
+    const c = glowMade.getContext('2d');
+    c.shadowColor = c.fillStyle = '#ffe27a'; c.shadowBlur = 20; c.beginPath(); c.arc(half, half, r, 0, 7); c.fill();
+    return glowMade;
+  }
   function fxRain(t) {
     if (!tm.end || tm.mode !== 'f') return;
     const p = Math.max(0, Math.min(1, 1 - secs() / dur('f'))), top = G - (142 + Math.min(shownP().logs.length, 60) * 1.9), sky = G - 400;
@@ -4051,7 +4082,9 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     g.beginPath(); g.moveTo(450, G); g.lineTo(450, G - (G - top) * p); g.stroke();
     dot(450, G - (G - top) * p, 5 + Math.sin(t * 4), '#d9ffe9');
     g.shadowColor = '#ffe27a';
-    for (let i = 0; i < 6 + p * 26; i++) dot(450 + Math.sin(t * .5 + i * 2.4) * (60 + (i * 31) % 150), top - 20 + Math.cos(t * .7 + i * 1.7) * (30 + (i * 17) % 90), 2.2, '#ffe27a');
+    const m = g.getTransform(), glow = glowSprite(2.2 * m.a), half = glow.width / 2;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.shadowColor = 'transparent';
+    for (let i = 0; i < 6 + p * 26; i++) g.drawImage(glow, Math.round(m.a * (450 + Math.sin(t * .5 + i * 2.4) * (60 + (i * 31) % 150)) + m.e - half), Math.round(m.d * (top - 20 + Math.cos(t * .7 + i * 1.7) * (30 + (i * 17) % 90)) + m.f - half));
     g.restore();
   }
   function fxDelDal(i) {
@@ -4995,8 +5028,8 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     function loop(ms) {
       if (!visible() || !size()) { raf = 0; return; }
       raf = requestAnimationFrame(loop);
-      if (TOUCH && ms - last < 32) return;
-      let dt = Math.min(.05, (ms - last) / 1000); last = ms;
+      if (!due(ms, !TOUCH && (drops.length || bits.length) ? 13 : 30)) return;
+      let dt = Math.max(0, Math.min(.05, (ms - last) / 1000)); last = ms;
       while (dt > 0) { sim(Math.min(dt, 1 / 120)); dt -= 1 / 120; }
       paint();
     }
@@ -5016,7 +5049,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     const cv = document.createElement('canvas'); cv.className = 'sig-fx'; cv.setAttribute('aria-hidden', 'true'); card.prepend(cv);
     const x = cv.getContext('2d');
     const layer = () => document.createElement('canvas');
-    const grain = layer(), sheet = layer(), cloth = layer(), cx2 = cloth.getContext('2d');
+    const grain = layer(), mask = layer(), cloth = layer(), cx2 = cloth.getContext('2d');
     let W = 0, H = 0, dpr = 1, ox = 0, oy = 0, dr = 0, rad = 16, theme = '', t = 0, last = 0, raf = 0;
     let ang = -2.1, av = 0, kick = 9, state = '', mouse = null, prev = null;
     let gw = 0, gh = 0, img, nap, tooth;
@@ -5030,7 +5063,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       rad = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 16;
       if (w !== W || h !== H || d !== dpr) {
         W = w; H = h; dpr = d;
-        cv.width = sheet.width = Math.round(w * d); cv.height = sheet.height = Math.round(h * d);
+        cv.width = Math.round(w * d); cv.height = Math.round(h * d);
         gw = Math.ceil(w / 3); gh = Math.ceil(h / 3); cloth.width = gw; cloth.height = gh;
         img = cx2.createImageData(gw, gh); nap = new Float32Array(gw * gh);
         tooth = Float32Array.from({ length: gw * gh }, () => Math.random() - .5);
@@ -5052,6 +5085,16 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       }
     }
 
+    let maskAt = '', tint = '', tintKey = '', touched = 0;
+    function bake() {
+      mask.width = cv.width; mask.height = cv.height;
+      const g = mask.getContext('2d'); g.drawImage(grain, 0, 0);
+      g.scale(dpr, dpr); g.globalCompositeOperation = 'destination-in';
+      const fade = g.createRadialGradient(ox, oy, 0, ox, oy, Math.hypot(W, H) * .7);
+      fade.addColorStop(0, 'rgba(0,0,0,.35)'); fade.addColorStop(.3, '#000'); fade.addColorStop(1, 'rgba(0,0,0,.25)');
+      g.fillStyle = fade; g.fillRect(0, 0, W, H);
+    }
+
     // conic gradient with a soft peak at angle a (and a weaker one opposite)
     function lobes(ctx, px, py, a, rgb, hi, lo, wide) {
       const g = ctx.createConicGradient(a - Math.PI / 2, px, py);   // the peak sits at stop .25
@@ -5067,18 +5110,14 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       const run = tm.end ? 1 : 0, done = run ? 1 - Math.max(0, tm.end - now()) / (dur(tm.mode) * 1000) : 0;
       const goal = mouse ? Math.atan2(mouse.y - oy, mouse.x - ox) : -2.1 + done * TAU + Math.sin(t * (run ? .42 : .22)) * .55;
       av += (Math.atan2(Math.sin(goal - ang), Math.cos(goal - ang)) * 9 - av * 4.2) * dt; ang += av * dt;
-      const a = ang + lap, tint = rgbOf(getComputedStyle(card).getPropertyValue('--p-accent'));
-      if (!grain.width) brush();
+      const a = ang + lap, key1 = tm.mode + document.documentElement.dataset.theme + (t | 0);
+      if (key1 !== tintKey) { tintKey = key1; tint = rgbOf(getComputedStyle(card).getPropertyValue('--p-accent')); }
+      if (!grain.width) { brush(); maskAt = ''; }
+      const at1 = `${Math.round(ox)} ${Math.round(oy)}`;
+      if (at1 !== maskAt) { maskAt = at1; bake(); }
 
-      const s = sheet.getContext('2d');
-      s.setTransform(dpr, 0, 0, dpr, 0, 0); s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, W, H);
-      s.fillStyle = lobes(s, ox, oy, a, tint, .24, .14, .13); s.fillRect(0, 0, W, H);
-      s.globalCompositeOperation = 'destination-in';
-      s.setTransform(1, 0, 0, 1, 0, 0); s.drawImage(grain, 0, 0); s.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const fade = s.createRadialGradient(ox, oy, 0, ox, oy, Math.hypot(W, H) * .7);
-      fade.addColorStop(0, 'rgba(0,0,0,.35)'); fade.addColorStop(.3, '#000'); fade.addColorStop(1, 'rgba(0,0,0,.25)');
-      s.fillStyle = fade; s.fillRect(0, 0, W, H);
-      x.drawImage(sheet, 0, 0, W, H);
+      x.fillStyle = lobes(x, ox, oy, a, tint, .24, .14, .13); x.fillRect(0, 0, W, H);
+      x.globalCompositeOperation = 'destination-in'; x.drawImage(mask, 0, 0, W, H); x.globalCompositeOperation = 'source-over';
 
       // chamfered edge catches the same light
       x.lineWidth = 1.6; x.strokeStyle = lobes(x, W / 2, H / 2, a, '255,255,255', .95, .35, .11); frameRect(x, 1); x.stroke();
@@ -5144,6 +5183,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     card.addEventListener('pointermove', e => {
       const p = at(e); if (e.pointerType === 'mouse') mouse = p;
       if (theme === 'velvet' && prev) {
+        touched = performance.now();
         const dx = p.x - prev.x, dy = p.y - prev.y, len = Math.hypot(dx, dy);
         const dir = Math.abs(dy) > Math.abs(dx) ? (dy < 0 ? 1 : -1) : (dx < 0 ? 1 : -1);
         for (let s = 1, n = Math.ceil(len / 9); s <= n; s++) stroke(prev.x + dx * s / n, prev.y + dy * s / n, dir, Math.min(.4, len / n / 22));
@@ -5168,10 +5208,11 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       if (theme === 'titanium') titanium(dt, still ? 0 : lap); else velvet(dt, still ? 9 : kick);
     }
     function loop(ms) {
-      if (!visible() || !size()) { raf = 0; return; }
+      if (!visible()) { raf = 0; return; }
       raf = requestAnimationFrame(loop);
-      if (ms - last < (TOUCH ? 32 : 15)) return;
-      const dt = Math.min(.05, (ms - last) / 1000); last = ms;
+      const quick = !TOUCH && (theme === 'titanium' ? mouse || Math.abs(av) > .25 || kick < 1.6 : kick < 2.6 || ms - touched < 300);
+      if (!due(ms, quick ? 13 : 30) || !size()) return;
+      const dt = Math.max(0, Math.min(.05, (ms - last) / 1000)); last = ms;
       draw(dt);
     }
     const wake = () => {
@@ -5179,6 +5220,23 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       if (!raf && visible()) { last = performance.now(); raf = requestAnimationFrame(loop); }
     };
     setInterval(wake, 400); wake();
+  }
+
+  // ---------- Slow ambient motion at 30 fps ----------
+  // These CSS animations move a fraction of a pixel per frame but cover the whole screen, so each screen refresh costs a full repaint.
+  {
+    const SLOW = ['leafSway', 'leafBreathe', 'ffDrift', 'ffGlow', 'zenBreathe'];
+    const on = () => document.body.classList.contains('dim') || document.body.classList.contains('zen');
+    let raf = 0, last = 0;
+    const step = ms => {
+      if (!on()) { raf = 0; return; }
+      raf = requestAnimationFrame(step);
+      if (!due(ms, 30)) return;
+      const dt = last ? ms - last : 0; last = ms;
+      for (const a of document.getAnimations()) if (SLOW.includes(a.animationName)) { if (a.playState === 'running') a.pause(); a.currentTime += dt; }
+    };
+    const wake = () => { if (!raf && on()) { last = 0; raf = requestAnimationFrame(step); } };
+    new MutationObserver(wake).observe(document.body, { attributeFilter: ['class'] }); wake();
   }
 
   // ---------- Collapsed sections ----------
