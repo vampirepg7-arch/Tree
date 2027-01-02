@@ -1183,15 +1183,15 @@ body.dim #leafBg{display:block}
 #leafSway{position:absolute;inset:0;transform-origin:8% 92%;transition:opacity .6s;animation:leafSway 7s ease-in-out infinite alternate}
 @keyframes leafSway{from{transform:rotate(calc(-1 * var(--sway,1deg)))}to{transform:rotate(var(--sway,1deg))}}
 #leafCv{position:absolute;left:-60px;top:-60px;width:calc(100% + 120px);height:calc(100% + 120px);transform-origin:8% 92%;animation:leafBreathe 4.6s ease-in-out infinite alternate}
-@keyframes leafBreathe{from{transform:skewX(calc(-1 * var(--skew,.3deg))) scale(calc(1 - var(--br,.004)))}to{transform:skewX(var(--skew,.3deg)) scale(calc(1 + 2 * var(--br,.004)))}}
+@keyframes leafBreathe{from{transform:skewX(-.3deg) scale(.996)}to{transform:skewX(.3deg) scale(1.008)}}
 #leafBg.rest #leafSway{opacity:.55}
 #leafBg .ff{position:absolute;width:16px;height:16px;border-radius:50%;opacity:.08;background:radial-gradient(circle closest-side,rgb(233,255,170),rgba(233,255,170,.35) 30%,transparent);animation:ffDrift var(--d) ease-in-out var(--o) infinite alternate,ffGlow 10.5s ease-in-out var(--o) infinite}
 @keyframes ffDrift{from{transform:translate(-34px,26px)}to{transform:translate(34px,-26px)}}
 @keyframes ffGlow{0%,100%{opacity:.08}50%{opacity:.38}}
 @media(prefers-reduced-motion:reduce){#leafSway,#leafCv,#leafBg .ff{animation:none}}
 /* phone: a 1 degree sway is invisible on a small screen, and many phones report reduced motion (battery saver) */
-@media(pointer:coarse){#leafSway{--sway:2.4deg;animation-duration:5s}#leafCv{--skew:.7deg;--br:.01}
-#leafSway{animation:leafSway 5s ease-in-out infinite alternate!important}#leafCv{animation:leafBreathe 4s ease-in-out infinite alternate!important}}
+@media(pointer:coarse){#leafSway{--sway:2.4deg;animation-duration:5s}
+#leafSway{animation:leafSway 5s ease-in-out infinite alternate!important}#leafCv{animation:none!important;will-change:auto!important}}   /* one moving layer only */
 body.dim .app{position:relative;z-index:1}
 body.dim aside{overflow:visible}
 #zenLeaf{padding:7px 14px;border-radius:99px;font-weight:700;border:1px solid var(--edge);border-top-color:var(--edge-top);background:transparent;color:var(--ink)}
@@ -4709,7 +4709,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     // Redraw only when something you can see has changed.
     const frame = () => {
       if (!document.body.classList.contains('dim')) return;
-      const d = Math.min(1.5, devicePixelRatio || 1), k = LEVELS[level()][1];
+      const d = PHONE ? 1 : Math.min(1.5, devicePixelRatio || 1), k = LEVELS[level()][1];
       if (W !== innerWidth || H !== innerHeight || d !== dpr || !leaf) {
         W = innerWidth; H = innerHeight; dpr = d; cv.width = Math.round((W + 2 * PAD) * d); cv.height = Math.round((H + 2 * PAD) * d); build(); made = drawn = '';
       }
@@ -4718,7 +4718,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       document.body.style.setProperty('--leaf', tint);
       const rem = tm.end ? Math.max(0, tm.end - now()) : tm.left * 1000, p = clamp(1 - rem / Math.max(1000, dur(tm.mode) * 1000));
       bg.classList.toggle('rest', !tm.end && p > 0);
-      const amount = Math.round((cool ? 1 - p : p) * 800) / 800;   // break: the light drains back to the stem
+      const amount = Math.round((cool ? 1 - p : p) * (PHONE ? 400 : 800)) / (PHONE ? 400 : 800);   // break: the light drains back to the stem
       const key = `${amount} ${k} ${tint} ${W} ${H}`;
       if (key === drawn) return;
       drawn = key;
@@ -4732,8 +4732,8 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       }
       g.drawImage(dimC, 0, 0);
       if (!amount) return;
-      tmpC.width = cv.width; tmpC.height = cv.height;
-      const t = tmpC.getContext('2d'); t.drawImage(litC, 0, 0);
+      if (tmpC.width !== cv.width || tmpC.height !== cv.height) { tmpC.width = cv.width; tmpC.height = cv.height; }   // reuse the buffer
+      const t = tmpC.getContext('2d'); t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, tmpC.width, tmpC.height); t.drawImage(litC, 0, 0);
       place(t); t.globalCompositeOperation = 'destination-in';
       const fade = t.createRadialGradient(0, 0, 0, 0, 0, leaf.L), front = amount * (1 + SOFT);
       for (let i = 0; i <= 32; i++) { const v = clamp((i / 32 - front + SOFT) / SOFT); fade.addColorStop(i / 32, `rgba(0,0,0,${1 - v * v * (3 - 2 * v)})`); }
@@ -5422,7 +5422,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     const step = ms => {
       if (!on()) { raf = 0; return; }
       raf = requestAnimationFrame(step);
-      if (!due(ms, 30)) return;
+      if (!due(ms, PHONE ? 45 : 30)) return;   // phone: 20 fps to spare the GPU and battery
       const dt = last ? ms - last : 0; last = ms;
       for (const a of document.getAnimations()) if (SLOW.includes(a.animationName)) { if (a.playState === 'running') a.pause(); a.currentTime += dt; }
     };
