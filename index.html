@@ -1746,6 +1746,7 @@ nav.tabs>button{transition:background-color .15s ease}
 :root[data-theme="dark"] body:not(#_):not(#__):not(#___):not(.dim):has(#pomoCard:is([data-pomo-theme="titanium"],[data-pomo-theme="velvet"])) #btnKorsi,:root[data-theme="dark"] body:not(#_):not(#__):not(#___):not(.dim):has(#pomoCard[data-pomo-theme="blood"]) #btnKorsi{background:transparent!important;color:var(--ink)!important;border:1px solid color-mix(in srgb,var(--a) 55%,transparent)!important;box-shadow:none!important}
 /* E05 */
 #nextStepInput{text-overflow:ellipsis;padding-right:12px}
+#nextStepInput.shake{animation:capShake .22s ease}
 /* E06, E07: proof bar */
 body:not(#_) .next-card:has(#korsiBar:not([hidden])) #btnKorsi{opacity:.45}
 body:not(#_):not(#__) #korsiCancel{width:32px;height:32px;min-height:32px;min-width:32px;padding:0!important;flex:none}
@@ -1764,6 +1765,13 @@ body:not(#_):not(#__) #korsiCancel{width:32px;height:32px;min-height:32px;min-wi
 :root[data-theme="dark"] body:not(#_):not(#__):not(#___) :is(#capInput,#nextStepInput,#korsiNext):focus-visible{box-shadow:0 0 0 2px color-mix(in srgb,var(--a,var(--pri)) 65%,transparent)!important}
 /* E14 */
 body:not(#_) .badge.late{background:#e85949;border-color:#e85949;color:#1a0503}
+/* short desktop screens: smaller dial so the current task name stays on screen */
+@media (min-width:921px) and (max-height:700px) and (pointer:fine){
+  body:not(#_):not(.dim):not(.zen) #pomoCard{min-height:0}
+  body:not(#_):not(.dim):not(.zen) #pomoCard .pomo-stage{padding:8px 16px 10px;gap:10px}
+  body:not(#_):not(.dim):not(.zen) #pomoCard:not(.digits) .pomo-dial{width:180px;height:180px}
+  body:not(#_):not(.dim):not(.zen) #pomoCard:not(.digits) .pomo-face b{font-size:38px}
+}
 /* E16: soft fade when the sidebar has more below */
 @media (min-width:921px){aside.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}}
 </style>
@@ -2723,10 +2731,18 @@ body:not(#_) .badge.late{background:#e85949;border-color:#e85949;color:#1a0503}
       const al = b.mid ? 'center' : b.side > 0 ? 'left' : 'right';
       let left = al === 'center' ? b.lx - w / 2 : al === 'left' ? b.lx : b.lx - w;
       left = Math.max(viewL, Math.min(left, viewR - w));
-      return { b, str, wt, left, w, y: b.ly - 6 };
+      return { b, str, wt, left, w, y: b.ly - 6, dy: 0 };
+    });
+    const placed = [], viewT = -view.y / view.s + 4;
+    [...tags].sort((a, b) => b.y - a.y || a.b.limbIdx - b.b.limbIdx).forEach(o => {
+      const hit = y => placed.some(q => o.left < q.left + q.w + 6 && q.left < o.left + o.w + 6 && Math.abs(y - q.y) < fs + 3);
+      let y = o.y;
+      for (let k = 0; k < 10 && hit(y); k++) y -= fs + 4;
+      if (y - fs < viewT) { y = o.y; for (let k = 0; k < 10 && hit(y); k++) y += fs + 4; }
+      o.dy = y - o.y; o.y = y; placed.push(o);
     });
 
-    const nextText = (p.step || '').trim() || (topTask(p)?.text || '');
+    const nextText = realStep(p.step) || (topTask(p)?.text || '');
     if (nextText && limbs.length) {
       const len = Math.max(...limbs.map(b => b.len)) + 16;
       const x = 450 + bend + Math.sin(wind(450) * 0.03) * len, y = Math.max(26, top - len);
@@ -2743,9 +2759,9 @@ body:not(#_) .badge.late{background:#e85949;border-color:#e85949;color:#1a0503}
 
     for (const o of tags) {
       const b = o.b, isSel = b.limbIdx === activeDal;
-      path(`M${b.x1} ${b.y1}L${b.lx} ${b.ly}${b.mid ? 'm-36 0h72' : 'h' + b.side * 66}`, isSel ? 1.8 : 0.9, isSel ? C.pri : C.ink);
+      path(`M${b.x1} ${b.y1}L${b.lx} ${b.ly + o.dy}${b.mid ? 'm-36 0h72' : 'h' + b.side * 66}`, isSel ? 1.8 : 0.9, isSel ? C.pri : C.ink);
       text(o.str, o.left, o.y, 'left', o.wt);
-      branchHits.push({ limbIdx: b.limbIdx, x: o.left - 6, y: b.ly - 22, w: Math.max(96, o.w + 12), h: 26 });
+      branchHits.push({ limbIdx: b.limbIdx, x: o.left - 6, y: b.ly - 22 + o.dy, w: Math.max(96, o.w + 12), h: 26 });
     }
 
     if (dorm) {
@@ -2918,6 +2934,8 @@ body:not(#_) .badge.late{background:#e85949;border-color:#e85949;color:#1a0503}
   const isToday = t => !!(t.star || (t.due && t.due <= today()));
   const byDue = (a, b) => (a.ord ?? 1e15) - (b.ord ?? 1e15) || (a.due || '9').localeCompare(b.due || '9') || a.id - b.id;
   const topTask = (tr = P()) => tr.tasks.filter(t => !t.done && !t.later).sort((a, b) => isToday(b) - isToday(a) || byDue(a, b))[0];
+  // 'Focus session' is the filler older versions saved on Start, not a task
+  function realStep(v) { v = (v || '').trim(); return v === 'Focus session' ? '' : v; }
   const weekStart = () => { const w = new Date(); w.setDate(w.getDate() - (w.getDay() + 1) % 7); return iso(w); };
 
   // 5-Min Idle UI Guardrail
@@ -3361,7 +3379,7 @@ body:not(#_) .badge.late{background:#e85949;border-color:#e85949;color:#1a0503}
     const p = P();
     $('nextTreeLabel').textContent = `${p.icon} ${p.name} · ${p.limbs[activeDal] || 'General'}`;
     if (document.activeElement !== $('nextStepInput')) {
-      $('nextStepInput').value = p.step || topTask(p)?.text || '';
+      $('nextStepInput').value = (realStep(p.step) && p.step) || topTask(p)?.text || '';
     }
 
     const allBlks = [];
@@ -3431,7 +3449,7 @@ body:not(#_) .badge.late{background:#e85949;border-color:#e85949;color:#1a0503}
     const curTask = curTr.tasks.find(t => t.id === tm.task && !t.done) || topTask(p);
     $('pomoTreeBadge').textContent = curTr.icon;
     $('pomoTreeBadge').title = `Active Tree: ${curTr.name}`;
-    $('current').textContent = (p.step || '').trim() || (curTask ? curTask.text : 'Today ba Tasks tab theke ekta kaj nao');
+    $('current').textContent = realStep(p.step) || (curTask ? curTask.text : 'Today ba Tasks tab theke ekta kaj nao');
 
     const allFocus = S.trees.flatMap(t => t.focus || []);
     const day = allFocus.filter(x => x.d === today());
@@ -3565,6 +3583,7 @@ body:not(#_) .badge.late{background:#e85949;border-color:#e85949;color:#1a0503}
   function completeTask(tr, t) {
     const log = { id: Date.now(), d: today(), t: 'w', n: `Done ✅ ${t.text}`, x: '', b: t.b || 0 };
     tr.logs.push(log); t.done = today(); t.log = log.id;
+    if ((tr.step || '').trim() === t.text.trim()) tr.step = '';
     if (tm.task === t.id) { tm.task = 0; tm.hold = 0; tsave(); }
     return log.id;
   }
@@ -3877,20 +3896,31 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
 
   $('btnShuru').onclick = () => {
     recordActivity();
-    const p = P(), step = ($('nextStepInput').value || '').trim() || 'Focus session';
+    const p = P(), step = realStep($('nextStepInput').value);
     p.step = step; tm.treeIdx = S.cur; save(); render();
     if (!tm.end || tm.mode !== 'f') { tm.end = 0; if (tm.mode !== 'f') { tm.mode = 'f'; tm.left = dur('f'); } toggle(); }
-    $('info').textContent = `🔴 ${hhmm()} shuru: ${step}`;
+    $('info').textContent = `🔴 ${hhmm()} shuru: ${step || 'Focus session'}`;
   };
 
-  $('btnKorsi').onclick = () => { $('korsiBar').hidden = !$('korsiBar').hidden; if (!$('korsiBar').hidden) $('korsiNext').focus(); };
+  let needT;
+  const needStep = () => {
+    const inp = $('nextStepInput');
+    $('korsiBar').hidden = true; inp.value = ''; inp.placeholder = 'Age step lekh';
+    inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.focus();
+    clearTimeout(needT); needT = setTimeout(() => { inp.placeholder = 'Sobcheye choto next step ki?'; }, 2000);
+  };
+
+  $('btnKorsi').onclick = () => { if ($('korsiBar').hidden && !realStep($('nextStepInput').value)) return needStep(); $('korsiBar').hidden = !$('korsiBar').hidden; if (!$('korsiBar').hidden) $('korsiNext').focus(); };
   $('korsiCancel').onclick = () => { $('korsiBar').hidden = true; };
   $('korsiConfirm').onclick = () => {
-    const p = P(), step = ($('nextStepInput').value || '').trim() || 'Completed step';
+    const p = P(), step = realStep($('nextStepInput').value);
+    if (!step) return needStep();
     const isProof = $('korsiProof').checked, nextVal = $('korsiNext').value.trim();
-    const log = { id: Date.now(), d: today(), t: isProof ? 'f' : 'w', n: `Done ✅ ${step}`, x: nextVal, b: activeDal };
+    const open = p.tasks.filter(t => !t.done && t.text.trim() === step), task = open.find(t => t.id === tm.task) || open[0];
+    const log = { id: Date.now(), d: today(), t: isProof ? 'f' : 'w', n: `Done ✅ ${step}`, x: nextVal, b: task ? task.b || 0 : activeDal };
     p.logs.push(log);
-    if (nextVal) p.step = nextVal;
+    if (task) { task.done = today(); task.log = log.id; if (tm.task === task.id) { tm.task = 0; tm.hold = 0; tsave(); } }
+    p.step = nextVal;
     $('korsiProof').checked = false; $('korsiNext').value = ''; $('korsiBar').hidden = true;
     beep(660, 0.25, 0.14); setTimeout(() => beep(880, 0.35, 0.14), 140);
     save(); render(log.id);
@@ -3926,6 +3956,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
         flyLeaf(el);
         const log = { id: Date.now(), d: today(), t: 'w', n: `Done ✅ ${t.text}`, x: '', b: t.b || 0 };
         tr.logs.push(log); t.done = today(); t.log = log.id;
+        if ((tr.step || '').trim() === t.text.trim()) tr.step = '';
         if (tm.task === id) { tm.task = 0; tsave(); }
         save(); render(log.id);
       } else { tr.logs = tr.logs.filter(l => l.id !== t.log); t.done = ''; save(); render(); }
@@ -4056,7 +4087,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
   $('lowBtn').onclick = () => {
     const L = sorted(), back = [...L].reverse(), win = back.find(l => l.t === 'f') || L[0];
     $('lowBox').innerHTML = L.length
-      ? `<h3>🌿 Motivation dorkar?</h3><p class="big">${days(L)} din er jatray ${L.length} ta kaj.</p><p>Eta tui korsili (${win.d}): ${link(win.n)}</p><p><strong>Ekhon shudhu eita:</strong> ${esc(P().step || topTask()?.text || '10 minute er ekta choto kaj bech ne.')}</p>`
+      ? `<h3>🌿 Motivation dorkar?</h3><p class="big">${days(L)} din er jatray ${L.length} ta kaj.</p><p>Eta tui korsili (${win.d}): ${link(win.n)}</p><p><strong>Ekhon shudhu eita:</strong> ${esc(realStep(P().step) || topTask()?.text || '10 minute er ekta choto kaj bech ne.')}</p>`
       : `<h3>🌱 Choto kore shuru koro</h3><p>Ekhono log nai. Ajker ekta 2-minute er kaj diye Start chapo.</p>`;
     $('lowDlg').showModal();
   };
@@ -4294,7 +4325,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       if (queued) return; queued = true;
       requestAnimationFrame(() => {
         queued = false;
-        [info, aside].forEach(el => el.classList.toggle('more', el.scrollHeight - el.scrollTop - el.clientHeight > 4));
+        (innerWidth > 920 ? [info, aside] : [info]).forEach(el => el.classList.toggle('more', el.scrollHeight - el.scrollTop - el.clientHeight > 4));
       });
     };
     new MutationObserver(more).observe(info, { childList: true });
