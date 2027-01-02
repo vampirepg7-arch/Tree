@@ -1693,6 +1693,79 @@ body:not(#_):not(#__):not(.dim) #pomoCard:is([data-pomo-theme="titanium"],[data-
 body:not(#_):not(#__):not(#___):not(.dim) #pomoCard:is([data-pomo-theme="titanium"],[data-pomo-theme="velvet"]) :is(.pomo-top,.pomo-foot){background:transparent;border-color:transparent}
 /* keep the slow full-screen layers on the GPU while they are stepped */
 body.dim #leafSway,body.dim #leafCv,body.dim #leafBg .ff,body.zen::after{will-change:transform,opacity}
+/* ---------- UI audit pass 1 fixes (A-E) ---------- */
+/* A01: selected menu option stays readable in Titanium / Velvet */
+:root[data-theme="dark"] body:not(#_):not(#__):not(#___):not(.dim):has(#pomoCard:is([data-pomo-theme="titanium"],[data-pomo-theme="velvet"])) .fx-menu :is(.seg>button,button.mode-btn)[aria-pressed="true"]{color:#05080a!important}
+/* A04, A05, A06: menus */
+body:not(#_):not(#__) .fx-menu .pm-row button[data-a]{width:40px;min-width:40px;height:40px;padding:0;flex:none}
+body:not(#_):not(#__) .fx-menu .pm-row button[data-a="fxDelTree"]{margin-left:8px}
+body:not(#_):not(#__):not(#___) .fx-menu .pm-row button[data-a="fxDelTree"]:is(:hover,:active,:focus-visible){background:rgba(232,89,73,.18)!important}
+body:not(#_) #projMenu{width:min(320px,calc(100vw - 20px))}
+#moreMenu #lowBtn::before{content:"";display:inline-block;width:1.25em;margin-right:.28em}
+:root[data-theme="dark"] #themeBtn::after{content:" Light mode"}
+:root[data-theme="light"] #themeBtn::after{content:" Dark mode"}
+:root[data-theme="dark"] body:not(#_):not(#__):not(#___):not(.dim) #moreBtn{background-color:var(--card)!important}
+/* B05: long note on phone */
+@media(max-width:600px){#info{height:auto;min-height:44px;max-height:96px}}
+#info.more{-webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent)}
+/* B07: goal pill lines up with the info line */
+@media(min-width:900px){body:not(#_) #goalPill:not(.inline){left:27px;bottom:26px}}
+/* A02, B06: phone top bar sits above quick capture */
+body:not(#_) aside>.sheet-head{flex:none;border:0;margin:0;padding:0}
+body.dim aside>.sheet-head,body.zen aside>.sheet-head{display:none!important}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){body:not(.zen) .app>.sheet>#tree{height:max(240px,calc(100dvh - 100px));min-height:0}}
+/* C01, C02: tree icons and template chips on their own rows, so the input keeps its width */
+.cap-row{flex-wrap:wrap}
+.capture-box.open .cap-trees{order:5;flex:1 0 100%}
+#capInput{flex:1 1 140px;min-width:0}
+.capture-box .cap-meta{flex-direction:column;align-items:flex-start}
+.capture-box .cap-hint{display:block;min-height:18px;line-height:18px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.capture-box.open :is(.cap-trees,.cap-meta){animation:capIn .16s ease}
+@keyframes capIn{from{opacity:0;transform:translateY(-3px)}}
+/* C03 */
+@media (pointer:coarse){body:not(#_) .tpl-chips button{min-height:34px;padding:6px 12px}}
+/* C04 */
+#capInput.shake{animation:capShake .22s ease}
+@keyframes capShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* C05 */
+.capture-box.open #capSeedBtn::after{content:" Idea";font-size:12px;font-weight:700}
+body:not(#_) .capture-box.open #capSeedBtn{white-space:nowrap}
+/* C08 */
+#low10Btn{white-space:nowrap;flex:0 0 auto}
+#examBanner{border-color:rgba(230,160,40,.45)!important;background:rgba(230,160,40,.10)!important;color:var(--ink);padding-block:7px}
+/* D01, D02, D03: tab bar */
+@media (pointer:coarse){body:not(#_) nav.tabs>button{min-height:44px}}
+@media (max-width:430px){body:not(#_):not(#__) nav.tabs{gap:1px}body:not(#_):not(#__) nav.tabs>button{font-size:11.5px;min-width:0}body:not(#_):not(#__) nav.tabs>#rpOpen{flex:0 0 auto;min-width:max-content;padding-inline:4px!important}}
+@media (hover:hover){body:not(#_):not(#__):not(#___) nav.tabs>button:not([aria-pressed="true"]):hover{background:color-mix(in srgb,var(--ink) 11%,transparent)!important}}
+nav.tabs>button{transition:background-color .15s ease}
+/* E04: default Start, white text at 5:1 or better (also the guardrail Start, C06) */
+:root[data-theme="dark"] body:not(#_):not(#__):not(#___):not(.dim):not(.zen):not(:has(#pomoCard:is([data-pomo-theme="titanium"],[data-pomo-theme="velvet"],[data-pomo-theme="blood"]))) :is(#btnShuru,#guardStart){background:linear-gradient(180deg,#a85a2a,#8a451c)!important;color:#fff!important}
+/* E03: signature themes - Start is the one bright button, Done steps back */
+:root[data-theme="dark"] body:not(#_):not(#__):not(#___):not(.dim):has(#pomoCard:is([data-pomo-theme="titanium"],[data-pomo-theme="velvet"])) :is(#btnShuru,#guardStart){background:linear-gradient(135deg,var(--a),var(--a2))!important;color:#05080a!important;border-color:transparent!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 18px -6px var(--a)!important}
+:root[data-theme="dark"] body:not(#_):not(#__):not(#___):not(.dim):has(#pomoCard[data-pomo-theme="blood"]) :is(#btnShuru,#guardStart){background:linear-gradient(135deg,#d81f37,#a80019)!important;color:#fff!important;border-color:transparent!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 18px -6px var(--a)!important}
+:root[data-theme="dark"] body:not(#_):not(#__):not(#___):not(.dim):has(#pomoCard:is([data-pomo-theme="titanium"],[data-pomo-theme="velvet"])) #btnKorsi,:root[data-theme="dark"] body:not(#_):not(#__):not(#___):not(.dim):has(#pomoCard[data-pomo-theme="blood"]) #btnKorsi{background:transparent!important;color:var(--ink)!important;border:1px solid color-mix(in srgb,var(--a) 55%,transparent)!important;box-shadow:none!important}
+/* E05 */
+#nextStepInput{text-overflow:ellipsis;padding-right:12px}
+/* E06, E07: proof bar */
+body:not(#_) .next-card:has(#korsiBar:not([hidden])) #btnKorsi{opacity:.45}
+body:not(#_):not(#__) #korsiCancel{width:32px;height:32px;min-height:32px;min-width:32px;padding:0!important;flex:none}
+#korsiProof{width:20px;height:20px;accent-color:var(--pri);vertical-align:middle;margin-right:6px}
+/* E08, E10: Today list on phone */
+@media (max-width:600px){
+  body:not(#_):not(#__) #aajList li{flex-wrap:nowrap;column-gap:6px}
+  body:not(#_):not(#__) #aajList li>span{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+  body:not(#_):not(#__) #aajList li>span+button{margin-left:0}
+  body:not(#_):not(#__) #aajList li>button{width:34px;min-width:34px;padding:0!important;flex:none}
+}
+[data-view="aaj"] .sec-title{flex-wrap:wrap;row-gap:2px}
+[data-view="aaj"] .sec-title>span:first-child{white-space:nowrap}
+/* E12: visible keyboard focus in dark */
+:root[data-theme="dark"] body:not(#_):not(#__):not(#___) input[type=checkbox]:focus-visible{outline:2px solid var(--a,var(--pri))!important;outline-offset:2px}
+:root[data-theme="dark"] body:not(#_):not(#__):not(#___) :is(#capInput,#nextStepInput,#korsiNext):focus-visible{box-shadow:0 0 0 2px color-mix(in srgb,var(--a,var(--pri)) 65%,transparent)!important}
+/* E14 */
+body:not(#_) .badge.late{background:#e85949;border-color:#e85949;color:#1a0503}
+/* E16: soft fade when the sidebar has more below */
+@media (min-width:921px){aside.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}}
 </style>
 </head>
 <body>
@@ -1757,6 +1830,8 @@ body.dim #leafSway,body.dim #leafCv,body.dim #leafBg .ff,body.zen::after{will-ch
         <button id="guardDismiss">✕</button>
       </div>
     </div>
+
+    <div id="examBanner" class="banner calm" hidden><div><strong>🔥 Exam mode</strong> — study kaaj age.</div></div>
 
     <!-- LOW ENERGY MODE GENTLE BANNER -->
     <div id="lowBanner" class="banner calm" hidden>
@@ -2332,7 +2407,7 @@ body.dim #leafSway,body.dim #leafCv,body.dim #leafBg .ff,body.zen::after{will-ch
 
       br.push({
         p: -1, off, a, len, w: 3.2 + 2.2 * Math.sqrt(work.length + 1), flex: 0.012,
-        limb: true, limbIdx: i, side, name: name.slice(0, p.all ? 24 : 18), count: mine.length,
+        limb: true, limbIdx: i, side, name: name.length > (p.all ? 24 : 18) ? name.slice(0, p.all ? 23 : 17).trimEnd() + '…' : name, count: mine.length,
         mid: Math.abs(Math.cos(a)) < 0.1, lx: 450 + Math.cos(a) * len + (Math.abs(Math.cos(a)) < 0.1 ? 0 : side * 28), ly: top + off + Math.sin(a) * len - (Math.abs(Math.cos(a)) < 0.1 ? 38 : 28)
       });
 
@@ -2383,7 +2458,7 @@ body.dim #leafSway,body.dim #leafCv,body.dim #leafBg .ff,body.zen::after{will-ch
 
     T = {
       br, cl, fr, rt, pests, top, fall: T.fall,
-      total: logs.length, name: `${p.icon} ${p.name}`.slice(0, 34), days: days(logs),
+      total: logs.length, name: `${p.icon} ${p.name}`, days: days(logs),
       stage: STAGES.filter(x => logs.length >= x[0]).pop()[1]
     };
     if (still) requestAnimationFrame(frame);
@@ -2392,6 +2467,8 @@ body.dim #leafSway,body.dim #leafCv,body.dim #leafBg .ff,body.zen::after{will-ch
   const pt = (b, t) => { const u = 1 - t; return { x: u * u * b.x0 + 2 * u * t * b.cx + t * t * b.x1, y: u * u * b.y0 + 2 * u * t * b.cy + t * t * b.y1 }; };
   const path = (d, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.stroke(new Path2D(d)); };
   const text = (s, x, y, al, wt, sz = 14) => { if (zen) return; g.fillStyle = C.ink; g.font = `${wt || 400} ${Math.max(sz, 9.5 / view.s)}px "Bricolage Grotesque",sans-serif`; g.textAlign = al || 'left'; g.fillText(s, x, y); };
+  const textW = (s, wt, sz = 14) => { g.font = `${wt || 400} ${Math.max(sz, 9.5 / view.s)}px "Bricolage Grotesque",sans-serif`; return g.measureText(s).width; };
+  const fit = (s, max, wt) => { if (textW(s, wt) <= max) return s; const a = [...s]; while (a.length > 1 && textW(a.join('') + '…', wt) > max) a.pop(); return a.join('').trimEnd() + '…'; };
 
   function leafShape(x, y, a, L, colA, colB) {
     g.save(); g.translate(x, y); g.rotate(a);
@@ -2640,21 +2717,35 @@ body.dim #leafSway,body.dim #leafCv,body.dim #leafBg .ff,body.zen::after{will-ch
       hits.push({ x: q.x, y: q.y - 9, r: 11, task: k });
     });
 
+    const fs = Math.max(14, 9.5 / view.s), viewL = -view.x / view.s + 4, viewR = (W - view.x) / view.s - 4;
+    const tags = (zen ? [] : limbs).map(b => {
+      const wt = b.limbIdx === activeDal ? 800 : 600, str = `${b.name}, ${b.count}`, w = textW(str, wt);
+      const al = b.mid ? 'center' : b.side > 0 ? 'left' : 'right';
+      let left = al === 'center' ? b.lx - w / 2 : al === 'left' ? b.lx : b.lx - w;
+      left = Math.max(viewL, Math.min(left, viewR - w));
+      return { b, str, wt, left, w, y: b.ly - 6 };
+    });
+
     const nextText = (p.step || '').trim() || (topTask(p)?.text || '');
     if (nextText && limbs.length) {
       const len = Math.max(...limbs.map(b => b.len)) + 16;
       const x = 450 + bend + Math.sin(wind(450) * 0.03) * len, y = Math.max(26, top - len);
       path(`M${450 + bend} ${top}Q${450 + bend} ${(top + y) / 2} ${x} ${y}`, 2.4, C.bark);
       g.fillStyle = '#9ccc65'; g.beginPath(); g.ellipse(x, y - 7, 5, 9 + (still ? 0 : Math.sin(t * 2.5) * 1.2), 0, 0, 7); g.fill();
-      text('next step', x - 10, y + 18, 'right', 600);
+      const nw = textW('next step', 600);
+      const spots = [[x - 10 - nw, y + 18], [x + 10, y + 18], [x - 10 - nw, y + 36], [x + 10, y + 36], [x - 10 - nw, y + 54], [x + 10, y + 54]]
+        .map(([l, by]) => ({ l: Math.max(viewL, Math.min(l, viewR - nw)), by }));
+      const clash = q => tags.reduce((n, o) => n + Math.max(0, Math.min(q.l + nw, o.left + o.w + 4) - Math.max(q.l, o.left - 4)) * Math.max(0, Math.min(q.by, o.y) - Math.max(q.by, o.y) + fs), 0);
+      const spot = spots.reduce((a, q) => clash(q) < clash(a) ? q : a);
+      text('next step', spot.l, spot.by, 'left', 600);
       hits.push({ x, y: y - 7, r: 12, nextText });
     }
 
-    for (const b of zen ? [] : limbs) {
-      const isSel = b.limbIdx === activeDal;
+    for (const o of tags) {
+      const b = o.b, isSel = b.limbIdx === activeDal;
       path(`M${b.x1} ${b.y1}L${b.lx} ${b.ly}${b.mid ? 'm-36 0h72' : 'h' + b.side * 66}`, isSel ? 1.8 : 0.9, isSel ? C.pri : C.ink);
-      text(`${b.name}, ${b.count}`, b.lx, b.ly - 6, b.mid ? 'center' : b.side > 0 ? 'left' : 'right', isSel ? 800 : 600);
-      branchHits.push({ limbIdx: b.limbIdx, x: b.mid ? b.lx - 48 : b.side > 0 ? b.lx - 6 : b.lx - 90, y: b.ly - 22, w: 96, h: 26 });
+      text(o.str, o.left, o.y, 'left', o.wt);
+      branchHits.push({ limbIdx: b.limbIdx, x: o.left - 6, y: b.ly - 22, w: Math.max(96, o.w + 12), h: 26 });
     }
 
     if (dorm) {
@@ -2687,8 +2778,9 @@ body.dim #leafSway,body.dim #leafCv,body.dim #leafBg .ff,body.zen::after{will-ch
 
     g.fillStyle = C.paper; g.fillRect(580, 566, 300, 66);
     path('M580 566H880V632H580ZM580 588H880M580 610H880M740 588V632', 1.2, C.ink);
-    text(T.name, 590, 582, 'left', 800);
-    text('Drawn by: ' + (S.author || 'Emran'), 590, 604);
+    text(fit(T.name, 280, 800), 590, 582, 'left', 800);
+    const who = S.author || 'Emran', drawn = textW('Drawn by: ' + who) > 146 ? 'By: ' + who : 'Drawn by: ' + who;
+    text(fit(drawn, 146), 590, 604);
     text(T.stage, 750, 604, 'left', 600);
     text('1 leaf = 1 task', 590, 626);
     text('Rev ' + T.total, 750, 626, 'left', 600);
@@ -3232,6 +3324,11 @@ body.dim #leafSway,body.dim #leafCv,body.dim #leafBg .ff,body.zen::after{will-ch
     };
   });
 
+  const shortDue = v => {
+    const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || '');
+    return m ? `${+m[3]} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m[2] - 1]}${m[1] === today().slice(0, 4) ? '' : ' ' + m[1]}` : v;
+  };
+
   function renderCaptureTrees() {
     $('capTrees').innerHTML = S.trees.map((t, i) =>
       `<button type="button" data-ct="${i}" aria-pressed="${i === capTreeIdx}" title="${esc(t.name)}">${t.icon}</button>`
@@ -3291,11 +3388,11 @@ body.dim #leafSway,body.dim #leafCv,body.dim #leafBg .ff,body.zen::after{will-ch
     $('radarBox').hidden = !radar.length;
     $('radarCount').textContent = radar.length;
     $('radarList').innerHTML = radar.map(({ tr, ti, t, d }) => {
-      const lbl = d < 0 ? 'Overdue' : d === 0 ? 'Today' : d === 1 ? 'Kalke' : `${d}d baki`;
+      const lbl = d < 0 ? 'Late' : d === 0 ? 'Aj' : d === 1 ? 'Kal' : `${d} din`;
       return `
         <li data-ti="${ti}" data-id="${t.id}">
           <input type="checkbox" data-a="done" aria-label="Complete">
-          <span>${tr.icon} ${link(t.text)} <span class="badge ${d <= 1 ? 'urgent' : 'soon'}">${lbl}</span><br><span class="mut">${esc(tr.limbs[t.b || 0] || 'General')}</span></span>
+          <span>${tr.icon} ${link(t.text)} <span class="badge ${d < 0 ? 'urgent late' : d <= 1 ? 'urgent' : 'soon'}">${lbl}</span><br><span class="mut">${esc(tr.limbs[t.b || 0] || 'General')}</span></span>
           <button data-a="go" title="Focus">▶</button>
         </li>
       `;
@@ -3319,7 +3416,7 @@ body.dim #leafSway,body.dim #leafCv,body.dim #leafBg .ff,body.zen::after{will-ch
         <input type="checkbox" data-a="done" aria-label="Done">
         <span>
           ${tr.icon} ${link(t.text)}<br>
-          <span class="mut">${esc(tr.limbs[t.b || 0] || 'General')}${t.due ? ` · ${esc(t.due)}` : ''}${t.pomos ? ` · 🍅 ${t.pomos}` : ''}</span>
+          <span class="mut">${esc(tr.limbs[t.b || 0] || 'General')}${t.due ? ` · ${esc(shortDue(t.due))}` : ''}${t.pomos ? ` · 🍅 ${t.pomos}` : ''}</span>
         </span>
         <button data-a="go" title="Focus">▶</button>
         <button data-a="fun" title="Fun">${t.fun ? '⭐' : '✩'}</button>
@@ -3755,6 +3852,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     $('vBagan').setAttribute('aria-pressed', S.view === 'bagan');
     document.querySelectorAll('.mode-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
     $('lowBanner').hidden = S.mode !== 'low';
+    $('examBanner').hidden = S.mode !== 'crunch';
 
     draw(sorted(), fresh);
     renderCaptureTrees();
@@ -3968,9 +4066,14 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     const L = sorted(); let i = 0; draw([]);
     replayT = setInterval(() => {
       if (i >= L.length) return clearInterval(replayT);
-      const l = L[i++]; draw(L.slice(0, i), l.id); $('info').textContent = `▶ Replay (${l.d}): ${l.n}`;
+      const l = L[i++]; draw(L.slice(0, i), l.id); $('info').textContent = `▶ Replay ${i}/${L.length} - thamate ekhane tap kor (${l.d}): ${l.n}`;
     }, L.length > 60 ? 150 : 480);
   };
+
+  $('info').addEventListener('click', () => {
+    if (!$('info').textContent.startsWith('▶ Replay')) return;
+    clearInterval(replayT); draw(sorted()); hint();
+  });
 
   $('proj').onchange = e => { S.cur = +e.target.value; capTreeIdx = S.cur; activeDal = 0; save(); hint(); render(); };
   const openName = (m, v) => {
@@ -4155,7 +4258,9 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
   };
   function fxLabels() {
     if (!$('projBtn')) return;
-    $('projBtn').textContent = ($('vBagan').getAttribute('aria-pressed') === 'true' ? '🏞️ All projects' : `${P().icon} ${P().name}`) + ' ▾';
+    const max = innerWidth <= 600 ? 18 : 34, full = P().name, cut = full.length > max ? full.slice(0, max - 1).trim() + '…' : full;
+    $('projBtn').textContent = ($('vBagan').getAttribute('aria-pressed') === 'true' ? '🏞️ All projects' : `${P().icon} ${cut}`) + ' ▾';
+    $('projBtn').title = full;
     document.querySelector('.capture-box input').placeholder = S.view === 'bagan' ? `Quick capture → ${P().name}` : TOUCH ? 'Quick capture' : 'Quick capture ( / )';
     $('modeBtn').textContent = (document.querySelector('.mode-btn[aria-pressed="true"]')?.textContent || 'Mode') + ' ▾';
   }
@@ -4174,6 +4279,44 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
   document.querySelector('.sheet-head').replaceChildren($('proj'), projB, modeB, moreB);
   const dial = [...document.querySelectorAll('#pomoCard button')].find(b => b.textContent.trim() === '123');
   if (dial) { const l = document.createElement('div'); l.className = 'set-row'; l.append('Timer dial style', dial); setDlg.querySelector('h4').before(l); }
+
+  // UI audit pass 1: layout helpers
+  {
+    // A02: on phones the project / mode / menu bar sits above quick capture
+    const head = document.querySelector('.sheet-head'), aside = document.querySelector('aside'), sheet = document.querySelector('.sheet');
+    const narrow = matchMedia('(max-width:600px), (pointer:coarse) and (orientation:landscape) and (max-height:500px)');
+    const place = () => { if (narrow.matches) aside.prepend(head); else sheet.prepend(head); };
+    narrow.addEventListener('change', place); place();
+    // B05, E16: fade only when there is more to scroll to
+    const info = $('info');
+    let queued = false;
+    const more = () => {
+      if (queued) return; queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        [info, aside].forEach(el => el.classList.toggle('more', el.scrollHeight - el.scrollTop - el.clientHeight > 4));
+      });
+    };
+    new MutationObserver(more).observe(info, { childList: true });
+    new MutationObserver(more).observe(aside, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    info.addEventListener('scroll', more); aside.addEventListener('scroll', more); addEventListener('resize', more); more();
+    // C04: empty quick capture gives feedback
+    const inp = $('capInput'); let back;
+    $('capForm').addEventListener('submit', () => {
+      if (inp.value.trim()) return;
+      if (!back) { const old = $('capHint').textContent; back = { old }; }
+      $('capHint').textContent = 'Age kichu lekh';
+      inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.focus();
+      clearTimeout(back.t); back.t = setTimeout(() => { if ($('capHint').textContent === 'Age kichu lekh') $('capHint').textContent = back.old; back = null; }, 1500);
+    });
+    // E11: 44px tap area around the list checkboxes
+    if (TOUCH) ['aajList', 'radarList'].forEach(id => $(id).addEventListener('click', e => {
+      if (e.target.closest('input,button,a')) return;
+      const cb = e.target.closest('li')?.querySelector('input[type=checkbox]'); if (!cb) return;
+      const r = cb.getBoundingClientRect();
+      if (e.clientX >= r.left - 11 && e.clientX <= r.right + 4 && e.clientY >= r.top - 11 && e.clientY <= r.bottom + 11) cb.click();
+    }));
+  }
 
   // close capture extras only after the click lands, so nothing shifts mid-click
   const cap = document.querySelector('.capture-box');
