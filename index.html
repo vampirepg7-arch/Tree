@@ -1181,14 +1181,17 @@ li.grp{pointer-events:none;font-weight:800;font-size:12px;color:var(--pri);lette
 body.dim #leafBg{display:block}
 /* sway, pulse and fireflies are CSS transform/opacity only, so they cost almost no CPU */
 #leafSway{position:absolute;inset:0;transform-origin:8% 92%;transition:opacity .6s;animation:leafSway 7s ease-in-out infinite alternate}
-@keyframes leafSway{from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}
+@keyframes leafSway{from{transform:rotate(calc(-1 * var(--sway,1deg)))}to{transform:rotate(var(--sway,1deg))}}
 #leafCv{position:absolute;left:-60px;top:-60px;width:calc(100% + 120px);height:calc(100% + 120px);transform-origin:8% 92%;animation:leafBreathe 4.6s ease-in-out infinite alternate}
-@keyframes leafBreathe{from{transform:skewX(-.3deg) scale(.996)}to{transform:skewX(.3deg) scale(1.008)}}
+@keyframes leafBreathe{from{transform:skewX(calc(-1 * var(--skew,.3deg))) scale(calc(1 - var(--br,.004)))}to{transform:skewX(var(--skew,.3deg)) scale(calc(1 + 2 * var(--br,.004)))}}
 #leafBg.rest #leafSway{opacity:.55}
 #leafBg .ff{position:absolute;width:16px;height:16px;border-radius:50%;opacity:.08;background:radial-gradient(circle closest-side,rgb(233,255,170),rgba(233,255,170,.35) 30%,transparent);animation:ffDrift var(--d) ease-in-out var(--o) infinite alternate,ffGlow 10.5s ease-in-out var(--o) infinite}
 @keyframes ffDrift{from{transform:translate(-34px,26px)}to{transform:translate(34px,-26px)}}
 @keyframes ffGlow{0%,100%{opacity:.08}50%{opacity:.38}}
 @media(prefers-reduced-motion:reduce){#leafSway,#leafCv,#leafBg .ff{animation:none}}
+/* phone: a 1 degree sway is invisible on a small screen, and many phones report reduced motion (battery saver) */
+@media(pointer:coarse){#leafSway{--sway:2.4deg;animation-duration:5s}#leafCv{--skew:.7deg;--br:.01}
+#leafSway{animation:leafSway 5s ease-in-out infinite alternate!important}#leafCv{animation:leafBreathe 4s ease-in-out infinite alternate!important}}
 body.dim .app{position:relative;z-index:1}
 body.dim aside{overflow:visible}
 #zenLeaf{padding:7px 14px;border-radius:99px;font-weight:700;border:1px solid var(--edge);border-top-color:var(--edge-top);background:transparent;color:var(--ink)}
@@ -4638,11 +4641,25 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
     function build() {
       let seed = 11;
       const rnd = (a = 0, b = 1) => a + (b - a) * ((seed = seed * 16807 % 2147483647) / 2147483647);
-      const base = { x: W * 0.08, y: H * 0.92 }, tip = { x: W * 0.96, y: H * 0.06 };
-      const L = Math.hypot(tip.x - base.x, tip.y - base.y), half = Math.min(L * 0.31, Math.max(W, H) * 0.31);
+      const base = { x: W * 0.08, y: H * 0.92 };
+      let angle = Math.atan2(W * 0.88, H * 0.86), L = Math.hypot(W * 0.88, H * 0.86), half = Math.min(L * 0.31, Math.max(W, H) * 0.31);
       const rib = t => ({ x: Math.sin(t * Math.PI * 1.6) * half * 0.07 + t * t * half * 0.1, y: -L * t });
       const wid = t => half * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(t, 0.74))), 0.92) * (1 - 0.1 * t);
       const edge = (t, s) => ({ x: rib(t).x + s * wid(t) * (s < 0 ? 1 : 0.93), y: rib(t).y });
+      if (Math.min(W, H) < 600) {
+        // phone: measure the tilted leaf at length 1, then scale and centre it so all of it stays on screen
+        const wide = W > H, k = wide ? 0.21 : 0.26;
+        angle = (wide ? 78 : 12) * Math.PI / 180; L = 1; half = k;
+        const pts = [{ x: -0.025, y: 0.06 }];
+        for (let i = 0; i <= 60; i++) pts.push(edge(i / 60, -1), edge(i / 60, 1));
+        const c = Math.cos(angle), s = Math.sin(angle), xs = pts.map(p => p.x * c - p.y * s), ys = pts.map(p => p.x * s + p.y * c);
+        const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        L = Math.min((W - 48) / (x1 - x0), (H - 48) / (y1 - y0)); half = k * L;
+        base.x = W / 2 - L * (x0 + x1) / 2; base.y = H / 2 - L * (y0 + y1) / 2;
+      }
+      // the leaf sways from its own stem
+      $('leafSway').style.transformOrigin = `${base.x}px ${base.y}px`;
+      cv.style.transformOrigin = `${base.x + PAD}px ${base.y + PAD}px`;
       const wavy = (pts, amp) => { const f = rnd(0.35, 0.8), ph = rnd(0, 6); return pts.map((p, i) => { const e = Math.sin(Math.PI * i / 24) * amp; return { x: p.x + Math.sin(i * f + ph) * e, y: p.y + Math.cos(i * f * 1.7 + ph) * e }; }); };
       const outline = [];
       for (let i = 0; i <= 60; i++) outline.push(edge(i / 60, -1));
@@ -4667,7 +4684,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
           prev = pts;
         }
       }
-      leaf = { base, angle: Math.atan2(tip.x - base.x, base.y - tip.y), L, outline, veins, twigs, cross,
+      leaf = { base, angle, L, outline, veins, twigs, cross,
         rib: Array.from({ length: 25 }, (_, i) => rib(i / 24 * 0.985)),
         stalk: bez({ x: -L * 0.025, y: L * 0.06 }, { x: -2, y: L * 0.025 }, { x: 0, y: 0 }) };
     }
@@ -4720,7 +4737,7 @@ ${x ? '' : `<label class="wide">Project<select name="tr">${S.trees.map((t, i) =>
       place(t); t.globalCompositeOperation = 'destination-in';
       const fade = t.createRadialGradient(0, 0, 0, 0, 0, leaf.L), front = amount * (1 + SOFT);
       for (let i = 0; i <= 32; i++) { const v = clamp((i / 32 - front + SOFT) / SOFT); fade.addColorStop(i / 32, `rgba(0,0,0,${1 - v * v * (3 - 2 * v)})`); }
-      t.fillStyle = fade; t.fillRect(-2 * W, -2 * H, 4 * W, 4 * H);
+      t.fillStyle = fade; t.fillRect(-2 * (W + H), -2 * (W + H), 4 * (W + H), 4 * (W + H));
       g.drawImage(tmpC, 0, 0);
     };
     const label = () => { btn.textContent = `🍃 ${LEVELS[level()][0]}`; };
